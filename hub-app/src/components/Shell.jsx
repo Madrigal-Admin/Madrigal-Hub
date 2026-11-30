@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import HubHeader from '@shared/HubHeader'
 import NotificariBell from '@shared/NotificariBell'
+import { detaseazaLaIesire } from '@shared/push'
 import { supabase } from '../supabaseClient'
 import { useTaskuri } from './taskuri/TaskuriContext'
 import SiteFooter from './SiteFooter'
@@ -33,7 +34,7 @@ export default function Shell({ angajat, tooluri, view, onNavigate, onSignOut, c
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F6F8] text-[#0F1B2D]">
-      <HubHeader nume={angajat.nume_complet} tooluri={tooluri} activ={activ} onNavigate={onNavigate} onGhid={deschideGhid} onSignOut={onSignOut} clopot={<NotificariBell supabase={supabase} onLink={deschideLink} />} />
+      <HubHeader nume={angajat.nume_complet} tooluri={tooluri} activ={activ} onNavigate={onNavigate} onGhid={deschideGhid} onSignOut={onSignOut} inainteDeIesire={() => detaseazaLaIesire(supabase)} clopot={<NotificariBell supabase={supabase} onLink={deschideLink} />} />
       <div className="flex flex-1 flex-col">{children}</div>
       <div className="hidden sm:block"><SiteFooter /></div>
       <GhidRouter />

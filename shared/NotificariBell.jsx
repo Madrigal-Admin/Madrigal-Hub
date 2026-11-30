@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from './Icons'
+import {
+  activeaza, dezactiveaza, esteIOS, esteInstalata, inregistreazaSW, instaleaza, laSchimbareInstalare,
+  poateInstala, seteazaInsigna, sincronizeaza, stareDispozitiv, suportPush,
+} from './push'
 
 // Clopoțelul de notificări din antet (același în Hub și în toate tool-urile).
 // Notificările le creează baza de date (migrarea 26); aici doar le afișăm, le marcăm citite și mergem la ce ne interesează.
@@ -18,6 +22,17 @@ const TIPURI = {
   hr: { icon: 'inbox', culoare: 'bg-[#FBE4E2] text-[#A32B25]' },
   info: { icon: 'bell', culoare: 'bg-[#EEF2F5] text-[#64707F]' },
 }
+
+// Ce tipuri de notificări pot fi oprite ca push (clopoțelul le arată oricum pe toate).
+const TIPURI_PUSH = [
+  ['task', 'Taskuri primite sau asignate mie'],
+  ['task_modificat', 'Modificări la taskurile mele'],
+  ['comentariu', 'Comentarii și mențiuni'],
+  ['eveniment', 'Evenimente noi în calendar'],
+  ['reminder', 'Remindere pentru evenimentele la care sunt PM'],
+  ['status', 'Schimbări de status la cererile și rapoartele mele'],
+  ['hr', 'Cereri noi la HR (doar pentru adminii HR)'],
+]
 
 const ZILE_MARI = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Bucharest' })
 const ORA = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bucharest' })
@@ -48,7 +63,15 @@ export default function NotificariBell({ supabase, onLink }) {
   const [necitite, setNecitite] = useState(0)
   const [doarNecitite, setDoarNecitite] = useState(false)
   const [indisponibil, setIndisponibil] = useState(false) // tabelul nu există încă (migrarea 26 nerulată): ascundem clopoțelul
+  const [vedere, setVedere] = useState('lista') // 'lista' | 'setari'
+  const [push, setPush] = useState({ suport: false, permisiune: 'default', abonat: false, configurat: false, incarcat: false })
+  const [oprite, setOprite] = useState([])
+  const [ocupat, setOcupat] = useState(false)
+  const [mesajPush, setMesajPush] = useState('')
+  const [, reRandare] = useState(0)
   const radacina = useRef(null)
+  const onLinkRef = useRef(onLink)
+  onLinkRef.current = onLink
 
   const incarca = useCallback(async () => {
     const [l, n] = await Promise.all([
@@ -80,8 +103,72 @@ export default function NotificariBell({ supabase, onLink }) {
     return () => { oprit = true; clearInterval(timer); document.removeEventListener('visibilitychange', laVizibil) }
   }, [supabase, incarca])
 
+  // Aplicație instalabilă + push: service worker, starea dispozitivului, preferințe.
+  const incarcaPush = useCallback(async () => {
+    const stare = await stareDispozitiv()
+    let configurat = false
+    try { configurat = sessionStorage.getItem('push-cfg') === '1' } catch { /* ok */ }
+    if (!configurat) {
+      const { data } = await supabase.rpc('push_cheie_publica')
+      configurat = !!data
+      if (configurat) { try { sessionStorage.setItem('push-cfg', '1') } catch { /* ok */ } }
+    }
+    setPush({ ...stare, configurat, incarcat: true })
+    const { data: pref } = await supabase.from('push_preferinte').select('tipuri_oprite').maybeSingle()
+    setOprite(pref?.tipuri_oprite || [])
+  }, [supabase])
+
   useEffect(() => {
-    if (!deschis) return
+    let oprit = false
+    ;(async () => {
+      await inregistreazaSW()
+      await sincronizeaza(supabase)
+      if (!oprit) incarcaPush()
+    })()
+    const dezabon = laSchimbareInstalare(() => reRandare((x) => x + 1))
+    // click pe o notificare push cât aplicația e deja deschisă: service worker-ul ne trimite linkul
+    const laMesaj = (e) => {
+      if (e.data?.tip !== 'deschide-link' || !e.data.url) return
+      if (onLinkRef.current && onLinkRef.current(e.data.url)) return
+      window.location.href = e.data.url
+    }
+    navigator.serviceWorker?.addEventListener('message', laMesaj)
+    return () => { oprit = true; dezabon(); navigator.serviceWorker?.removeEventListener('message', laMesaj) }
+  }, [supabase, incarcaPush])
+
+  // Numărul de pe pictograma aplicației instalate
+  useEffect(() => { seteazaInsigna(necitite) }, [necitite])
+
+  async function pornestePush() {
+    setOcupat(true); setMesajPush('')
+    try {
+      await activeaza(supabase)
+      setMesajPush('Notificările sunt active pe acest dispozitiv.')
+    } catch (e) {
+      setMesajPush(e.cod === 'refuzat'
+        ? 'Notificările sunt blocate în browser. Le poți permite din setările site-ului (lacătul de lângă adresă), apoi încearcă din nou.'
+        : e.cod === 'nu_configurat' ? 'Notificările push nu sunt configurate încă pe server.' : 'Nu am putut activa notificările. Încearcă din nou.')
+    }
+    await incarcaPush()
+    setOcupat(false)
+  }
+
+  async function oprestePush() {
+    setOcupat(true); setMesajPush('')
+    try { await dezactiveaza(supabase); setMesajPush('Notificările au fost oprite pe acest dispozitiv.') } catch { setMesajPush('Nu am putut opri notificările.') }
+    await incarcaPush()
+    setOcupat(false)
+  }
+
+  async function comutaTip(tip) {
+    const nou = oprite.includes(tip) ? oprite.filter((t) => t !== tip) : [...oprite, tip]
+    setOprite(nou)
+    const { error } = await supabase.rpc('push_seteaza_preferinte', { p_oprite: nou })
+    if (error) { setMesajPush('Nu am putut salva preferința.'); incarcaPush() }
+  }
+
+  useEffect(() => {
+    if (!deschis) { setVedere('lista'); return }
     incarca()
     const afara = (e) => { if (radacina.current && !radacina.current.contains(e.target)) setDeschis(false) }
     const tasta = (e) => e.key === 'Escape' && setDeschis(false)
@@ -140,57 +227,165 @@ export default function NotificariBell({ supabase, onLink }) {
           aria-label="Notificări"
           className="fixed inset-x-2 top-[68px] z-50 max-h-[78vh] overflow-hidden rounded-2xl border border-[#E4E8EC] bg-white shadow-[0_14px_36px_rgba(15,27,45,0.2)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-[390px]"
         >
-          <div className="flex items-center justify-between px-4 pb-2 pt-3.5">
-            <p className="text-[15px] font-bold text-[#0F1B2D]">Notificări</p>
-            <button type="button" onClick={marcheazaTot} disabled={necitite === 0} className="text-xs font-semibold text-[#2F5DA8] hover:underline disabled:cursor-default disabled:text-[#9AA3B0] disabled:no-underline">
-              Marchează tot ca citit
-            </button>
-          </div>
-          <div className="flex gap-1.5 px-3 pb-2">
-            {[[false, 'Toate'], [true, `Necitite${necitite ? ` · ${necitite}` : ''}`]].map(([val, et]) => (
+          <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-3.5">
+            <p className="text-[15px] font-bold text-[#0F1B2D]">{vedere === 'setari' ? 'Notificări pe acest dispozitiv' : 'Notificări'}</p>
+            <div className="flex items-center gap-1">
+              {vedere === 'lista' && (
+                <button type="button" onClick={marcheazaTot} disabled={necitite === 0} className="text-xs font-semibold text-[#2F5DA8] hover:underline disabled:cursor-default disabled:text-[#9AA3B0] disabled:no-underline">
+                  Marchează tot ca citit
+                </button>
+              )}
               <button
-                key={String(val)}
                 type="button"
-                aria-pressed={doarNecitite === val}
-                onClick={() => setDoarNecitite(val)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${doarNecitite === val ? 'border-[#2F5DA8] bg-[#2F5DA8] text-white' : 'border-[#E4E8EC] text-[#64707F] hover:bg-[#F1F4F7]'}`}
+                onClick={() => setVedere((v) => (v === 'setari' ? 'lista' : 'setari'))}
+                aria-label={vedere === 'setari' ? 'Înapoi la notificări' : 'Setări notificări'}
+                title={vedere === 'setari' ? 'Înapoi la notificări' : 'Setări notificări'}
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[#64707F] hover:bg-[#F1F4F7]"
               >
-                {et}
+                <Icon name={vedere === 'setari' ? 'back' : 'settings'} size={15} />
               </button>
-            ))}
+            </div>
           </div>
 
-          <div className="max-h-[calc(78vh-130px)] overflow-y-auto">
-            {afisate.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-[#64707F]">{doarNecitite ? 'Nu ai notificări necitite.' : 'Nu ai nicio notificare încă.'}</p>
-            ) : (
-              afisate.map((n) => {
-                const g = grup(n.created_at)
-                const antet = g !== ultimulGrup
-                ultimulGrup = g
-                const t = TIPURI[n.tip] || TIPURI.info
-                return (
-                  <div key={n.id}>
-                    {antet && <p className="px-4 pb-1 pt-2.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#9AA3B0]">{g}</p>}
-                    <button
-                      type="button"
-                      onClick={() => deschide(n)}
-                      className={`relative flex w-full gap-3 border-t border-[#F0F2F5] px-4 py-2.5 pr-9 text-left transition hover:bg-[#F1F4F7] ${n.citit ? '' : 'bg-[#F3F7FC]'}`}
-                    >
-                      <span className={`flex h-8 w-8 flex-none items-center justify-center rounded-full ${t.culoare}`}><Icon name={t.icon} size={15} /></span>
-                      <span className="min-w-0">
-                        <span className={`block text-[12.5px] leading-snug text-[#0F1B2D] ${n.citit ? 'font-medium' : 'font-bold'}`}>{n.titlu}</span>
-                        {n.mesaj && <span className="mt-0.5 block text-[12.5px] leading-snug text-[#64707F]">{n.mesaj}</span>}
-                        <span className="mt-0.5 block text-[11px] text-[#9AA3B0]">{cand(n.created_at)}</span>
-                      </span>
-                      {!n.citit && <span className="absolute right-4 top-4 h-2 w-2 rounded-full bg-[#2F5DA8]" aria-label="necitită" />}
-                    </button>
-                  </div>
-                )
-              })
-            )}
-          </div>
+          {vedere === 'setari' ? (
+            <div className="max-h-[calc(78vh-70px)] overflow-y-auto px-4 pb-4 text-[13px] text-[#0F1B2D]">
+              <SetariPush
+                push={push}
+                oprite={oprite}
+                ocupat={ocupat}
+                mesaj={mesajPush}
+                onPorneste={pornestePush}
+                onOpreste={oprestePush}
+                onComuta={comutaTip}
+              />
+            </div>
+          ) : (
+            <>
+              <div className="flex gap-1.5 px-3 pb-2">
+                {[[false, 'Toate'], [true, `Necitite${necitite ? ` · ${necitite}` : ''}`]].map(([val, et]) => (
+                  <button
+                    key={String(val)}
+                    type="button"
+                    aria-pressed={doarNecitite === val}
+                    onClick={() => setDoarNecitite(val)}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold ${doarNecitite === val ? 'border-[#2F5DA8] bg-[#2F5DA8] text-white' : 'border-[#E4E8EC] text-[#64707F] hover:bg-[#F1F4F7]'}`}
+                  >
+                    {et}
+                  </button>
+                ))}
+              </div>
+
+              <div className="max-h-[calc(78vh-130px)] overflow-y-auto">
+                {afisate.length === 0 ? (
+                  <p className="px-4 py-10 text-center text-sm text-[#64707F]">{doarNecitite ? 'Nu ai notificări necitite.' : 'Nu ai nicio notificare încă.'}</p>
+                ) : (
+                  afisate.map((n) => {
+                    const g = grup(n.created_at)
+                    const antet = g !== ultimulGrup
+                    ultimulGrup = g
+                    const t = TIPURI[n.tip] || TIPURI.info
+                    return (
+                      <div key={n.id}>
+                        {antet && <p className="px-4 pb-1 pt-2.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#9AA3B0]">{g}</p>}
+                        <button
+                          type="button"
+                          onClick={() => deschide(n)}
+                          className={`relative flex w-full gap-3 border-t border-[#F0F2F5] px-4 py-2.5 pr-9 text-left transition hover:bg-[#F1F4F7] ${n.citit ? '' : 'bg-[#F3F7FC]'}`}
+                        >
+                          <span className={`flex h-8 w-8 flex-none items-center justify-center rounded-full ${t.culoare}`}><Icon name={t.icon} size={15} /></span>
+                          <span className="min-w-0">
+                            <span className={`block text-[12.5px] leading-snug text-[#0F1B2D] ${n.citit ? 'font-medium' : 'font-bold'}`}>{n.titlu}</span>
+                            {n.mesaj && <span className="mt-0.5 block text-[12.5px] leading-snug text-[#64707F]">{n.mesaj}</span>}
+                            <span className="mt-0.5 block text-[11px] text-[#9AA3B0]">{cand(n.created_at)}</span>
+                          </span>
+                          {!n.citit && <span className="absolute right-4 top-4 h-2 w-2 rounded-full bg-[#2F5DA8]" aria-label="necitită" />}
+                        </button>
+                      </div>
+                    )
+                  })
+                )}
+              </div>
+
+              {push.incarcat && push.configurat && !push.abonat && (push.suport ? push.permisiune !== 'denied' : esteIOS() || poateInstala()) && (
+                <button type="button" onClick={() => setVedere('setari')} className="flex w-full items-center gap-2 border-t border-[#E4E8EC] bg-[#F8FAFC] px-4 py-2.5 text-left text-xs font-semibold text-[#2F5DA8] hover:bg-[#F1F4F7]">
+                  <Icon name="bell" size={14} /> Primește notificările și pe telefon sau calculator
+                </button>
+              )}
+            </>
+          )}
         </div>
+      )}
+    </div>
+  )
+}
+
+// Panoul „Notificări pe acest dispozitiv": instalare, activare, ce tipuri primești.
+function SetariPush({ push, oprite, ocupat, mesaj, onPorneste, onOpreste, onComuta }) {
+  const ios = esteIOS()
+  const instalata = esteInstalata()
+  const buton = 'rounded-[10px] bg-[#2F5DA8] px-3.5 py-2 text-[13px] font-bold text-white hover:bg-[#234882] disabled:opacity-60'
+  const secundar = 'rounded-[10px] border border-[#E4E8EC] px-3.5 py-2 text-[13px] font-bold text-[#0F1B2D] hover:bg-[#F1F4F7] disabled:opacity-60'
+
+  if (!push.incarcat) return <p className="py-6 text-center text-[#64707F]">Se încarcă…</p>
+
+  return (
+    <div className="space-y-4">
+      {!push.configurat && <p className="rounded-xl bg-[#FBEFCB] px-3 py-2 text-[12.5px] text-[#7A5200]">Notificările pe telefon și calculator nu sunt încă pornite pe server. Clopoțelul funcționează normal.</p>}
+
+      {push.configurat && (
+        <section className="space-y-2">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#9AA3B0]">Acest dispozitiv</p>
+          {push.abonat ? (
+            <>
+              <p className="flex items-center gap-2 font-semibold text-[#1E6B43]"><Icon name="check" size={15} /> Notificările sunt active</p>
+              <button type="button" onClick={onOpreste} disabled={ocupat} className={secundar}>Oprește pe acest dispozitiv</button>
+            </>
+          ) : !push.suport ? (
+            ios && !instalata ? (
+              <div className="space-y-1.5 text-[#3A465C]">
+                <p className="font-semibold text-[#0F1B2D]">Pe iPhone, mai întâi adaugă aplicația pe ecranul principal:</p>
+                <ol className="list-decimal space-y-1 pl-5">
+                  <li>Deschide acest site în <b>Safari</b>.</li>
+                  <li>Apasă butonul <b>Partajează</b> (pătratul cu săgeată în sus).</li>
+                  <li>Alege <b>Adaugă pe ecranul principal</b>, apoi <b>Adaugă</b>.</li>
+                  <li>Deschide <b>Hub Madrigal</b> de pe ecranul principal și revino aici ca să activezi notificările.</li>
+                </ol>
+                <p className="text-[12px] text-[#64707F]">Necesită iOS 16.4 sau mai nou.</p>
+              </div>
+            ) : (
+              <p className="text-[#64707F]">Acest browser nu suportă notificările push. Încearcă Chrome, Edge sau Safari actualizat.</p>
+            )
+          ) : push.permisiune === 'denied' ? (
+            <p className="rounded-xl bg-[#FBE4E2] px-3 py-2 text-[12.5px] text-[#A32B25]">Notificările sunt blocate în browser. Apasă lacătul de lângă adresa site-ului, permite <b>Notificări</b>, apoi reîncarcă pagina.</p>
+          ) : (
+            <>
+              <p className="text-[#3A465C]">Primești notificările și când aplicația nu e deschisă, ca la orice aplicație de mesagerie.</p>
+              <button type="button" onClick={onPorneste} disabled={ocupat} className={buton}>{ocupat ? 'Se activează…' : 'Activează notificările'}</button>
+            </>
+          )}
+          {mesaj && <p className="text-[12.5px] text-[#3A465C]" role="status">{mesaj}</p>}
+        </section>
+      )}
+
+      {push.configurat && !instalata && !ios && poateInstala() && (
+        <section className="space-y-2">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#9AA3B0]">Aplicația</p>
+          <p className="text-[#3A465C]">Instalează Hub Madrigal ca aplicație, cu pictogramă proprie și fereastră separată.</p>
+          <button type="button" onClick={() => instaleaza()} className={secundar}>Instalează aplicația</button>
+        </section>
+      )}
+
+      {push.configurat && (
+        <section className="space-y-1.5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#9AA3B0]">Ce primești ca notificare</p>
+          <p className="text-[12px] text-[#64707F]">Clopoțelul le arată oricum pe toate. Aici alegi doar ce apare și pe telefon sau calculator.</p>
+          {TIPURI_PUSH.map(([tip, eticheta]) => (
+            <label key={tip} className="flex cursor-pointer items-start gap-2.5 py-0.5">
+              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#2F5DA8]" checked={!oprite.includes(tip)} onChange={() => onComuta(tip)} />
+              <span>{eticheta}</span>
+            </label>
+          ))}
+        </section>
       )}
     </div>
   )

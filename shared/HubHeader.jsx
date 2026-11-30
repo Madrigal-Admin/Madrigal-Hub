@@ -12,7 +12,7 @@ import { GHID } from './tooluri'
 // props: clopot (opțional: clopoțelul de notificări, <NotificariBell />), nume, tooluri (din construiesteTooluri), activ (cheia tool-ului curent; „acasa" pentru pagina de start),
 //        onNavigate(view) — doar în Hub, ca paginile din Hub să se schimbe fără reîncărcare,
 //        onGhid(key) — doar în Hub (deschide pop-up-ul); în rest se merge la Hub, la #ghid/<key>,
-//        onSignOut.
+//        onSignOut, inainteDeIesire (opțional: funcție asincronă rulată chiar înainte de deconectare).
 
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5DA8]'
 
@@ -149,7 +149,11 @@ function useModCompact(tooluri, activ) {
   return { nav, lista, mod, deruleaza }
 }
 
-export default function HubHeader({ nume, tooluri, activ, onNavigate, onGhid, onSignOut, clopot }) {
+export default function HubHeader({ nume, tooluri, activ, onNavigate, onGhid, onSignOut, clopot, inainteDeIesire }) {
+  async function iesire() {
+    try { if (inainteDeIesire) await inainteDeIesire() } catch { /* nu blocăm deconectarea */ }
+    onSignOut()
+  }
   const { nav, lista, mod, deruleaza } = useModCompact(tooluri, activ)
   const lis = useRef({})
   const [hov, setHov] = useState(null) // { key, w, sq } — tool-ul peste care e mouse-ul, lățimea lui deschisă, dacă vecinii trebuie să se strângă
@@ -188,7 +192,7 @@ export default function HubHeader({ nume, tooluri, activ, onNavigate, onGhid, on
           <div className="flex items-center justify-self-end gap-2">
             {clopot}
             {nume && <span className="hidden max-w-[240px] truncate rounded-full bg-[#EEF2F5] px-3.5 py-2 text-[13px] font-bold text-[#3A465C] sm:inline-block">{nume}</span>}
-            <button type="button" onClick={onSignOut} aria-label="Deconectare" title="Deconectare" className={`flex h-11 w-11 items-center justify-center rounded-[10px] text-[#3A465C] hover:bg-[#EEF2F5] ${FOCUS}`}>
+            <button type="button" onClick={iesire} aria-label="Deconectare" title="Deconectare" className={`flex h-11 w-11 items-center justify-center rounded-[10px] text-[#3A465C] hover:bg-[#EEF2F5] ${FOCUS}`}>
               <Icon name="logout" size={20} />
             </button>
           </div>
