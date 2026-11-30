@@ -8,7 +8,8 @@ const camp = 'w-full rounded-md border border-[#9AA6B8] bg-white px-2 py-1 text-
 
 // O valoare dintr-un task care devine câmp de editare la click (dacă `poate`).
 // tip: titlu | data | prioritate | responsabil | tag | link
-export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa = '' }) {
+// onDraft (opțional): în fereastra taskului modificarea nu se salvează pe loc, ci se trimite aici și se salvează la butonul „Salvează”.
+export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa = '', onDraft }) {
   const [edit, setEdit] = useState(false)
   const [busy, setBusy] = useState(false)
   const gata = useRef(false)
@@ -33,6 +34,12 @@ export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa
   async function salveaza(patch) {
     if (gata.current) return
     gata.current = true
+    if (onDraft) {
+      onDraft(patch)
+      setEdit(false)
+      setTimeout(() => { gata.current = false }, 0)
+      return
+    }
     setBusy(true)
     onEroare?.('')
     const err = await actualizeaza(task.id, patch)

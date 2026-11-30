@@ -80,13 +80,14 @@ export async function stareDispozitiv() {
   return { suport: true, permisiune: Notification.permission, abonat }
 }
 
-// Activează notificările pe acest dispozitiv. Aruncă Error cu `cod`: 'refuzat' | 'nu_configurat' | 'esuat'.
+// Activează notificările pe acest dispozitiv. Aruncă Error cu `cod`: 'refuzat' | 'amanat' | 'nu_configurat' | 'esuat'.
 export async function activeaza(supabase) {
   const eroare = (cod, mesaj) => Object.assign(new Error(mesaj), { cod })
   if (!suportPush()) throw eroare('esuat', 'Acest browser nu suportă notificările push.')
   const { data: cheie } = await supabase.rpc('push_cheie_publica')
   if (!cheie) throw eroare('nu_configurat', 'Notificările push nu sunt configurate încă pe server.')
   const permisiune = await Notification.requestPermission()
+  if (permisiune === 'default') throw eroare('amanat', 'Nu ai ales încă.')
   if (permisiune !== 'granted') throw eroare('refuzat', 'Permisiunea pentru notificări nu a fost acordată.')
   const { reg, sub: existenta } = await abonareCurenta()
   const cheieBin = cheieAplicatie(cheie)

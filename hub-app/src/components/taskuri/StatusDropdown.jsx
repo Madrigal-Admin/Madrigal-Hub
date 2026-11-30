@@ -18,7 +18,7 @@ export default function StatusDropdown({ status, poate, poateAnula, onChange, co
   const [poz, setPoz] = useState(null)
   const buton = useRef(null)
   const nume = STATUSURI.find((s) => s.cod === status)?.nume || status
-  const marime = compact ? 'h-7 min-w-[92px] px-2.5 text-xs' : 'min-h-[44px] px-3 text-xs'
+  const marime = compact ? 'h-7 min-w-[92px] px-2.5 text-xs' : 'min-h-[40px] px-3 text-xs sm:min-h-[30px]'
   const eticheta = `inline-flex items-center justify-center gap-1 rounded-md font-bold ${CLS[status]} ${marime}`
 
   useLayoutEffect(() => {

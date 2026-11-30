@@ -27,7 +27,7 @@ export function Modal({ titlu, onClose, children, lat = 'max-w-2xl', esc = true 
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-8">
       <div className={`w-full ${lat} rounded-2xl bg-white p-6 shadow-xl`}>
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold text-slate-800">{titlu}</h3>
+          <h3 className="min-w-0 flex-1 text-lg font-semibold text-slate-800">{titlu}</h3>
           <button type="button" onClick={onClose} className="rounded-full px-2 py-1 text-slate-500 hover:bg-slate-100" aria-label="Închide">
             ✕
           </button>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Icon from './Icons'
 import {
   activeaza, dezactiveaza, esteIOS, esteInstalata, inregistreazaSW, instaleaza, laSchimbareInstalare,
@@ -18,6 +19,7 @@ const TIPURI = {
   comentariu: { icon: 'chat', culoare: 'bg-[#EDE7FB] text-[#5B3FA0]' },
   eveniment: { icon: 'calendar', culoare: 'bg-[#E1F2E8] text-[#1E6B43]' },
   reminder: { icon: 'clock', culoare: 'bg-[#FBEFCB] text-[#7A5200]' },
+  intarziat: { icon: 'clock', culoare: 'bg-[#FBE4E2] text-[#A32B25]' },
   status: { icon: 'check', culoare: 'bg-[#D8F0E3] text-[#1E6B43]' },
   hr: { icon: 'inbox', culoare: 'bg-[#FBE4E2] text-[#A32B25]' },
   info: { icon: 'bell', culoare: 'bg-[#EEF2F5] text-[#64707F]' },
@@ -30,6 +32,7 @@ const TIPURI_PUSH = [
   ['comentariu', 'Comentarii și mențiuni'],
   ['eveniment', 'Evenimente noi în calendar'],
   ['reminder', 'Remindere pentru evenimentele la care sunt PM'],
+  ['intarziat', 'Taskuri întârziate (o dată pe zi, luni–vineri)'],
   ['status', 'Schimbări de status la cererile și rapoartele mele'],
   ['hr', 'Cereri noi la HR (doar pentru adminii HR)'],
 ]
@@ -64,6 +67,7 @@ export default function NotificariBell({ supabase, onLink }) {
   const [doarNecitite, setDoarNecitite] = useState(false)
   const [indisponibil, setIndisponibil] = useState(false) // tabelul nu există încă (migrarea 26 nerulată): ascundem clopoțelul
   const [vedere, setVedere] = useState('lista') // 'lista' | 'setari'
+  const [fereastra, setFereastra] = useState(false) // fereastra de invitație la activarea notificărilor
   const [push, setPush] = useState({ suport: false, permisiune: 'default', abonat: false, configurat: false, incarcat: false })
   const [oprite, setOprite] = useState([])
   const [ocupat, setOcupat] = useState(false)
@@ -136,6 +140,30 @@ export default function NotificariBell({ supabase, onLink }) {
     return () => { oprit = true; dezabon(); navigator.serviceWorker?.removeEventListener('message', laMesaj) }
   }, [supabase, incarcaPush])
 
+  // Invitația de a activa notificările: o dată pe sesiune, la cel mult 7 zile după un „Nu acum”, doar dacă are sens.
+  useEffect(() => {
+    if (!push.incarcat || !push.configurat || push.abonat) return undefined
+    const poate = push.suport ? push.permisiune === 'default' : esteIOS() && !esteInstalata()
+    if (!poate) return undefined
+    try {
+      if (Date.now() - Number(localStorage.getItem('push-amanat') || 0) < 7 * 86_400_000) return undefined
+      if (sessionStorage.getItem('push-fereastra') === '1') return undefined
+    } catch { /* fără stocare: o arătăm */ }
+    const t = setTimeout(() => {
+      setFereastra(true)
+      try { sessionStorage.setItem('push-fereastra', '1') } catch { /* ok */ }
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [push])
+
+  useEffect(() => { if (push.abonat) setFereastra(false) }, [push.abonat])
+
+  function inchideFereastra(amana) {
+    setFereastra(false)
+    setMesajPush('')
+    if (amana) { try { localStorage.setItem('push-amanat', String(Date.now())) } catch { /* ok */ } }
+  }
+
   // Numărul de pe pictograma aplicației instalate
   useEffect(() => { seteazaInsigna(necitite) }, [necitite])
 
@@ -145,12 +173,19 @@ export default function NotificariBell({ supabase, onLink }) {
       await activeaza(supabase)
       setMesajPush('Notificările sunt active pe acest dispozitiv.')
     } catch (e) {
-      setMesajPush(e.cod === 'refuzat'
+      setMesajPush(e.cod === 'amanat'
+        ? 'Nu ai ales încă. Poți activa notificările oricând din rotița clopoțelului.'
+        : e.cod === 'refuzat'
         ? 'Notificările sunt blocate în browser. Le poți permite din setările site-ului (lacătul de lângă adresă), apoi încearcă din nou.'
         : e.cod === 'nu_configurat' ? 'Notificările push nu sunt configurate încă pe server.' : 'Nu am putut activa notificările. Încearcă din nou.')
     }
     await incarcaPush()
     setOcupat(false)
+  }
+
+  async function activeazaDinFereastra() {
+    await pornestePush()
+    // dacă s-a activat, fereastra se închide singură (vezi condiția de afișare); dacă a fost refuzat, rămâne mesajul
   }
 
   async function oprestePush() {
@@ -314,6 +349,41 @@ export default function NotificariBell({ supabase, onLink }) {
             </>
           )}
         </div>
+      )}
+
+      {fereastra && !push.abonat && createPortal(
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4" onKeyDown={(e) => e.key === 'Escape' && inchideFereastra(true)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="push-titlu" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-[0_20px_50px_rgba(15,27,45,0.3)]">
+            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#E7EDF8] text-[#2F5DA8]"><Icon name="bell" size={22} /></span>
+            <h2 id="push-titlu" className="text-lg font-bold text-[#0F1B2D]">Primește notificările și când aplicația e închisă</h2>
+            {push.suport ? (
+              <>
+                <p className="mt-2 text-sm leading-relaxed text-[#3A465C]">Te anunțăm imediat când primești un task, când se schimbă statusul unei cereri sau când se apropie un eveniment, ca la o aplicație de mesagerie. Poți alege oricând ce primești, din rotița clopoțelului.</p>
+                {mesajPush && <p className="mt-3 rounded-xl bg-[#F1F4F7] px-3 py-2 text-[13px] text-[#3A465C]" role="status">{mesajPush}</p>}
+                <div className="mt-5 flex flex-wrap justify-end gap-2">
+                  <button type="button" onClick={() => inchideFereastra(true)} className="rounded-[10px] border border-[#E4E8EC] px-4 py-2 text-sm font-bold text-[#0F1B2D] hover:bg-[#F1F4F7]">{mesajPush ? 'Închide' : 'Nu acum'}</button>
+                  {!mesajPush && <button type="button" autoFocus onClick={activeazaDinFereastra} disabled={ocupat} className="rounded-[10px] bg-[#2F5DA8] px-4 py-2 text-sm font-bold text-white hover:bg-[#234882] disabled:opacity-60">{ocupat ? 'Se activează…' : 'Activează notificările'}</button>}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-sm leading-relaxed text-[#3A465C]">Pe iPhone, notificările funcționează după ce adaugi aplicația pe ecranul principal:</p>
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-[#3A465C]">
+                  <li>Deschide acest site în <b>Safari</b>.</li>
+                  <li>Apasă <b>Partajează</b> (pătratul cu săgeată în sus).</li>
+                  <li>Alege <b>Adaugă pe ecranul principal</b>, apoi <b>Adaugă</b>.</li>
+                  <li>Deschide <b>Hub Madrigal</b> de pe ecranul principal; acolo te vom invita să activezi notificările.</li>
+                </ol>
+                <p className="mt-2 text-xs text-[#64707F]">Necesită iOS 16.4 sau mai nou.</p>
+                <div className="mt-5 flex justify-end gap-2">
+                  <button type="button" onClick={() => inchideFereastra(true)} className="rounded-[10px] border border-[#E4E8EC] px-4 py-2 text-sm font-bold text-[#0F1B2D] hover:bg-[#F1F4F7]">Nu acum</button>
+                  <button type="button" autoFocus onClick={() => inchideFereastra(true)} className="rounded-[10px] bg-[#2F5DA8] px-4 py-2 text-sm font-bold text-white hover:bg-[#234882]">Am înțeles</button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>,
+        document.body,
       )}
     </div>
   )

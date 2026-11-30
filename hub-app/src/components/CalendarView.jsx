@@ -10,7 +10,7 @@ import CalendarVederi from './CalendarVederi'
 import { useTaskuri } from './taskuri/TaskuriContext'
 import DecalareTermene, { taskuriDecalabile } from './taskuri/DecalareTermene'
 import {
-  IMPLICARE_CULORI, ZILE_SAPT, LUNI, formatData, ymd, formatOra, zileEveniment, culoareText, initiale, incarcaTot,
+  IMPLICARE_CULORI, ZILE_SAPT, LUNI, formatData, ymd, formatOra, zileEveniment, culoareText, incarcaTot,
 } from '../lib/evenimente'
 
 const CULOARE_NECUNOSCUT = '#94a3b8'
@@ -397,13 +397,13 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                   }}
                 />
               ) : (<>
-              <div className="grid grid-cols-7 gap-1 mb-1 text-center text-[11px] font-medium uppercase text-slate-400">
+              <div className="mb-1.5 grid grid-cols-7 gap-1.5">
                 {ZILE_SAPT.map((z) => (
-                  <div key={z}>{z}</div>
+                  <div key={z} className="rounded-lg bg-[#F1F4F7] py-1.5 text-center text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#64707F]">{z}</div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-1">
+              <div className="grid grid-cols-7 gap-1.5">
                 {zileGrila.map((zi) => {
                   const dataStr = ymd(zi)
                   const inLuna = zi.getMonth() === lunaCurenta.getMonth()
@@ -411,49 +411,42 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                   const esteAzi = dataStr === azi
                   const esteSelectata = dataStr === ziuaSelectata
 
-                  const evMultiZi = evZi.find((e) => e.data_sfarsit && e.data_sfarsit > e.data)
-                  const culoareInterval = evMultiZi ? tipDupaCod[evMultiZi.tipuri[0]]?.culoare || CULOARE_NECUNOSCUT : null
-
-                  const tipurileZilei = [...new Set(evZi.flatMap((e) => (e.tipuri.length ? e.tipuri : ['__fara_tip__'])))]
-
                   return (
                     <button
                       key={dataStr}
+                      type="button"
                       onClick={() => setZiuaSelectata(esteSelectata ? null : dataStr)}
-                      style={evMultiZi && !esteSelectata ? { backgroundColor: `${culoareInterval}1f` } : undefined}
-                      className={`aspect-square rounded-lg flex flex-col items-center justify-start pt-1.5 text-sm transition ${
-                        !inLuna ? 'text-slate-300' : 'text-slate-700'
-                      } ${esteSelectata ? 'bg-accent text-white' : esteAzi ? 'bg-accent/10 text-accent font-semibold' : 'hover:bg-slate-50'}`}
+                      aria-label={`${zi.getDate()} ${LUNI[zi.getMonth()].toLowerCase()}${evZi.length ? `, ${evZi.length} evenimente` : ''}`}
+                      className={`flex min-h-[88px] flex-col items-stretch rounded-xl border p-1.5 text-left transition ${
+                        esteSelectata
+                          ? 'border-accent bg-[#E7EDF8]'
+                          : esteAzi
+                            ? 'border-accent bg-[#F3F7FC]'
+                            : inLuna
+                              ? 'border-transparent bg-[#F8FAFC] hover:border-[#D5DCE5]'
+                              : 'border-transparent bg-[#FBFCFD] hover:border-[#E4E8EC]'
+                      }`}
                     >
-                      {zi.getDate()}
-                      {tipurileZilei.length > 0 && (
-                        <div className="mt-1 flex flex-col items-center gap-0.5 w-full px-1">
-                          {tipurileZilei.slice(0, 2).map((cod) => {
-                            if (cod === '__fara_tip__') {
-                              return <span key={cod} className={`h-1.5 w-1.5 rounded-full ${esteSelectata ? 'bg-white' : 'bg-slate-400'}`} />
-                            }
-                            const t = tipDupaCod[cod]
-                            const c = t?.culoare || CULOARE_NECUNOSCUT
-                            return (
-                              <span
-                                key={cod}
-                                className="w-full truncate rounded text-[9px] font-semibold leading-tight px-0.5"
-                                style={{
-                                  backgroundColor: esteSelectata ? 'rgba(255,255,255,0.25)' : `${c}22`,
-                                  color: esteSelectata ? '#fff' : culoareText(c),
-                                }}
-                              >
-                                {initiale(t?.nume || cod)}
-                              </span>
-                            )
-                          })}
-                          {tipurileZilei.length > 2 && (
-                            <span className={`text-[9px] ${esteSelectata ? 'text-white/80' : 'text-slate-400'}`}>
-                              +{tipurileZilei.length - 2}
+                      <span className={`mb-1 self-end text-xs ${esteAzi ? 'flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1 font-bold text-white' : inLuna ? 'font-semibold text-[#3A465C]' : 'text-[#B5BDC8]'}`}>
+                        {zi.getDate()}
+                      </span>
+                      <span className="flex flex-col gap-[3px]">
+                        {evZi.slice(0, 2).map((e) => {
+                          const t = tipDupaCod[e.tipuri[0]]
+                          const c = t?.culoare || CULOARE_NECUNOSCUT
+                          return (
+                            <span
+                              key={e.id}
+                              title={e.nume}
+                              className={`block truncate rounded-md px-1.5 py-[2px] text-[10.5px] font-semibold leading-tight ${inLuna ? '' : 'opacity-60'}`}
+                              style={{ backgroundColor: `${c}26`, color: culoareText(c) }}
+                            >
+                              {e.nume}
                             </span>
-                          )}
-                        </div>
-                      )}
+                          )
+                        })}
+                        {evZi.length > 2 && <span className="px-1 text-[10.5px] font-semibold text-[#64707F]">+{evZi.length - 2} altele</span>}
+                      </span>
                     </button>
                   )
                 })}

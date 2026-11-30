@@ -11,14 +11,15 @@ import CelulaEditabila from './CelulaEditabila'
 import AngajatiPicker from './AngajatiPicker'
 import { CampComentariu, IstoricTask, TextComentariu, mentiuniRamase } from './Mentiuni'
 
-// Descriere: text pe mai multe rânduri, editabil la click, se salvează când ieși din câmp.
-function Descriere({ task, ctx, poate, onEroare }) {
+// Descriere: text pe mai multe rânduri, editabil la click (în fereastra taskului intră în modificările de salvat).
+function Descriere({ task, ctx, poate, onEroare, onDraft }) {
   const [edit, setEdit] = useState(false)
   const [text, setText] = useState('')
   async function salveaza() {
     setEdit(false)
     const nou = text.trim()
     if (nou === (task.descriere || '')) return
+    if (onDraft) return onDraft({ descriere: nou || null })
     const err = await actualizeaza(task.id, { descriere: nou || null })
     if (err) onEroare(err)
     else await ctx.reload()
@@ -115,6 +116,12 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
   const [eroare, setEroare] = useState('')
   const [busy, setBusy] = useState(false)
   const [mentiuni, setMentiuni] = useState([])
+  // Modificările din fereastră se strâng aici și se salvează odată, la „Salvează”.
+  const [draft, setDraft] = useState({}) // câmpuri din tsk_taskuri
+  const [statusNou, setStatusNou] = useState(null)
+  const [colabNou, setColabNou] = useState(null) // null = nemodificat
+  const [salvez, setSalvez] = useState(false)
+  useEffect(() => { setDraft({}); setStatusNou(null); setColabNou(null) }, [taskId])
 
   async function incarcaComentarii() {
     const { data } = await supabase.from('tsk_comentarii').select('*').eq('task_id', taskId).order('created_at')
@@ -141,6 +148,61 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
   const poateStatus = ctx.poateSchimbaStatus(task) && !evAnulat
   const colab = ctx.colabDupaTask[task.id] || []
 
+  // taskul așa cum ar arăta după salvare
+  const tm = { ...task, ...draft, ...(statusNou ? { status: statusNou } : {}) }
+  const colabAfisat = (colabNou ?? colab).filter((id) => id !== tm.responsabil_id)
+  const modificat = Object.keys(draft).length > 0 || statusNou !== null || colabNou !== null
+
+  function inDraft(patch) {
+    setDraft((d) => {
+      const nou = { ...d }
+      for (const [k, v] of Object.entries(patch)) {
+        const a = v === '' ? null : v ?? null
+        const b = task[k] ?? null
+        if (a === b) delete nou[k]
+        else nou[k] = v
+      }
+      return nou
+    })
+  }
+
+  function renunta() {
+    setDraft({})
+    setStatusNou(null)
+    setColabNou(null)
+    setEroare('')
+  }
+
+  function inchide() {
+    if (modificat && !window.confirm('Ai modificări nesalvate. Închizi fără să salvezi?')) return
+    onClose()
+  }
+
+  async function salveazaTot() {
+    setSalvez(true)
+    setEroare('')
+    try {
+      if (Object.keys(draft).length) {
+        const err = await actualizeaza(task.id, draft)
+        if (err) return setEroare(err)
+        setDraft({})
+      }
+      if (statusNou) {
+        const { error } = await supabase.rpc('tsk_schimba_status', { p_task: task.id, p_status: statusNou })
+        if (error) { setEroare(mesajEroare(error, 'Nu am putut schimba statusul.')); await ctx.reload(); return }
+        setStatusNou(null)
+      }
+      if (colabNou !== null || colab.includes(tm.responsabil_id)) {
+        const err = await seteazaColaboratori(colabAfisat)
+        if (err) { await ctx.reload(); return }
+        setColabNou(null)
+      }
+      await ctx.reload()
+    } finally {
+      setSalvez(false)
+    }
+  }
+
   async function status(s) {
     setEroare('')
     const { error } = await supabase.rpc('tsk_schimba_status', { p_task: task.id, p_status: s })
@@ -148,21 +210,20 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
     await ctx.reload()
   }
 
-  // colaboratori: se salvează imediat, adăugând ce lipsește și scoțând ce nu mai e
+  // colaboratori: adaugă ce lipsește și scoate ce nu mai e; întoarce true dacă a eșuat
   async function seteazaColaboratori(noi) {
-    setEroare('')
     const vechi = new Set(colab)
     const deAdaugat = noi.filter((x) => !vechi.has(x))
     const deScos = colab.filter((x) => !noi.includes(x))
     if (deAdaugat.length) {
       const { error } = await supabase.from('tsk_colaboratori').insert(deAdaugat.map((angajat_id) => ({ task_id: task.id, angajat_id })))
-      if (error) return setEroare(mesajEroare(error))
+      if (error) { setEroare(mesajEroare(error)); return true }
     }
     if (deScos.length) {
       const { error } = await supabase.from('tsk_colaboratori').delete().eq('task_id', task.id).in('angajat_id', deScos)
-      if (error) return setEroare(mesajEroare(error))
+      if (error) { setEroare(mesajEroare(error)); return true }
     }
-    await ctx.reload()
+    return false
   }
 
   async function trimite(e) {
@@ -203,37 +264,37 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
     </div>
   )
 
-  const camp = (tip) => <CelulaEditabila tip={tip} task={task} ctx={ctx} poate={gestioneaza} onEroare={setEroare} />
+  const camp = (tip) => <CelulaEditabila tip={tip} task={tm} ctx={ctx} poate={gestioneaza} onEroare={setEroare} onDraft={inDraft} />
 
   return (
-    <Modal titlu={<CelulaEditabila tip="titlu" task={task} ctx={ctx} poate={gestioneaza} onEroare={setEroare} />} onClose={onClose}>
+    <Modal titlu={<CelulaEditabila tip="titlu" task={tm} ctx={ctx} poate={gestioneaza} onEroare={setEroare} onDraft={inDraft} />} onClose={inchide}>
       {(esteIntarziat(task) || evAnulat) && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {esteIntarziat(task) && <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">Întârziat</span>}
           {evAnulat && <span className="text-xs text-rose-600">Evenimentul este anulat — taskul e înghețat.</span>}
         </div>
       )}
-      {gestioneaza && <p className="mb-2 text-xs text-slate-400">Click pe un câmp ca să-l modifici; se salvează singur.</p>}
+      {gestioneaza && <p className="mb-2 text-xs text-slate-400">Click pe un câmp ca să-l modifici, apoi apasă „Salvează”.</p>}
 
       {esteSol ? (
         <div className="divide-y divide-slate-100">
-          {rand('Status', <StatusDropdown status={task.status} poate={poateStatus} poateAnula={ctx.poateAnula(task)} onChange={status} />)}
+          {rand('Status', <StatusDropdown status={tm.status} poate={poateStatus} poateAnula={ctx.poateAnula(task)} onChange={(st) => setStatusNou(st === task.status ? null : st)} />)}
           {rand('Tip', ctx.eticheta(task))}
           {rand('Responsabil', camp('responsabil'))}
           {rand('Termen', camp('data'))}
           {rand('Prioritate', camp('prioritate'))}
           {task.eveniment_id && rand('Eveniment', ev ? `${ev.nume} · ${formatData(ev.data)}` : '—')}
           {(task.date_campuri || []).map((p) => rand(p.eticheta, <span className="whitespace-pre-wrap">{p.tip === 'link' ? <a href={p.valoare} target="_blank" rel="noopener noreferrer" className="break-all text-accent hover:underline">{p.valoare}</a> : p.valoare}</span>, p.cheie))}
-          {rand('Descriere', <Descriere task={task} ctx={ctx} poate={gestioneaza} onEroare={setEroare} />)}
+          {rand('Descriere', <Descriere task={tm} ctx={ctx} poate={gestioneaza} onEroare={setEroare} onDraft={inDraft} />)}
           {rand('Deschis de', `${task.creat_de ? ctx.nume(task.creat_de) : '—'} · ${dataRo(task.created_at?.slice(0, 10))}`)}
         </div>
       ) : (
       <div className="divide-y divide-slate-100">
-        {rand('Status', <StatusDropdown status={task.status} poate={poateStatus && !ctx.inghetat(task)} poateAnula={ctx.poateGestiona(task)} onChange={status} />)}
+        {rand('Status', <StatusDropdown status={tm.status} poate={poateStatus && !ctx.inghetat(task)} poateAnula={ctx.poateGestiona(task)} onChange={(st) => setStatusNou(st === task.status ? null : st)} />)}
         {rand('Responsabil', camp('responsabil'))}
         {rand('Termen', camp('data'))}
         {rand('Tag', camp('tag'))}
-        {rand('Descriere', <Descriere task={task} ctx={ctx} poate={gestioneaza} onEroare={setEroare} />)}
+        {rand('Descriere', <Descriere task={tm} ctx={ctx} poate={gestioneaza} onEroare={setEroare} onDraft={inDraft} />)}
         {rand('Prioritate', camp('prioritate'))}
         {(task.date_campuri || []).map((p) => rand(p.eticheta, <span className="whitespace-pre-wrap">{p.tip === 'link' ? <a href={p.valoare} target="_blank" rel="noopener noreferrer" className="break-all text-accent hover:underline">{p.valoare}</a> : p.valoare}</span>, p.cheie))}
         {gestioneaza && ctx.campuriCategorie(ctx.categorieTip(task.tip)?.id).some((c) => c.activ) && (
@@ -243,13 +304,13 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
         {task.tip === 'eveniment' && rand('Eveniment', ev ? `${ev.nume} · ${formatData(ev.data)}` : '—')}
         {task.grup_id && rand('Departament', ctx.grupMap[task.grup_id]?.nume)}
         {rand('Colaboratori', gestioneaza
-          ? <AngajatiPicker angajati={ctx.angajatiCuAcces.filter((a) => a.id !== task.responsabil_id)} valoare={colab} onChange={seteazaColaboratori} />
-          : (colab.length ? colab.map(ctx.nume).join(', ') : <span className="text-slate-400">—</span>))}
+          ? <AngajatiPicker angajati={ctx.angajatiCuAcces.filter((a) => a.id !== tm.responsabil_id)} valoare={colabAfisat} onChange={(noi) => setColabNou(noi)} />
+          : (colabAfisat.length ? colabAfisat.map(ctx.nume).join(', ') : <span className="text-slate-400">—</span>))}
         {rand('Document', (
           <span className="flex flex-wrap items-center gap-2">
             {camp('link')}
-            {task.link_document && (
-              <a href={task.link_document} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">Deschide <ExternalLink size={12} /></a>
+            {tm.link_document && (
+              <a href={tm.link_document} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">Deschide <ExternalLink size={12} /></a>
             )}
           </span>
         ))}
@@ -276,6 +337,16 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
       )}
 
       {eroare && <p className="mt-3 text-sm text-rose-600">{eroare}</p>}
+
+      {modificat && (
+        <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white/95 py-3 backdrop-blur">
+          <span className="text-sm font-medium text-amber-700">Ai modificări nesalvate.</span>
+          <span className="flex gap-2">
+            <button type="button" onClick={renunta} disabled={salvez} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">Renunță</button>
+            <button type="button" onClick={salveazaTot} disabled={salvez} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60">{salvez ? 'Se salvează…' : 'Salvează'}</button>
+          </span>
+        </div>
+      )}
 
       <div className="mt-6 border-t border-slate-100 pt-4">
         <p className="mb-3 text-sm font-semibold text-slate-800">Comentarii ({comentarii.length})</p>
