@@ -5,7 +5,7 @@ import { STATUSURI } from '../../lib/taskuri/ui'
 
 const PUNCT = { de_facut: '#9AA6B8', in_lucru: '#E0A21B', terminat: '#2E9E6B', anulat: '#C0554F' }
 const CLS = {
-  de_facut: 'bg-[#EEF1F6] text-[#3A465C]',
+  de_facut: 'bg-[#EEF2F5] text-[#3A465C]',
   in_lucru: 'bg-[#FFF1D6] text-[#8A5A00]',
   terminat: 'bg-[#DDF3E6] text-[#1E6B43]',
   anulat: 'bg-[#FBE3E1] text-[#9B2C27]',
@@ -53,7 +53,7 @@ export default function StatusDropdown({ status, poate, poateAnula, onChange, co
       {deschis && poz && createPortal(
         <>
           <div className="fixed inset-0 z-[60]" onClick={() => setDeschis(false)} />
-          <ul role="listbox" style={poz} className="fixed z-[61] w-44 overflow-hidden rounded-xl border border-[#E1E4EA] bg-white py-1 shadow-lg">
+          <ul role="listbox" style={poz} className="fixed z-[61] w-44 overflow-hidden rounded-xl border border-[#E4E8EC] bg-white py-1 shadow-lg">
             {optiuni.map((s) => (
               <li key={s.cod}>
                 <button
@@ -61,7 +61,7 @@ export default function StatusDropdown({ status, poate, poateAnula, onChange, co
                   role="option"
                   aria-selected={s.cod === status}
                   onClick={() => { setDeschis(false); if (s.cod !== status) onChange(s.cod) }}
-                  className="flex min-h-[40px] w-full items-center gap-2 px-3 text-left text-sm font-medium text-[#172036] hover:bg-[#F6F8FB]"
+                  className="flex min-h-[40px] w-full items-center gap-2 px-3 text-left text-sm font-medium text-[#0F1B2D] hover:bg-[#F4F6F8]"
                 >
                   <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: PUNCT[s.cod] }} />
                   <span className="flex-1">{s.nume}</span>

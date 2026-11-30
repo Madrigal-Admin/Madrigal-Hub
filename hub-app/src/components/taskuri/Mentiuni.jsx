@@ -38,7 +38,7 @@ export function CampComentariu({ ctx, task, text, setText, mentiuni, setMentiuni
         <ul className="absolute bottom-full left-0 z-10 mb-1 max-h-48 w-full overflow-y-auto rounded-lg border border-[#D5DAE3] bg-white py-1 shadow-lg" role="listbox">
           {sugestii.map((c) => (
             <li key={c.id}>
-              <button type="button" role="option" aria-selected="false" onMouseDown={(e) => { e.preventDefault(); alege(c) }} className="block w-full px-3 py-2 text-left text-sm text-[#172036] hover:bg-[#EEF3FB]">{c.nume}</button>
+              <button type="button" role="option" aria-selected="false" onMouseDown={(e) => { e.preventDefault(); alege(c) }} className="block w-full px-3 py-2 text-left text-sm text-[#0F1B2D] hover:bg-[#EEF3FB]">{c.nume}</button>
             </li>
           ))}
         </ul>

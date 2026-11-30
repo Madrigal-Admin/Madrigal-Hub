@@ -173,7 +173,7 @@ function CardEveniment({ eveniment: e, stare, s, tipuri, angajati, onOpen }) {
       {(tipNume.length > 0 || e.implicare) && (
         <div className="flex flex-wrap gap-1.5">
           {tipNume.map((t) => (
-            <span key={t} className="rounded-full bg-[#e9eef6] px-2.5 py-0.5 text-xs font-semibold text-accent">{t}</span>
+            <span key={t} className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">{t}</span>
           ))}
           {e.implicare && (
             <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600">{e.implicare}</span>

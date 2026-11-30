@@ -20,21 +20,21 @@ export function ListaRisc({ ctx, evenimente, taskuri }) {
     [ctx, evenimente, taskuri]
   )
   return (
-    <section className="rounded-[14px] border border-[#E1E4EA] bg-white p-4">
-      <h3 className="text-sm font-extrabold text-[#172036]">Evenimente la risc</h3>
-      <p className="mb-3 text-xs text-[#5B6578]">Roșu: ≤ 14 zile cu taskuri întârziate sau ≤ 7 zile cu taskuri nealocate / fără termen. Galben: întârzieri sau taskuri nealocate / fără termen în ≤ 30 de zile. Un eveniment încheiat dar nefinalizat apare galben (roșu după 7 zile). Fără taskuri: gri.</p>
+    <section className="rounded-[14px] border border-[#E4E8EC] bg-white p-4">
+      <h3 className="text-sm font-extrabold text-[#0F1B2D]">Evenimente la risc</h3>
+      <p className="mb-3 text-xs text-[#64707F]">Roșu: ≤ 14 zile cu taskuri întârziate sau ≤ 7 zile cu taskuri nealocate / fără termen. Galben: întârzieri sau taskuri nealocate / fără termen în ≤ 30 de zile. Un eveniment încheiat dar nefinalizat apare galben (roșu după 7 zile). Fără taskuri: gri.</p>
       {randuri.length === 0 ? (
-        <p className="text-sm text-[#5B6578]">Niciun eveniment ales.</p>
+        <p className="text-sm text-[#64707F]">Niciun eveniment ales.</p>
       ) : (
         <ul className="divide-y divide-[#EEF0F4]">
           {randuri.map(({ e, r }) => (
             <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
               <ChipRisc nivel={r.nivel} />
               <span className="min-w-0 flex-1 basis-40">
-                <span className="block truncate text-sm font-bold text-[#172036]">{e.nume}</span>
-                <span className="block text-xs text-[#5B6578]">{dataScurta(e.data)} · {textZile(r.zile, r.zileDeLaSfarsit)}</span>
+                <span className="block truncate text-sm font-bold text-[#0F1B2D]">{e.nume}</span>
+                <span className="block text-xs text-[#64707F]">{dataScurta(e.data)} · {textZile(r.zile, r.zileDeLaSfarsit)}</span>
               </span>
-              <span className={`text-xs font-semibold ${r.nivel === 'verde' ? 'text-[#1E6B43]' : 'text-[#5B6578]'}`}>{r.text}</span>
+              <span className={`text-xs font-semibold ${r.nivel === 'verde' ? 'text-[#1E6B43]' : 'text-[#64707F]'}`}>{r.text}</span>
             </li>
           ))}
         </ul>
@@ -64,9 +64,9 @@ export function ListaDeAlocat({ ctx, evenimente, taskuri, onOpen }) {
   }
 
   return (
-    <section className="rounded-[14px] border border-[#E1E4EA] bg-white p-4">
-      <h3 className="text-sm font-extrabold text-[#172036]">De alocat · {lista.length}</h3>
-      <p className="mb-3 text-xs text-[#5B6578]">Taskuri deschise, fără responsabil.</p>
+    <section className="rounded-[14px] border border-[#E4E8EC] bg-white p-4">
+      <h3 className="text-sm font-extrabold text-[#0F1B2D]">De alocat · {lista.length}</h3>
+      <p className="mb-3 text-xs text-[#64707F]">Taskuri deschise, fără responsabil.</p>
       {eroare && <p className="mb-2 text-sm text-[#B4332E]">{eroare}</p>}
       {lista.length === 0 ? (
         <p className="text-sm font-semibold text-[#1E6B43]">Toate taskurile au responsabil.</p>
@@ -77,8 +77,8 @@ export function ListaDeAlocat({ ctx, evenimente, taskuri, onOpen }) {
             return (
               <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
                 <button type="button" onClick={() => onOpen?.(t)} className="min-w-0 flex-1 basis-48 text-left">
-                  <span className="block truncate text-sm font-bold text-[#172036] hover:underline">{t.titlu}</span>
-                  <span className="block truncate text-xs text-[#5B6578]">{evNume(t.eveniment_id)} · {t.termen ? `termen ${dataScurta(t.termen)}` : 'fără termen'}</span>
+                  <span className="block truncate text-sm font-bold text-[#0F1B2D] hover:underline">{t.titlu}</span>
+                  <span className="block truncate text-xs text-[#64707F]">{evNume(t.eveniment_id)} · {t.termen ? `termen ${dataScurta(t.termen)}` : 'fără termen'}</span>
                 </button>
                 {poate ? (
                   <select
@@ -94,7 +94,7 @@ export function ListaDeAlocat({ ctx, evenimente, taskuri, onOpen }) {
                     ))}
                   </select>
                 ) : (
-                  <span className="text-xs text-[#5B6578]">Doar PM-ul poate atribui</span>
+                  <span className="text-xs text-[#64707F]">Doar PM-ul poate atribui</span>
                 )}
               </li>
             )

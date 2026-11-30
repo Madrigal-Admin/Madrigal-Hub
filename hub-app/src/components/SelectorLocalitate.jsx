@@ -103,8 +103,8 @@ export default function SelectorLocalitate({ valoare, onChange, inputCls, labelC
           <ul role="listbox" className="absolute left-0 right-0 z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-[#D5DAE3] bg-white py-1 shadow-lg">
             {sugestii.map((e, i) => (
               <li key={e.siruta + e.nume}>
-                <button type="button" role="option" aria-selected={i === activ} onMouseDown={(ev) => { ev.preventDefault(); alege(e) }} onMouseEnter={() => setActiv(i)} className={`block w-full px-3 py-2 text-left text-sm text-[#172036] ${i === activ ? 'bg-[#EEF3FB]' : ''}`}>
-                  {etichetaLocalitate(e)} <span className="text-xs text-[#5B6578]">· {e.judet}</span>
+                <button type="button" role="option" aria-selected={i === activ} onMouseDown={(ev) => { ev.preventDefault(); alege(e) }} onMouseEnter={() => setActiv(i)} className={`block w-full px-3 py-2 text-left text-sm text-[#0F1B2D] ${i === activ ? 'bg-[#EEF3FB]' : ''}`}>
+                  {etichetaLocalitate(e)} <span className="text-xs text-[#64707F]">· {e.judet}</span>
                 </button>
               </li>
             ))}

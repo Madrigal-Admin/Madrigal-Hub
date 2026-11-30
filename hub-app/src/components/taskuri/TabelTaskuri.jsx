@@ -25,16 +25,16 @@ function Eticheta({ t, ctx, arataEveniment, arataTag }) {
   return (
     <>
       {arataEveniment && t.tip === 'eveniment' && ctx.evMap?.[t.eveniment_id] && (
-        <span className="max-w-[200px] shrink-0 truncate rounded-md bg-cream px-2 py-0.5 text-xs font-semibold text-[#172036]" title={ctx.evMap[t.eveniment_id].nume}>{ctx.evMap[t.eveniment_id].nume}</span>
+        <span className="max-w-[200px] shrink-0 truncate rounded-md bg-cream px-2 py-0.5 text-xs font-semibold text-[#0F1B2D]" title={ctx.evMap[t.eveniment_id].nume}>{ctx.evMap[t.eveniment_id].nume}</span>
       )}
       {arataEveniment && t.tip === 'operational' && (
         <span className="shrink-0 rounded-md border border-[#9AA6B8] px-2 py-0.5 text-xs font-semibold text-[#3A465C]">{ctx.grupMap?.[t.grup_id]?.nume || 'Operațional'}</span>
       )}
       {t.tip === 'solicitare' && (
-        <span className="shrink-0 rounded-md bg-[#E4ECF8] px-2 py-0.5 text-xs font-semibold text-[#22406B]">{ctx.eticheta(t)}</span>
+        <span className="shrink-0 rounded-md bg-[#E4ECF8] px-2 py-0.5 text-xs font-semibold text-[#2F5DA8]">{ctx.eticheta(t)}</span>
       )}
       {arataEveniment && t.tip === 'solicitare' && ctx.evMap?.[t.eveniment_id] && (
-        <span className="max-w-[200px] shrink-0 truncate rounded-md bg-cream px-2 py-0.5 text-xs font-semibold text-[#172036]" title={ctx.evMap[t.eveniment_id].nume}>{ctx.evMap[t.eveniment_id].nume}</span>
+        <span className="max-w-[200px] shrink-0 truncate rounded-md bg-cream px-2 py-0.5 text-xs font-semibold text-[#0F1B2D]" title={ctx.evMap[t.eveniment_id].nume}>{ctx.evMap[t.eveniment_id].nume}</span>
       )}
       {arataTag && t.tag && <span className="shrink-0 rounded-md bg-[#F1F3F7] px-2 py-0.5 text-xs font-semibold text-[#3A465C]">{t.tag}</span>}
     </>
@@ -60,14 +60,14 @@ function SelectorColoane({ coloane, schimba }) {
   }, [deschis])
   return (
     <div className="relative" ref={radacina}>
-      <button type="button" aria-expanded={deschis} onClick={() => setDeschis((d) => !d)} className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-[#3A465C] hover:bg-[#EEF1F6]">
+      <button type="button" aria-expanded={deschis} onClick={() => setDeschis((d) => !d)} className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-[#3A465C] hover:bg-[#EEF2F5]">
         <Columns3 size={14} aria-hidden="true" /> Coloane
       </button>
       {deschis && (
-        <div style={poz ? { position: 'fixed', ...poz } : { visibility: 'hidden' }} className="z-50 w-52 rounded-xl border border-[#E1E4EA] bg-white p-2 shadow-lg">
+        <div style={poz ? { position: 'fixed', ...poz } : { visibility: 'hidden' }} className="z-50 w-52 rounded-xl border border-[#E4E8EC] bg-white p-2 shadow-lg">
           {COLOANE_OPTIONALE.map(([k, e]) => (
-            <label key={k} className="flex min-h-[36px] cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-[#172036] hover:bg-[#F6F8FB]">
-              <input type="checkbox" className="h-4 w-4 accent-[#22406B]" checked={coloane[k]} onChange={(e2) => schimba(k, e2.target.checked)} /> {e}
+            <label key={k} className="flex min-h-[36px] cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-[#0F1B2D] hover:bg-[#F4F6F8]">
+              <input type="checkbox" className="h-4 w-4 accent-[#2F5DA8]" checked={coloane[k]} onChange={(e2) => schimba(k, e2.target.checked)} /> {e}
             </label>
           ))}
           <p className="px-2 pt-1 text-[11px] text-[#7A869A]">Titlul și statusul sunt mereu afișate. Alegerea rămâne pe acest calculator.</p>
@@ -149,7 +149,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
   const Sageata = ({ cheie }) => (sortare?.cheie === cheie ? (sortare.dir === 1 ? <ChevronUp size={12} /> : <ChevronDown size={12} />) : <ChevronsUpDown size={12} className="opacity-40" />)
   const antet = (cheie) => (
     <span key={cheie} role="columnheader" aria-sort={stare(cheie)}>
-      <button type="button" onClick={() => sorteazaDupa(cheie)} className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-[#172036]">{ETICHETE[cheie]} <Sageata cheie={cheie} /></button>
+      <button type="button" onClick={() => sorteazaDupa(cheie)} className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-[#0F1B2D]">{ETICHETE[cheie]} <Sageata cheie={cheie} /></button>
     </span>
   )
 
@@ -171,8 +171,8 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
         {/* telefon: card compact */}
         <div className="border-t border-[#EEF0F4] px-4 py-2 sm:hidden">
           <div className="flex items-start justify-between gap-3">
-            <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} className={`text-left text-[15px] font-semibold leading-snug ${doarCitire ? 'cursor-default' : 'hover:underline'} ${inchis ? 'text-[#7A869A] line-through' : 'text-[#172036]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu}</button>
-            <span className={`shrink-0 text-[13px] font-bold ${esteIntarziat(t) ? 'text-[#B4332E]' : 'text-[#172036]'}`}>{t.termen ? formatData(t.termen) : '—'}</span>
+            <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} className={`text-left text-[15px] font-semibold leading-snug ${doarCitire ? 'cursor-default' : 'hover:underline'} ${inchis ? 'text-[#7A869A] line-through' : 'text-[#0F1B2D]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu}</button>
+            <span className={`shrink-0 text-[13px] font-bold ${esteIntarziat(t) ? 'text-[#B4332E]' : 'text-[#0F1B2D]'}`}>{t.termen ? formatData(t.termen) : '—'}</span>
           </div>
           <div className="mt-1.5 flex items-center justify-between gap-2">
             <span className="flex min-w-0 flex-wrap gap-1"><Eticheta t={t} ctx={ctx} arataEveniment={arataEveniment} arataTag={!coloaneFixe} /></span>
@@ -181,19 +181,19 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
         </div>
         {/* desktop: rând de tabel */}
         <div style={stilGrid} className={`${clasaRand} hidden border-t border-[#EEF0F4] px-5 py-2 sm:grid ${aleasa ? 'bg-[#EEF3FB]' : 'hover:bg-[#FAFBFD]'}`}>
-          {!doarCitire && <div><input type="checkbox" className="h-4 w-4 accent-[#22406B]" checked={aleasa} onChange={() => comuta(t.id)} aria-label={`Selectează „${t.titlu}"`} /></div>}
+          {!doarCitire && <div><input type="checkbox" className="h-4 w-4 accent-[#2F5DA8]" checked={aleasa} onChange={() => comuta(t.id)} aria-label={`Selectează „${t.titlu}"`} /></div>}
           <div>{dd}</div>
           <div className="min-w-0">
-            <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} title={t.titlu} className={`block max-w-full truncate text-left text-sm font-semibold ${doarCitire ? 'cursor-default' : 'hover:underline'} ${inchis ? 'text-[#7A869A] line-through' : 'text-[#172036]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu}</button>
+            <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} title={t.titlu} className={`block max-w-full truncate text-left text-sm font-semibold ${doarCitire ? 'cursor-default' : 'hover:underline'} ${inchis ? 'text-[#7A869A] line-through' : 'text-[#0F1B2D]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu}</button>
             <span className="mt-0.5 flex min-w-0 flex-wrap gap-1 empty:hidden"><Eticheta t={t} ctx={ctx} arataEveniment={arataEveniment} arataTag={!coloane.tag && !coloaneFixe} /></span>
           </div>
           {vizibile.map((k) => (
-            <div key={k} className="min-w-0 truncate text-[13px] text-[#172036]">
+            <div key={k} className="min-w-0 truncate text-[13px] text-[#0F1B2D]">
               {k === 'deadline' && <span className="font-bold">{celula('data')}</span>}
               {k === 'responsabil' && celula('responsabil')}
               {k === 'tag' && celula('tag')}
               {k === 'grup' && <span title={ctx.grupMap?.[t.grup_id]?.nume || t.tag || ''}>{t.tip === 'solicitare' ? ctx.eticheta(t) : ctx.grupMap?.[t.grup_id]?.nume || t.tag || '—'}</span>}
-              {k === 'prioritate' && <span className="text-[#5B6578]">{celula('prioritate')}</span>}
+              {k === 'prioritate' && <span className="text-[#64707F]">{celula('prioritate')}</span>}
               {k === 'deschis' && <span title={t.creat_de ? ctx.nume(t.creat_de) : ''}>{t.creat_de ? ctx.nume(t.creat_de) : '—'}</span>}
             </div>
           ))}
@@ -207,20 +207,20 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
     <div>
       {!doarCitire && alese.length > 0 && <BaraEditareMasa taskuri={alese} ctx={ctx} onGata={() => setSelectate(new Set())} />}
       {bara && !coloaneFixe && (doarCitire || alese.length === 0) && (
-        <div className="hidden justify-end border-t border-[#E1E4EA] px-5 py-0.5 sm:flex">
+        <div className="hidden justify-end border-t border-[#E4E8EC] px-5 py-0.5 sm:flex">
           <SelectorColoane coloane={coloane} schimba={schimbaColoana} />
         </div>
       )}
       <div className="overflow-x-auto">
         <div className="sm:min-w-[860px]">
-          <div role="row" style={stilGrid} className={`${clasaRand} hidden border-t border-[#E1E4EA] bg-[#F6F8FB] px-5 py-1.5 text-[11px] font-bold text-[#5B6578] sm:grid`}>
-            {!doarCitire && <div><input type="checkbox" className="h-4 w-4 accent-[#22406B]" checked={toateAlese} onChange={() => setSelectate(toateAlese ? new Set() : new Set(lista.map((t) => t.id)))} aria-label="Selectează toate taskurile" /></div>}
+          <div role="row" style={stilGrid} className={`${clasaRand} hidden border-t border-[#E4E8EC] bg-[#F4F6F8] px-5 py-1.5 text-[11px] font-bold text-[#64707F] sm:grid`}>
+            {!doarCitire && <div><input type="checkbox" className="h-4 w-4 accent-[#2F5DA8]" checked={toateAlese} onChange={() => setSelectate(toateAlese ? new Set() : new Set(lista.map((t) => t.id)))} aria-label="Selectează toate taskurile" /></div>}
             {antet('status')}{antet('titlu')}{vizibile.map(antet)}{areStergere && <span />}
           </div>
           {sectiuni.map((s) => (
             <div key={s.eticheta || 'toate'}>
               {s.eticheta && (
-                <div className="border-t border-[#E1E4EA] bg-[#EEF1F6] px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-[#5B6578] sm:px-5">{s.eticheta} · {s.taskuri.length}</div>
+                <div className="border-t border-[#E4E8EC] bg-[#EEF2F5] px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-[#64707F] sm:px-5">{s.eticheta} · {s.taskuri.length}</div>
               )}
               {s.taskuri.map(rand)}
             </div>

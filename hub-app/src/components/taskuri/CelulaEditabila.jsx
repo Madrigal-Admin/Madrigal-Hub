@@ -4,7 +4,7 @@ import { actualizeaza, optiuniResponsabil } from '../../lib/taskuri/editare'
 import TagPicker from './TagPicker'
 
 const PUNCT = { mare: '#B4332E', medie: '#C77700', mica: '#7A869A' }
-const camp = 'w-full rounded-md border border-[#9AA6B8] bg-white px-2 py-1 text-[13px] text-[#172036] focus:border-accent focus:outline-none'
+const camp = 'w-full rounded-md border border-[#9AA6B8] bg-white px-2 py-1 text-[13px] text-[#0F1B2D] focus:border-accent focus:outline-none'
 
 // O valoare dintr-un task care devine câmp de editare la click (dacă `poate`).
 // tip: titlu | data | prioritate | responsabil | tag | link
@@ -47,7 +47,7 @@ export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa
 
   if (!edit) {
     return (
-      <button type="button" onClick={(e) => { e.stopPropagation(); setEdit(true) }} title="Click pentru a modifica" className={`-mx-1.5 min-w-0 max-w-full rounded-md px-1.5 py-0.5 text-left hover:bg-[#EEF1F6] hover:outline hover:outline-1 hover:outline-dashed hover:outline-[#CBD3E0] ${clasa}`}>
+      <button type="button" onClick={(e) => { e.stopPropagation(); setEdit(true) }} title="Click pentru a modifica" className={`-mx-1.5 min-w-0 max-w-full rounded-md px-1.5 py-0.5 text-left hover:bg-[#EEF2F5] hover:outline hover:outline-1 hover:outline-dashed hover:outline-[#CBD3E0] ${clasa}`}>
         {afisare}
       </button>
     )

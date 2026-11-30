@@ -37,8 +37,8 @@ function Carduri({ elemente, activ, onClick }) {
     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
       {elemente.map(([cod, eticheta, n, culoare]) => (
         <button key={cod} type="button" aria-pressed={activ === cod} onClick={() => onClick(cod)} title="Filtrează lista de mai jos"
-          className={`flex items-baseline justify-between gap-3 rounded-[14px] border bg-white px-4 py-2.5 text-left transition hover:border-[#9AA6B8] ${activ === cod ? 'border-accent ring-2 ring-accent/25' : 'border-[#E1E4EA]'}`}>
-          <span className="text-xs font-semibold text-[#5B6578]">{eticheta}</span>
+          className={`flex items-baseline justify-between gap-3 rounded-[14px] border bg-white px-4 py-2.5 text-left transition hover:border-[#9AA6B8] ${activ === cod ? 'border-accent ring-2 ring-accent/25' : 'border-[#E4E8EC]'}`}>
+          <span className="text-xs font-semibold text-[#64707F]">{eticheta}</span>
           <span className={`text-[26px] font-extrabold leading-none tracking-tight ${culoare || ''}`}>{n}</span>
         </button>
       ))}
@@ -124,9 +124,9 @@ export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ct
         ]}
       />
       {(iv || existaAfara) && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] text-[#5B6578]">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] text-[#64707F]">
           <span>
-            {iv ? <>Perioadă: <b className="text-[#172036]">{fmt(iv.start)} – {fmt(iv.end)}</b> · {taskuri.length} din {toate.length} taskuri{fara > 0 ? ` (cele ${fara} fără termen nu sunt incluse)` : ''}</> : null}
+            {iv ? <>Perioadă: <b className="text-[#0F1B2D]">{fmt(iv.start)} – {fmt(iv.end)}</b> · {taskuri.length} din {toate.length} taskuri{fara > 0 ? ` (cele ${fara} fără termen nu sunt incluse)` : ''}</> : null}
           </span>
           {existaAfara && (
             <button type="button" role="switch" aria-checked={arataRestul} onClick={() => setArataRestul((v) => !v)} className="inline-flex min-h-[36px] items-center gap-2 font-semibold">

@@ -1,4 +1,4 @@
-// Piese de interfață comune (tema Invitații: fundal alb, albastru #22406B, butoane rotunjite)
+// Piese de interfață comune (tema Invitații: fundal alb, albastru #2F5DA8, butoane rotunjite)
 
 export function PageHeader({ titlu, descriere, children }) {
   return (
@@ -27,7 +27,7 @@ export function Btn({ variant = 'secondary', className = '', ...props }) {
 
 const PILL = {
   gri: 'bg-slate-100 text-slate-600',
-  albastru: 'bg-[#e9eef6] text-accent',
+  albastru: 'bg-accent/10 text-accent',
   verde: 'bg-green-100 text-green-800',
   rosu: 'bg-rose-100 text-rose-800',
   galben: 'bg-amber-100 text-amber-800',

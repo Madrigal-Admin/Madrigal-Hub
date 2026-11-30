@@ -27,26 +27,26 @@ export default function SelectorEvenimente({ evenimente, selectate, onChange }) 
 
   return (
     <div ref={radacina} className="relative">
-      <button type="button" onClick={() => setDeschis((d) => !d)} aria-expanded={deschis} className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-[10px] border border-[#CBD3E0] bg-white px-3.5 text-sm font-semibold text-accent hover:bg-[#F6F8FB] focus-ring">
+      <button type="button" onClick={() => setDeschis((d) => !d)} aria-expanded={deschis} className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-[10px] border border-[#CBD3E0] bg-white px-3.5 text-sm font-semibold text-accent hover:bg-[#F4F6F8] focus-ring">
         <span className="truncate">{eticheta}</span> <ChevronDown size={16} aria-hidden="true" className="shrink-0" />
       </button>
       {deschis && (
-        <div className="absolute left-0 z-30 mt-1 w-[min(92vw,380px)] rounded-xl border border-[#E1E4EA] bg-white p-2 shadow-lg">
+        <div className="absolute left-0 z-30 mt-1 w-[min(92vw,380px)] rounded-xl border border-[#E4E8EC] bg-white p-2 shadow-lg">
           <div className="relative mb-2">
             <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Caută după nume sau oraș…" className="w-full rounded-lg border border-slate-200 py-2 pl-8 pr-3 text-sm focus:border-accent focus:outline-none" />
           </div>
-          <label className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm font-semibold hover:bg-[#F6F8FB]">
+          <label className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm font-semibold hover:bg-[#F4F6F8]">
             <input type="checkbox" checked={nr === 0} onChange={() => onChange(new Set())} /> Toate evenimentele
           </label>
           <ul className="max-h-64 overflow-y-auto">
             {vizibile.map((e) => (
               <li key={e.id}>
-                <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg px-2 hover:bg-[#F6F8FB]">
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg px-2 hover:bg-[#F4F6F8]">
                   <input type="checkbox" checked={selectate.has(e.id)} onChange={() => comuta(e.id)} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-[#172036]">{e.nume}</span>
-                    <span className="block truncate text-xs text-[#5B6578]">{formatData(e.data)}{e.localitate ? ` · ${e.localitate}` : ''}</span>
+                    <span className="block truncate text-sm font-medium text-[#0F1B2D]">{e.nume}</span>
+                    <span className="block truncate text-xs text-[#64707F]">{formatData(e.data)}{e.localitate ? ` · ${e.localitate}` : ''}</span>
                   </span>
                 </label>
               </li>

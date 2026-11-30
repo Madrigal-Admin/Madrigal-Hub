@@ -39,11 +39,11 @@ export default function DecalareTermene({ ctx, info, onClose }) {
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Decalare termene">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <h3 className="text-lg font-extrabold text-[#172036]">Decalezi și termenele taskurilor?</h3>
-        <p className="mt-2 text-sm text-[#5B6578]">
+        <h3 className="text-lg font-extrabold text-[#0F1B2D]">Decalezi și termenele taskurilor?</h3>
+        <p className="mt-2 text-sm text-[#64707F]">
           Data evenimentului s-a mutat de la <b>{formatData(info.de)}</b> la <b>{formatData(info.la)}</b> ({n > 0 ? `+${n}` : n} {Math.abs(n) === 1 ? 'zi' : 'zile'}).
         </p>
-        <p className="mt-2 text-sm text-[#172036]">
+        <p className="mt-2 text-sm text-[#0F1B2D]">
           Pot muta cu aceeași diferență termenele a <b>{taskuri.length}</b> {taskuri.length === 1 ? 'task deschis' : 'taskuri deschise'}. Taskurile terminate, anulate sau fără termen nu se modifică.
         </p>
         {eroare && <p className="mt-3 text-sm text-[#B4332E]">{eroare}</p>}

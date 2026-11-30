@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 html {
-  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 body {
@@ -12,7 +12,7 @@ body {
 }
 
 .font-display {
-  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 ::selection {
@@ -20,6 +20,6 @@ body {
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #22406b;
+  outline: 2px solid #2F5DA8;
   outline-offset: 2px;
 }

@@ -4,7 +4,7 @@ import { PRIORITATI, STATUSURI, mesajEroare } from '../../lib/taskuri/ui'
 import { actualizeaza, optiuniResponsabil, poateEditaInLista, poateSterge, stergeTaskuri } from '../../lib/taskuri/editare'
 import TagPicker from './TagPicker'
 
-const camp = 'rounded-md border border-white/40 bg-white px-2 py-1 text-xs text-[#172036] focus:outline-none'
+const camp = 'rounded-md border border-white/40 bg-white px-2 py-1 text-xs text-[#0F1B2D] focus:outline-none'
 
 // Bara care apare când sunt taskuri selectate: o schimbare aplicată tuturor.
 // Câmpuri: status, responsabil, termen, tag, prioritate. (Evenimentul unui task nu se poate schimba.)
@@ -65,7 +65,7 @@ export default function BaraEditareMasa({ taskuri, ctx, onGata }) {
   const optResp = [...new Map(taskuri.flatMap((t) => optiuniResponsabil(ctx, t)).map((a) => [a.id, a])).values()]
 
   return (
-    <div className="flex flex-wrap items-center gap-2 bg-[#22406B] px-4 py-2 text-xs font-semibold text-white sm:px-5">
+    <div className="flex flex-wrap items-center gap-2 bg-[#2F5DA8] px-4 py-2 text-xs font-semibold text-white sm:px-5">
       <span>{taskuri.length} {taskuri.length === 1 ? 'selectat' : 'selectate'}</span>
       <label className="flex items-center gap-1.5">Modifică
         <select className={camp} value={camp_} onChange={(e) => schimbaCamp(e.target.value)} aria-label="Câmp de modificat">
@@ -98,7 +98,7 @@ export default function BaraEditareMasa({ taskuri, ctx, onGata }) {
           <TagPicker ctx={ctx} valoare={valoare} onChange={setValoare} plutitor className={camp} placeholder="Tag (gol = fără tag)" ariaLabel="Tag nou" />
         </>
       )}
-      <button type="button" disabled={busy} onClick={aplica} className="rounded-md bg-white px-3 py-1 text-xs font-bold text-[#22406B] hover:bg-[#E4ECF8] disabled:opacity-60">{busy ? 'Se aplică…' : 'Aplică'}</button>
+      <button type="button" disabled={busy} onClick={aplica} className="rounded-md bg-white px-3 py-1 text-xs font-bold text-[#2F5DA8] hover:bg-[#E4ECF8] disabled:opacity-60">{busy ? 'Se aplică…' : 'Aplică'}</button>
       <button type="button" disabled={busy} onClick={sterge} className="rounded-md border border-white/60 px-3 py-1 text-xs font-bold text-white hover:bg-white/10 disabled:opacity-60">Șterge selecția</button>
       <button type="button" onClick={onGata} className="underline">Renunță</button>
       {mesaj && <span className="basis-full font-medium text-[#FDE8D2]">{mesaj}</span>}

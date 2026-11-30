@@ -4,7 +4,7 @@ import { esteIntarziat } from '../../lib/taskuri/ui'
 // Grafice simple desenate direct în SVG/HTML (fără biblioteci), folosite de dashboardurile
 // „Evenimentele mele" și „Echipa mea".
 export const CULORI_STATUS = { de_facut: '#9AA6B8', in_lucru: '#E0A21B', terminat: '#2E9E6B', anulat: '#D5D9E0', intarziat: '#C0392B' }
-export const CULORI_SERIE = ['#22406B', '#D4537E', '#E0A21B', '#1D9E75', '#7F77DD', '#D85A30', '#378ADD', '#639922', '#BA7517', '#5F5E5A']
+export const CULORI_SERIE = ['#2F5DA8', '#D4537E', '#E0A21B', '#1D9E75', '#7F77DD', '#D85A30', '#378ADD', '#639922', '#BA7517', '#5F5E5A']
 export const CULOARE_FARA = '#C3CAD6'
 
 function felieSvg(cx, cy, r, a0, a1) {
@@ -22,14 +22,14 @@ export function Placinta({ titlu, felii, gol = 'Nu sunt taskuri.', ingust = fals
   const L = 2 * Math.PI * R
   let deplasare = 0
   return (
-    <section className="flex min-w-0 flex-col rounded-[14px] border border-[#E1E4EA] bg-white p-4 sm:p-5" aria-label={titlu}>
-      <h3 className="text-[15px] font-extrabold text-[#172036]">{titlu}</h3>
+    <section className="flex min-w-0 flex-col rounded-[14px] border border-[#E4E8EC] bg-white p-4 sm:p-5" aria-label={titlu}>
+      <h3 className="text-[15px] font-extrabold text-[#0F1B2D]">{titlu}</h3>
       {total === 0 ? (
-        <p className="mt-4 text-sm text-[#5B6578]">{gol}</p>
+        <p className="mt-4 text-sm text-[#64707F]">{gol}</p>
       ) : (
         <div className={`flex flex-1 items-center justify-center py-2 ${ingust ? 'flex-col gap-y-3' : 'flex-wrap gap-x-10 gap-y-4'}`}>
           <svg viewBox="0 0 190 190" className={`aspect-square shrink-0 ${ingust ? 'w-full max-w-[170px]' : 'w-full max-w-[260px] sm:w-[260px]'}`} role="img" aria-label={`${titlu}: ${vizibile.map((f) => `${f.nume} ${f.valoare}`).join(', ')}`}>
-            <circle cx="95" cy="95" r={R} fill="none" stroke="#EEF1F6" strokeWidth="26" />
+            <circle cx="95" cy="95" r={R} fill="none" stroke="#EEF2F5" strokeWidth="26" />
             {vizibile.map((f) => {
               const lung = (f.valoare / total) * L
               const el = (
@@ -39,8 +39,8 @@ export function Placinta({ titlu, felii, gol = 'Nu sunt taskuri.', ingust = fals
               deplasare += lung
               return el
             })}
-            <text x="95" y="99" textAnchor="middle" fontSize="34" fontWeight="800" fill="#172036">{total}</text>
-            <text x="95" y="121" textAnchor="middle" fontSize="12" fill="#5B6578">taskuri</text>
+            <text x="95" y="99" textAnchor="middle" fontSize="34" fontWeight="800" fill="#0F1B2D">{total}</text>
+            <text x="95" y="121" textAnchor="middle" fontSize="12" fill="#64707F">taskuri</text>
           </svg>
           <ul className={ingust ? 'grid w-full grid-cols-2 gap-x-2 gap-y-0.5 text-[14px]' : 'space-y-3 text-[15px]'}>
             {felii.map((f) => {
@@ -48,8 +48,8 @@ export function Placinta({ titlu, felii, gol = 'Nu sunt taskuri.', ingust = fals
                 <>
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: f.culoare }} />
                   <span className="truncate text-left text-[#3A465C]" title={f.nume}>{f.nume}</span>
-                  <b className="text-right text-[#172036]">{f.valoare}</b>
-                  {!ingust && <span className="text-right text-[13px] text-[#5B6578]">{Math.round((f.valoare / total) * 100)}%</span>}
+                  <b className="text-right text-[#0F1B2D]">{f.valoare}</b>
+                  {!ingust && <span className="text-right text-[13px] text-[#64707F]">{Math.round((f.valoare / total) * 100)}%</span>}
                 </>
               )
               const cls = `grid items-center gap-2.5 ${ingust ? 'grid-cols-[10px_1fr_auto_auto] gap-x-1.5' : 'grid-cols-[12px_minmax(80px,auto)_32px_48px]'}`
@@ -73,10 +73,10 @@ export function Placinta({ titlu, felii, gol = 'Nu sunt taskuri.', ingust = fals
 // Rânduri cu bară de progres: [{ nume, gata, total }] — „Progres pe tag".
 export function ProgresPeTag({ titlu, randuri, gol = 'Niciun task cu tag.' }) {
   return (
-    <section className="min-w-0 rounded-[14px] border border-[#E1E4EA] bg-white p-4 sm:p-5" aria-label={titlu}>
-      <h3 className="text-[15px] font-extrabold text-[#172036]">{titlu}</h3>
+    <section className="min-w-0 rounded-[14px] border border-[#E4E8EC] bg-white p-4 sm:p-5" aria-label={titlu}>
+      <h3 className="text-[15px] font-extrabold text-[#0F1B2D]">{titlu}</h3>
       {randuri.length === 0 ? (
-        <p className="mt-4 text-sm text-[#5B6578]">{gol}</p>
+        <p className="mt-4 text-sm text-[#64707F]">{gol}</p>
       ) : (
         <ul className="mt-3 max-h-64 space-y-3 overflow-y-auto pr-1">
           {randuri.map((r) => {
@@ -84,8 +84,8 @@ export function ProgresPeTag({ titlu, randuri, gol = 'Niciun task cu tag.' }) {
             return (
               <li key={r.nume}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate font-semibold text-[#172036]" title={r.nume}>{r.nume}</span>
-                  <span className="shrink-0 text-[13px] text-[#5B6578]">{r.gata}/{r.total}</span>
+                  <span className="min-w-0 truncate font-semibold text-[#0F1B2D]" title={r.nume}>{r.nume}</span>
+                  <span className="shrink-0 text-[13px] text-[#64707F]">{r.gata}/{r.total}</span>
                 </div>
                 <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#E9EDF3]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${r.nume}: ${pct}%`}>
                   <div className="h-2 rounded-full bg-[#2E9E6B]" style={{ width: `${pct}%` }} />
@@ -103,17 +103,17 @@ export function ProgresPeTag({ titlu, randuri, gol = 'Niciun task cu tag.' }) {
 export function BareStivuite({ titlu, randuri, legenda = [], gol = 'Nu sunt date.', ingust = false, onSegment, onNume, activNume }) {
   const max = Math.max(1, ...randuri.map((r) => r.segmente.reduce((s, x) => s + x.valoare, 0) + (r.afara || 0)))
   return (
-    <section className="min-w-0 rounded-[14px] border border-[#E1E4EA] bg-white p-4 sm:p-5" aria-label={titlu}>
+    <section className="min-w-0 rounded-[14px] border border-[#E4E8EC] bg-white p-4 sm:p-5" aria-label={titlu}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-[15px] font-extrabold text-[#172036]">{titlu}</h3>
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#5B6578]">
+        <h3 className="text-[15px] font-extrabold text-[#0F1B2D]">{titlu}</h3>
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#64707F]">
           {legenda.map((l) => (
             <span key={l.nume} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: l.culoare }} />{l.nume}</span>
           ))}
         </div>
       </div>
       {randuri.length === 0 ? (
-        <p className="mt-4 text-sm text-[#5B6578]">{gol}</p>
+        <p className="mt-4 text-sm text-[#64707F]">{gol}</p>
       ) : (
         <ul className={`mt-3 space-y-2.5 overflow-y-auto pr-1 ${ingust ? 'max-h-[17.5rem]' : 'max-h-72'}`}>
           {randuri.map((r) => {
@@ -121,17 +121,17 @@ export function BareStivuite({ titlu, randuri, legenda = [], gol = 'Nu sunt date
             return (
               <li key={r.nume} className="flex items-center gap-3 text-sm">
                 {onNume && r.id !== undefined ? (
-                  <button type="button" onClick={() => onNume(r)} title="Filtrează lista de mai jos" className={`shrink-0 truncate rounded px-1 text-left font-semibold ${ingust ? 'w-24' : 'w-32 sm:w-40'} ${activNume === r.id ? 'bg-accent text-white' : 'text-[#172036] hover:bg-[#EEF1F6]'}`}>{r.nume}</button>
+                  <button type="button" onClick={() => onNume(r)} title="Filtrează lista de mai jos" className={`shrink-0 truncate rounded px-1 text-left font-semibold ${ingust ? 'w-24' : 'w-32 sm:w-40'} ${activNume === r.id ? 'bg-accent text-white' : 'text-[#0F1B2D] hover:bg-[#EEF2F5]'}`}>{r.nume}</button>
                 ) : (
-                  <span className={`shrink-0 truncate font-semibold text-[#172036] ${ingust ? 'w-24' : 'w-32 sm:w-40'}`} title={r.nume}>{r.nume}</span>
+                  <span className={`shrink-0 truncate font-semibold text-[#0F1B2D] ${ingust ? 'w-24' : 'w-32 sm:w-40'}`} title={r.nume}>{r.nume}</span>
                 )}
-                <div className="flex h-5 flex-1 overflow-hidden rounded bg-[#EEF1F6]">
+                <div className="flex h-5 flex-1 overflow-hidden rounded bg-[#EEF2F5]">
                   {r.segmente.filter((x) => x.valoare > 0).map((x) => (
                     <div key={x.cheie} title={`${x.cheie}: ${x.valoare}`} onClick={onSegment && x.cod ? () => onSegment(r, x) : undefined} className={onSegment && x.cod ? 'cursor-pointer hover:brightness-90' : ''} style={{ width: `${(x.valoare / max) * 100}%`, backgroundColor: x.culoare }} />
                   ))}
                   {r.afara > 0 && <div title={`+${r.afara} în afara departamentului`} style={{ width: `${(r.afara / max) * 100}%`, background: 'repeating-linear-gradient(45deg, #C9D1DF 0 4px, #E9EDF3 4px 8px)' }} />}
                 </div>
-                <span className={`shrink-0 text-right text-[13px] text-[#5B6578] ${ingust ? 'w-12' : 'w-24'}`}>{total}{r.afara > 0 ? <span className="ml-1">+{r.afara}</span> : null}{r.eticheta ? <b className="ml-1 text-[#B4332E]">{r.eticheta}</b> : null}</span>
+                <span className={`shrink-0 text-right text-[13px] text-[#64707F] ${ingust ? 'w-12' : 'w-24'}`}>{total}{r.afara > 0 ? <span className="ml-1">+{r.afara}</span> : null}{r.eticheta ? <b className="ml-1 text-[#B4332E]">{r.eticheta}</b> : null}</span>
               </li>
             )
           })}
@@ -145,8 +145,8 @@ export function Casete({ elemente }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {elemente.map(([eticheta, n, culoare]) => (
-        <div key={eticheta} className="rounded-[14px] border border-[#E1E4EA] bg-white px-4 py-3">
-          <div className="text-xs font-semibold text-[#5B6578]">{eticheta}</div>
+        <div key={eticheta} className="rounded-[14px] border border-[#E4E8EC] bg-white px-4 py-3">
+          <div className="text-xs font-semibold text-[#64707F]">{eticheta}</div>
           <div className={`mt-0.5 text-[28px] font-extrabold leading-tight tracking-tight ${culoare || ''}`}>{n}</div>
         </div>
       ))}
@@ -234,16 +234,16 @@ export function TaskuriPeLuni({ titlu, taskuri, persoane, iv = null, ingust = fa
   const afisareEtichete = (i) => !etichetaMica || i % 2 === 0
 
   return (
-    <section className="min-w-0 rounded-[14px] border border-[#E1E4EA] bg-white p-4 sm:p-5" aria-label={titluAles}>
+    <section className="min-w-0 rounded-[14px] border border-[#E4E8EC] bg-white p-4 sm:p-5" aria-label={titluAles}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15px] font-extrabold text-[#172036]">{titluAles}</h3>
+        <h3 className="text-[15px] font-extrabold text-[#0F1B2D]">{titluAles}</h3>
         <select value={persoana} onChange={(e) => setPersoana(e.target.value)} aria-label="Filtru angajat"
-          className="max-w-[170px] rounded-lg border border-[#E1E4EA] bg-white px-2 py-1.5 text-sm text-[#172036]">
+          className="max-w-[170px] rounded-lg border border-[#E4E8EC] bg-white px-2 py-1.5 text-sm text-[#0F1B2D]">
           <option value="">Toți angajații</option>
           {persoane.map((p) => <option key={p.id} value={p.id}>{p.nume}</option>)}
         </select>
       </div>
-      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#5B6578]">
+      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#64707F]">
         {LUNI_STATUS.map((l) => <span key={l.cod} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: l.culoare }} />{l.nume}</span>)}
         {!ingust && <span className="text-[#8A94A6]">· după termen{iv ? '' : ': 6 luni înapoi, 5 înainte'}</span>}
       </div>
@@ -252,8 +252,8 @@ export function TaskuriPeLuni({ titlu, taskuri, persoane, iv = null, ingust = fa
           const y = yb - ((yb - yt) * i) / 4
           return (
             <g key={i}>
-              <line x1={x0} x2={W} y1={y} y2={y} stroke={i ? '#EEF1F6' : '#D5D9E0'} />
-              <text x={x0 - 6} y={y + 4} textAnchor="end" fontSize="10" fill="#5B6578">{Math.round((mx * i) / 4)}</text>
+              <line x1={x0} x2={W} y1={y} y2={y} stroke={i ? '#EEF2F5' : '#D5D9E0'} />
+              <text x={x0 - 6} y={y + 4} textAnchor="end" fontSize="10" fill="#64707F">{Math.round((mx * i) / 4)}</text>
             </g>
           )
         })}
@@ -271,16 +271,16 @@ export function TaskuriPeLuni({ titlu, taskuri, persoane, iv = null, ingust = fa
                 y -= h
                 return <rect key={st.cod} x={x} y={y} width={lat} height={Math.max(h - 1, 1)} rx="2" fill={st.culoare}><title>{`${d.eticheta}${d.sub ? ` ${d.sub}` : ''}: ${st.nume} ${v}`}</title></rect>
               })}
-              {tot > 0 && <text x={cx} y={y - 4} textAnchor="middle" fontSize="10" fontWeight="700" fill="#172036">{tot}</text>}
-              {afisareEtichete(i) && <text x={cx} y={yb + 14} textAnchor="middle" fontSize="10" fill="#5B6578">{d.eticheta}</text>}
+              {tot > 0 && <text x={cx} y={y - 4} textAnchor="middle" fontSize="10" fontWeight="700" fill="#0F1B2D">{tot}</text>}
+              {afisareEtichete(i) && <text x={cx} y={yb + 14} textAnchor="middle" fontSize="10" fill="#64707F">{d.eticheta}</text>}
               {afisareEtichete(i) && d.sub && <text x={cx} y={yb + 26} textAnchor="middle" fontSize="9" fill="#8A94A6">{d.sub}</text>}
             </g>
           )
         })}
       </svg>
-      {gol && <p className="-mt-1 text-center text-xs text-[#5B6578]">Niciun task cu termen în această perioadă{persoana ? ' pentru persoana aleasă' : ''}.</p>}
+      {gol && <p className="-mt-1 text-center text-xs text-[#64707F]">Niciun task cu termen în această perioadă{persoana ? ' pentru persoana aleasă' : ''}.</p>}
       {(nelistate.faraTermen > 0 || nelistate.inAfara > 0) && (
-        <p className="mt-1 text-xs text-[#5B6578]">
+        <p className="mt-1 text-xs text-[#64707F]">
           Nu apar în grafic:{nelistate.faraTermen > 0 ? ` ${nelistate.faraTermen} fără termen` : ''}{nelistate.faraTermen > 0 && nelistate.inAfara > 0 ? ',' : ''}{nelistate.inAfara > 0 ? ` ${nelistate.inAfara} cu termen în afara acestor luni` : ''}.
         </p>
       )}

@@ -217,7 +217,7 @@ export default function TaskForm({ ctx, evenimentImplicit, onClose, onSaved }) {
           const curent = toateTipurile.find((t) => t.tip === f.tip && (t.tip !== 'solicitare' || t.categorie_id === f.categorie_id))
           return (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#E4ECF8] px-3.5 py-1.5 text-sm font-extrabold text-[#22406B]">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#E4ECF8] px-3.5 py-1.5 text-sm font-extrabold text-[#2F5DA8]">
                 {curent?.grup === 'media' ? `Media · ${curent.titlu}` : curent?.titlu}
               </span>
               <button type="button" onClick={() => setPas('alege')} className="text-sm font-semibold text-slate-500 underline hover:text-slate-800">Schimbă</button>

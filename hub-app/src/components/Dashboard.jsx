@@ -116,7 +116,7 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-[30px]">Bună, {prenume(angajat.nume_complet)}</h1>
-          <p className="mt-1.5 text-sm text-[#5B6578] sm:text-[15px]">{dataAzi()} · {rezumat}</p>
+          <p className="mt-1.5 text-sm text-[#64707F] sm:text-[15px]">{dataAzi()} · {rezumat}</p>
         </div>
         <div className="hidden items-center gap-3 sm:flex">
           {esteAdminTaskuri && (
@@ -146,7 +146,7 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
             onNavigate={onNavigate}
           />
         ) : (
-          <p className="text-sm text-[#5B6578]">Se încarcă…</p>
+          <p className="text-sm text-[#64707F]">Se încarcă…</p>
         )
       ) : (
         <>
@@ -159,11 +159,11 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
                   type="button"
                   aria-pressed={activ}
                   onClick={() => comutaFiltru(filtruCaseta)}
-                  className={`min-w-[96px] flex-1 rounded-[14px] border bg-white px-3.5 py-3 text-left transition-colors hover:border-accent sm:min-w-[200px] sm:px-5 sm:py-[18px] ${activ ? 'border-accent ring-2 ring-accent/30' : 'border-[#E1E4EA]'} ${ascunde}`}
+                  className={`min-w-[96px] flex-1 rounded-[14px] border bg-white px-3.5 py-3 text-left transition-colors hover:border-accent sm:min-w-[200px] sm:px-5 sm:py-[18px] ${activ ? 'border-accent ring-2 ring-accent/30' : 'border-[#E4E8EC]'} ${ascunde}`}
                 >
-                  <div className="text-xs font-semibold text-[#5B6578] sm:text-[13px]">{filtruCaseta === 'Azi' ? 'Scadente azi' : filtruCaseta}</div>
+                  <div className="text-xs font-semibold text-[#64707F] sm:text-[13px]">{filtruCaseta === 'Azi' ? 'Scadente azi' : filtruCaseta}</div>
                   <div className={`my-1 text-[26px] font-extrabold leading-tight tracking-tight sm:text-[34px] ${culoare}`}>{ctx ? n : '–'}</div>
-                  <div className="hidden text-[13px] text-[#5B6578] sm:block">{cap}</div>
+                  <div className="hidden text-[13px] text-[#64707F] sm:block">{cap}</div>
                 </button>
               )
             })}
@@ -174,7 +174,7 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
               {ctx ? (
                 <TaskuriMele taskuri={taskuri} filtru={filtru} setFiltru={setFiltru} vedere={vedere} setVedere={(v) => { setVedere(v); setFiltru('Toate') }} comutator={areVedereDeschise ? [nrDeschiseAtribuite, nrDeschiseDeMine] : null} ctx={ctx} onOpen={(t) => acte.deschideTask(t.id)} />
               ) : (
-                <p className="text-sm text-[#5B6578]">Se încarcă taskurile…</p>
+                <p className="text-sm text-[#64707F]">Se încarcă taskurile…</p>
               )}
             </div>
             <aside className="flex min-w-0 flex-[1_1_340px] flex-col gap-6">

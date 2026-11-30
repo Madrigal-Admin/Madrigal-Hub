@@ -17,7 +17,7 @@ const Cadru = ({ titlu, descriere, actiune, children }) => (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">{titlu}</h1>
-        {descriere && <p className="mt-1 text-sm text-[#5B6578]">{descriere}</p>}
+        {descriere && <p className="mt-1 text-sm text-[#64707F]">{descriere}</p>}
       </div>
       {actiune}
     </div>
@@ -49,9 +49,9 @@ export function PaginaEvenimente() {
         <Gol>Nu ești PM la niciun eveniment.</Gol>
       ) : (
         <>
-          <div role="tablist" aria-label="Evenimentele mele" className="mb-5 flex gap-1 border-b border-[#E1E4EA]">
+          <div role="tablist" aria-label="Evenimentele mele" className="mb-5 flex gap-1 border-b border-[#E4E8EC]">
             {taburi.map(([k, l]) => (
-              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px min-h-[44px] border-b-[3px] px-5 text-[15px] font-extrabold ${tab === k ? 'border-accent text-accent' : 'border-transparent text-[#5B6578] hover:text-[#172036]'}`}>
+              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px min-h-[44px] border-b-[3px] px-5 text-[15px] font-extrabold ${tab === k ? 'border-accent text-accent' : 'border-transparent text-[#64707F] hover:text-[#0F1B2D]'}`}>
                 {l}
               </button>
             ))}

@@ -33,7 +33,7 @@ export default function FiltruMulti({ eticheta, toate, optiuni, selectat, onChan
         aria-haspopup="listbox"
         aria-expanded={deschis}
         onClick={() => setDeschis((v) => !v)}
-        className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${nr ? 'border-[#22406B] bg-[#E4ECF8] text-[#22406B]' : 'border-slate-200 bg-white text-slate-600'}`}
+        className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${nr ? 'border-[#2F5DA8] bg-[#E4ECF8] text-[#2F5DA8]' : 'border-slate-200 bg-white text-slate-600'}`}
       >
         <span className="max-w-[170px] truncate">{text}</span>
         <ChevronDown size={14} />
@@ -52,7 +52,7 @@ export default function FiltruMulti({ eticheta, toate, optiuni, selectat, onChan
                 onClick={() => comuta(o.valoare)}
                 className="flex min-h-[40px] w-full items-center gap-2 px-3 text-left text-sm text-slate-700 hover:bg-slate-50"
               >
-                <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${bifat ? 'border-[#22406B] bg-[#22406B] text-white' : 'border-slate-300'}`}>
+                <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${bifat ? 'border-[#2F5DA8] bg-[#2F5DA8] text-white' : 'border-slate-300'}`}>
                   {bifat && <Check size={12} />}
                 </span>
                 {o.culoare && <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: o.culoare }} />}
@@ -61,7 +61,7 @@ export default function FiltruMulti({ eticheta, toate, optiuni, selectat, onChan
             )
           })}
           {nr > 0 && (
-            <button type="button" onClick={() => onChange(new Set())} className="mt-1 w-full border-t border-slate-100 px-3 py-2 text-left text-xs font-semibold text-[#22406B] hover:bg-slate-50">
+            <button type="button" onClick={() => onChange(new Set())} className="mt-1 w-full border-t border-slate-100 px-3 py-2 text-left text-xs font-semibold text-[#2F5DA8] hover:bg-slate-50">
               Șterge selecția
             </button>
           )}

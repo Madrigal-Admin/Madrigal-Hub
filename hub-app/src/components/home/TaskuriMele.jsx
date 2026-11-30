@@ -33,7 +33,7 @@ export default function TaskuriMele({ taskuri, filtru, setFiltru, ctx, onOpen, v
   const vizibile = taskuri.filter((t) => trecePrinFiltru(t, filtru, ctx))
 
   return (
-    <section aria-label="Taskurile mele" className="min-w-0 overflow-hidden rounded-[14px] border border-[#E1E4EA] bg-white">
+    <section aria-label="Taskurile mele" className="min-w-0 overflow-hidden rounded-[14px] border border-[#E4E8EC] bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
         {comutator ? (
           <div role="group" aria-label="Alege lista" className="inline-flex rounded-full border border-[#CBD3E0] bg-white p-[3px]">
@@ -66,11 +66,11 @@ export default function TaskuriMele({ taskuri, filtru, setFiltru, ctx, onOpen, v
       {eroare && <p className="px-5 pb-2 text-sm text-rose-600">{eroare}</p>}
 
       {vizibile.length > 0 ? (
-        <div className="border-t border-[#E1E4EA]">
+        <div className="border-t border-[#E4E8EC]">
           <TabelTaskuri taskuri={vizibile} ctx={ctx} onOpen={onOpen} onEroare={setEroare} arataEveniment grupare={filtru === 'Terminate' ? null : GRUPARE} />
         </div>
       ) : (
-        <div className="border-t border-[#EEF0F4] px-5 py-7 text-center text-sm text-[#5B6578]">
+        <div className="border-t border-[#EEF0F4] px-5 py-7 text-center text-sm text-[#64707F]">
           {taskuri.length === 0 ? 'Nu ai niciun task alocat. Când primești unul, apare aici.' : 'Niciun task în această categorie.'}
         </div>
       )}

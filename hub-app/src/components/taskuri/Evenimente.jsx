@@ -60,13 +60,13 @@ export default function Evenimente({ ctx, evenimente, onOpen, onTaskNou, onCheck
     const poate = ctx.pmLaEveniment(e.id)
     const btn = 'inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-bold text-slate-700 hover:bg-slate-50'
     return (
-      <div key={e.id} className="mb-3 overflow-hidden rounded-[14px] border border-[#E1E4EA] bg-white">
+      <div key={e.id} className="mb-3 overflow-hidden rounded-[14px] border border-[#E4E8EC] bg-white">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
           <button type="button" onClick={() => comuta(e.id)} aria-expanded={!strans} className="flex min-w-[220px] flex-1 items-center gap-2 text-left">
             {strans ? <ChevronRight size={16} className="text-slate-400" /> : <ChevronDown size={16} className="text-slate-400" />}
             <span>
-              <span className="block text-base font-extrabold text-[#172036]">{e.nume}</span>
-              <span className="block text-[13px] text-[#5B6578]">{formatData(e.data)}{e.localitate ? ` · ${e.localitate}` : ''}</span>
+              <span className="block text-base font-extrabold text-[#0F1B2D]">{e.nume}</span>
+              <span className="block text-[13px] text-[#64707F]">{formatData(e.data)}{e.localitate ? ` · ${e.localitate}` : ''}</span>
             </span>
           </button>
           <span className="rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: `${st?.culoare}26`, color: culoareText(st?.culoare) }}>{st?.nume || e.status}</span>
@@ -76,7 +76,7 @@ export default function Evenimente({ ctx, evenimente, onOpen, onTaskNou, onCheck
           {valide.length > 0 && (
             <div className="w-48">
               <div className="h-2 rounded-full bg-[#E9EDF3]"><div className="h-2 rounded-full bg-[#2E9E6B]" style={{ width: `${procent}%` }} /></div>
-              <p className="mt-1 text-xs text-[#5B6578]">{gata}/{valide.length} terminate{intarziate > 0 && <span className="font-bold text-[#B4332E]"> · {intarziate} întârziate</span>}</p>
+              <p className="mt-1 text-xs text-[#64707F]">{gata}/{valide.length} terminate{intarziate > 0 && <span className="font-bold text-[#B4332E]"> · {intarziate} întârziate</span>}</p>
             </div>
           )}
         </div>
@@ -104,7 +104,7 @@ export default function Evenimente({ ctx, evenimente, onOpen, onTaskNou, onCheck
 
         {!strans && toateTaskurile.length > 0 && <TabelTaskuri taskuri={toateTaskurile} ctx={ctx} onOpen={onOpen} onEroare={setEroare} bara={false} />}
         {!strans && toateTaskurile.length === 0 && (
-          <p className="border-t border-[#EEF0F4] px-5 py-3 text-[13px] text-[#5B6578] sm:pl-[46px]">
+          <p className="border-t border-[#EEF0F4] px-5 py-3 text-[13px] text-[#64707F] sm:pl-[46px]">
             {comp === 'deschis' ? 'Niciun task încă. Vei alege din checklist taskurile necesare când pornești organizarea.' : 'Niciun task la acest eveniment.'}
           </p>
         )}
@@ -114,8 +114,8 @@ export default function Evenimente({ ctx, evenimente, onOpen, onTaskNou, onCheck
 
   const titluSectiune = (s, nr) => (
     <div className="mb-2.5 mt-6 flex flex-wrap items-baseline gap-x-3">
-      <h2 className="text-[15px] font-extrabold uppercase tracking-wide text-[#172036]">{s.titlu} · {nr}</h2>
-      {s.nota && <span className="text-[13px] text-[#5B6578]">{s.nota}</span>}
+      <h2 className="text-[15px] font-extrabold uppercase tracking-wide text-[#0F1B2D]">{s.titlu} · {nr}</h2>
+      {s.nota && <span className="text-[13px] text-[#64707F]">{s.nota}</span>}
     </div>
   )
 

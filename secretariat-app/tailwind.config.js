@@ -5,12 +5,13 @@ export default {
     extend: {
       colors: {
         accent: {
-          DEFAULT: '#22406B',
-          hover: '#142846',
+          DEFAULT: '#2F5DA8',
+          hover: '#234882',
         },
       },
+      fontWeight: { bold: '600', extrabold: '700' },
       fontFamily: {
-        sans: ['Manrope', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        sans: ['Figtree', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
     },
   },

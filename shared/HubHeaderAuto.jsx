@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import HubHeader from './HubHeader'
+import NotificariBell from './NotificariBell'
 import { construiesteTooluri } from './tooluri'
 
 const CHEIE = 'hub-acces-tooluri'
@@ -33,5 +34,5 @@ export default function HubHeaderAuto({ supabase, activ, displayName, onLogout }
     onLogout()
   }
 
-  return <HubHeader nume={displayName} tooluri={construiesteTooluri(acces)} activ={activ} onSignOut={iesire} />
+  return <HubHeader nume={displayName} tooluri={construiesteTooluri(acces)} activ={activ} onSignOut={iesire} clopot={<NotificariBell supabase={supabase} />} />
 }

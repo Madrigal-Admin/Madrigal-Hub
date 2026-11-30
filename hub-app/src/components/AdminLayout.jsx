@@ -40,16 +40,16 @@ export default function AdminLayout() {
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex-1 flex flex-col md:flex-row min-h-0">
-        <aside className="md:w-56 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex-shrink-0">
-          <nav className="flex md:flex-col overflow-x-auto p-2 gap-1">
+        <aside className="md:w-60 bg-white border-b md:border-b-0 md:border-r border-[#E4E8EC] flex-shrink-0">
+          <nav className="flex md:flex-col overflow-x-auto p-2 md:p-3 gap-1">
             {MENU.map((m) => {
               if (!m.grup) {
                 return (
                   <button
                     key={m.key}
                     onClick={() => setActive(m.key)}
-                    className={`text-left text-sm px-3 py-2 rounded-lg transition whitespace-nowrap font-semibold ${
-                      active === m.key ? 'bg-accent/10 text-accent' : 'text-slate-800 hover:bg-slate-100'
+                    className={`text-left text-sm px-3 py-2 rounded-[10px] transition whitespace-nowrap font-semibold ${
+                      active === m.key ? 'bg-[#E7EDF8] text-accent font-bold' : 'text-[#0F1B2D] hover:bg-[#F1F4F7]'
                     }`}
                   >
                     {m.label}
@@ -62,8 +62,8 @@ export default function AdminLayout() {
                 <div key={m.grup} className="flex flex-col gap-1">
                   <button
                     onClick={() => toggle(m.grup)}
-                    className={`flex w-full items-center justify-between gap-2 text-left text-sm px-3 py-2 rounded-lg transition whitespace-nowrap font-medium ${
-                      contineActiv ? 'text-accent' : 'text-slate-700 hover:bg-slate-100'
+                    className={`flex w-full items-center justify-between gap-2 text-left text-sm px-3 py-2 rounded-[10px] transition whitespace-nowrap font-medium ${
+                      contineActiv ? 'text-accent' : 'text-[#0F1B2D] hover:bg-[#F1F4F7]'
                     }`}
                   >
                     {m.label}
@@ -76,8 +76,8 @@ export default function AdminLayout() {
                         onClick={() => setActive(i.key)}
                         className={`md:ml-3 text-left text-sm px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
                           active === i.key
-                            ? 'bg-accent/10 text-accent font-medium'
-                            : 'text-slate-600 hover:bg-slate-100'
+                            ? 'bg-[#E7EDF8] text-accent font-bold'
+                            : 'text-[#64707F] hover:bg-[#F1F4F7]'
                         }`}
                       >
                         {i.label}
