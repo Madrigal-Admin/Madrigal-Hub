@@ -52,7 +52,7 @@ function EditorOptiuni({ camp, onClose, onSalveaza }) {
             </span>
             <input className={`${inputCls} ${o.activ === false ? 'opacity-50' : ''}`} value={o.eticheta} onChange={(e) => schimba(i, { eticheta: e.target.value })} />
             <label className="flex shrink-0 items-center gap-1.5 text-xs text-slate-600">
-              <input type="checkbox" className="h-4 w-4 accent-[#22406B]" checked={o.activ !== false} onChange={(e) => schimba(i, { activ: e.target.checked })} /> Activ
+              <input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={o.activ !== false} onChange={(e) => schimba(i, { activ: e.target.checked })} /> Activ
             </label>
           </li>
         ))}
@@ -112,13 +112,13 @@ function CampuriCategorie({ ctx, categorie, ruleaza }) {
                   <input className={inputCls} defaultValue={c.eticheta} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.eticheta) upd(c.id, { eticheta: v }) }} />
                 </td>
                 <td className="px-3 py-1.5 text-slate-600">{NUME_TIP[c.tip]}</td>
-                <td className="px-3 py-1.5"><input type="checkbox" className="h-4 w-4 accent-[#22406B]" checked={c.obligatoriu} onChange={(e) => upd(c.id, { obligatoriu: e.target.checked })} aria-label={`Obligatoriu: ${c.eticheta}`} /></td>
+                <td className="px-3 py-1.5"><input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={c.obligatoriu} onChange={(e) => upd(c.id, { obligatoriu: e.target.checked })} aria-label={`Obligatoriu: ${c.eticheta}`} /></td>
                 <td className="px-3 py-1.5">
                   {c.tip === 'lista' || c.tip === 'multi'
                     ? <button type="button" onClick={() => setEditOpt(c)} className="font-semibold text-accent hover:underline">{(c.optiuni || []).filter((o) => o.activ !== false).length} opțiuni – editează</button>
                     : <span className="text-slate-300">—</span>}
                 </td>
-                <td className="px-3 py-1.5"><input type="checkbox" className="h-4 w-4 accent-[#22406B]" checked={c.activ} onChange={(e) => upd(c.id, { activ: e.target.checked })} aria-label={`Activ: ${c.eticheta}`} /></td>
+                <td className="px-3 py-1.5"><input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={c.activ} onChange={(e) => upd(c.id, { activ: e.target.checked })} aria-label={`Activ: ${c.eticheta}`} /></td>
               </tr>
             ))}
             {campuri.length === 0 && <tr><td colSpan={6} className="px-3 py-4 text-center text-slate-400">Niciun câmp încă.</td></tr>}
@@ -139,7 +139,7 @@ function CampuriCategorie({ ctx, categorie, ruleaza }) {
           </select>
         </div>
         <label className="flex min-h-[40px] items-center gap-1.5 text-sm text-slate-700">
-          <input type="checkbox" className="h-4 w-4 accent-[#22406B]" checked={nou.obligatoriu} onChange={(e) => setNou({ ...nou, obligatoriu: e.target.checked })} /> Obligatoriu
+          <input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={nou.obligatoriu} onChange={(e) => setNou({ ...nou, obligatoriu: e.target.checked })} /> Obligatoriu
         </label>
         <button type="submit" className="flex min-h-[40px] items-center gap-1 rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover"><Plus size={14} /> Adaugă câmp</button>
       </form>
@@ -201,12 +201,12 @@ export default function DestinatiiAdmin({ ctx }) {
         const cat = categorii.find((c) => c.id === categorieAleasa) || categorii[0]
         const deschise = ctx.taskuri.filter((t) => t.destinatie_id === d.id && (t.status === 'de_facut' || t.status === 'in_lucru')).length
         return (
-          <section key={d.id} className={`rounded-xl bg-white p-4 shadow-sm ${d.activ ? '' : 'opacity-70'}`}>
+          <section key={d.id} className={`rounded-xl bg-white p-4 ${d.activ ? '' : 'opacity-70'}`}>
             <div className="mb-3 flex flex-wrap items-center gap-3">
               <input className={`${inputCls} max-w-xs font-semibold`} defaultValue={d.nume} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== d.nume) ruleaza(supabase.from('tsk_destinatii').update({ nume: v }).eq('id', d.id), 'Nu am putut redenumi.') }} />
-              <span className="rounded-full bg-[#E4ECF8] px-2.5 py-0.5 text-xs font-bold text-[#22406B]">Intern (lucrează în Hub)</span>
+              <span className="rounded-full bg-[#EEEFF1] px-2.5 py-0.5 text-xs font-bold text-[#26282D]">Intern (lucrează în Hub)</span>
               <label className="flex items-center gap-1.5 text-sm text-slate-700">
-                <input type="checkbox" className="h-4 w-4 accent-[#22406B]" checked={d.activ} onChange={(e) => ruleaza(supabase.from('tsk_destinatii').update({ activ: e.target.checked }).eq('id', d.id), 'Nu am putut salva.')} /> Activ
+                <input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={d.activ} onChange={(e) => ruleaza(supabase.from('tsk_destinatii').update({ activ: e.target.checked }).eq('id', d.id), 'Nu am putut salva.')} /> Activ
               </label>
               <span className="text-xs text-slate-500">{deschise} {deschise === 1 ? 'task deschis' : 'taskuri deschise'}</span>
             </div>
@@ -219,7 +219,7 @@ export default function DestinatiiAdmin({ ctx }) {
 
             <div className="mb-3 flex flex-wrap items-center gap-2">
               {categorii.map((c) => (
-                <button key={c.id} type="button" aria-pressed={cat?.id === c.id} onClick={() => setCategorieAleasa(c.id)} className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold ${cat?.id === c.id ? 'border-accent bg-accent text-white' : 'border-[#CBD3E0] bg-white text-accent'} ${c.activ ? '' : 'line-through opacity-60'}`}>
+                <button key={c.id} type="button" aria-pressed={cat?.id === c.id} onClick={() => setCategorieAleasa(c.id)} className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold ${cat?.id === c.id ? 'border-accent bg-accent text-white' : 'border-[#DFE0E3] bg-white text-accent'} ${c.activ ? '' : 'line-through opacity-60'}`}>
                   {c.nume}
                 </button>
               ))}
@@ -244,7 +244,7 @@ export default function DestinatiiAdmin({ ctx }) {
                 <div className="mb-3 flex flex-wrap items-center gap-3">
                   <input className={`${inputCls} max-w-xs`} defaultValue={cat.nume} key={cat.id + cat.nume} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== cat.nume) ruleaza(supabase.from('tsk_destinatii_categorii').update({ nume: v }).eq('id', cat.id), 'Nu am putut redenumi.') }} />
                   <label className="flex items-center gap-1.5 text-sm text-slate-700">
-                    <input type="checkbox" className="h-4 w-4 accent-[#22406B]" checked={cat.activ} onChange={(e) => ruleaza(supabase.from('tsk_destinatii_categorii').update({ activ: e.target.checked }).eq('id', cat.id), 'Nu am putut salva.')} /> Categorie activă (apare în „Task nou”)
+                    <input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={cat.activ} onChange={(e) => ruleaza(supabase.from('tsk_destinatii_categorii').update({ activ: e.target.checked }).eq('id', cat.id), 'Nu am putut salva.')} /> Categorie activă (apare în „Task nou”)
                   </label>
                 </div>
                 <CampuriCategorie ctx={ctx} categorie={cat} ruleaza={ruleaza} />

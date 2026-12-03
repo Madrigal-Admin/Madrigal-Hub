@@ -7,10 +7,10 @@ import { azi } from './ui'
 //  GRI    – evenimentul nu are niciun task (nu putem spune că e „în grafic")
 //  Eveniment TRECUT (data de sfârșit a trecut) dar încă nefinalizat: GALBEN, iar ROȘU dacă au trecut peste 7 zile
 export const NIVELE = {
-  rosu: { eticheta: 'Risc mare', bg: '#FBE4E2', text: '#B4332E', punct: '#B4332E', ordine: 0 },
+  rosu: { eticheta: 'Risc mare', bg: '#FBE4E2', text: '#C4352B', punct: '#C4352B', ordine: 0 },
   galben: { eticheta: 'Atenție', bg: '#FFF1D6', text: '#8A4B12', punct: '#E0A21B', ordine: 1 },
   verde: { eticheta: 'În grafic', bg: '#E3F4EA', text: '#1E6B43', punct: '#2E9E6B', ordine: 2 },
-  gri: { eticheta: 'Fără taskuri', bg: '#EEF2F5', text: '#3A465C', punct: '#8A94A6', ordine: 3 },
+  gri: { eticheta: 'Fără taskuri', bg: '#EEEFF1', text: '#44464B', punct: '#767A82', ordine: 3 },
 }
 
 const MS_ZI = 86400000

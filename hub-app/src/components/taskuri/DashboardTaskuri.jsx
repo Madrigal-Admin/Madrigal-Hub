@@ -47,7 +47,7 @@ export default function DashboardEvenimente({ taskuri, ctx, evenimente = [], onO
           ['Taskuri', active.length],
           ['Terminate', active.filter((t) => t.status === 'terminat').length, 'text-[#1E6B43]'],
           ['În curs', active.filter(estePrelucrat).length],
-          ['Întârziate', active.filter(esteIntarziat).length, active.some(esteIntarziat) ? 'text-[#B4332E]' : ''],
+          ['Întârziate', active.filter(esteIntarziat).length, active.some(esteIntarziat) ? 'text-[#C4352B]' : ''],
         ]}
       />
       <div className="grid gap-4 lg:grid-cols-2">

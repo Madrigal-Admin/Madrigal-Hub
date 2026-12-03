@@ -39,20 +39,20 @@ export default function DecalareTermene({ ctx, info, onClose }) {
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Decalare termene">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <h3 className="text-lg font-extrabold text-[#0F1B2D]">Decalezi și termenele taskurilor?</h3>
-        <p className="mt-2 text-sm text-[#64707F]">
+        <h3 className="text-lg font-extrabold text-[#26282D]">Decalezi și termenele taskurilor?</h3>
+        <p className="mt-2 text-sm text-[#6B6E75]">
           Data evenimentului s-a mutat de la <b>{formatData(info.de)}</b> la <b>{formatData(info.la)}</b> ({n > 0 ? `+${n}` : n} {Math.abs(n) === 1 ? 'zi' : 'zile'}).
         </p>
-        <p className="mt-2 text-sm text-[#0F1B2D]">
+        <p className="mt-2 text-sm text-[#26282D]">
           Pot muta cu aceeași diferență termenele a <b>{taskuri.length}</b> {taskuri.length === 1 ? 'task deschis' : 'taskuri deschise'}. Taskurile terminate, anulate sau fără termen nu se modifică.
         </p>
-        {eroare && <p className="mt-3 text-sm text-[#B4332E]">{eroare}</p>}
+        {eroare && <p className="mt-3 text-sm text-[#C4352B]">{eroare}</p>}
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={lucreaza} className="min-h-[44px] rounded-lg border border-[#D5DAE3] px-4 text-sm font-bold text-[#3A465C] hover:bg-slate-50">
+          <button type="button" onClick={onClose} disabled={lucreaza} className="min-h-[36px] rounded-lg border border-[#D5DAE3] px-4 text-sm font-bold text-[#44464B] hover:bg-slate-50">
             {rezultat ? 'Închide' : 'Nu, las termenele'}
           </button>
           {!rezultat && (
-            <button type="button" onClick={decaleaza} disabled={lucreaza} className="min-h-[44px] rounded-lg bg-accent px-4 text-sm font-bold text-white disabled:opacity-60">
+            <button type="button" onClick={decaleaza} disabled={lucreaza} className="min-h-[36px] rounded-lg bg-accent px-4 text-sm font-bold text-white disabled:opacity-60">
               {lucreaza ? 'Se decalează…' : `Decalează cu ${n > 0 ? '+' : ''}${n} ${Math.abs(n) === 1 ? 'zi' : 'zile'}`}
             </button>
           )}

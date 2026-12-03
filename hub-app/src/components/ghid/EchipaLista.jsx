@@ -30,7 +30,7 @@ function construiesteArbore(persoane) {
 
 function Cutie({ persoana }) {
   return (
-    <div className="inline-flex items-center gap-2.5 bg-white border border-slate-200 rounded-xl shadow-sm px-4 py-2.5 max-w-[240px]">
+    <div className="inline-flex items-center gap-2.5 bg-white border border-slate-200 rounded-xl px-4 py-2.5 max-w-[240px]">
       <span className="w-8 h-8 flex-shrink-0 rounded-full bg-accent/10 text-accent flex items-center justify-center text-xs font-semibold">
         {initiale(persoana.nume)}
       </span>

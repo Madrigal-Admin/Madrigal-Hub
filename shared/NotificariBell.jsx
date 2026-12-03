@@ -14,15 +14,15 @@ const LIMITA = 40
 const PAUZA_MS = 60_000
 
 const TIPURI = {
-  task: { icon: 'user', culoare: 'bg-[#E7EDF8] text-[#2F5DA8]' },
-  task_modificat: { icon: 'file', culoare: 'bg-[#E7EDF8] text-[#2F5DA8]' },
+  task: { icon: 'user', culoare: 'bg-[#EEEFF1] text-[#26282D]' },
+  task_modificat: { icon: 'file', culoare: 'bg-[#EEEFF1] text-[#26282D]' },
   comentariu: { icon: 'chat', culoare: 'bg-[#EDE7FB] text-[#5B3FA0]' },
   eveniment: { icon: 'calendar', culoare: 'bg-[#E1F2E8] text-[#1E6B43]' },
   reminder: { icon: 'clock', culoare: 'bg-[#FBEFCB] text-[#7A5200]' },
   intarziat: { icon: 'clock', culoare: 'bg-[#FBE4E2] text-[#A32B25]' },
   status: { icon: 'check', culoare: 'bg-[#D8F0E3] text-[#1E6B43]' },
   hr: { icon: 'inbox', culoare: 'bg-[#FBE4E2] text-[#A32B25]' },
-  info: { icon: 'bell', culoare: 'bg-[#EEF2F5] text-[#64707F]' },
+  info: { icon: 'bell', culoare: 'bg-[#EEEFF1] text-[#6B6E75]' },
 }
 
 // Ce tipuri de notificări pot fi oprite ca push (clopoțelul le arată oricum pe toate).
@@ -246,11 +246,11 @@ export default function NotificariBell({ supabase, onLink }) {
         aria-label={necitite > 0 ? `Notificări, ${necitite} necitite` : 'Notificări'}
         aria-expanded={deschis}
         aria-haspopup="dialog"
-        className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#EEF2F5] text-[#64707F] transition hover:bg-[#E4E8EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5DA8]"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#EEEFF1] text-[#6B6E75] transition hover:bg-[#E5E6E8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26282D]"
       >
         <Icon name="bell" size={19} />
         {necitite > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#D23B33] px-1 text-[10.5px] font-bold leading-none text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#C4352B] px-1 text-[10.5px] font-bold leading-none text-white">
             {necitite > 99 ? '99+' : necitite}
           </span>
         )}
@@ -260,13 +260,13 @@ export default function NotificariBell({ supabase, onLink }) {
         <div
           role="dialog"
           aria-label="Notificări"
-          className="fixed inset-x-2 top-[68px] z-50 max-h-[78vh] overflow-hidden rounded-2xl border border-[#E4E8EC] bg-white shadow-[0_14px_36px_rgba(15,27,45,0.2)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-[390px]"
+          className="fixed inset-x-2 top-[68px] z-50 max-h-[78vh] overflow-hidden rounded-2xl border border-[#E5E6E8] bg-white shadow-[0_14px_36px_rgba(15,27,45,0.2)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-[390px]"
         >
           <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-3.5">
-            <p className="text-[15px] font-bold text-[#0F1B2D]">{vedere === 'setari' ? 'Notificări pe acest dispozitiv' : 'Notificări'}</p>
+            <p className="text-[13px] font-bold text-[#26282D]">{vedere === 'setari' ? 'Notificări pe acest dispozitiv' : 'Notificări'}</p>
             <div className="flex items-center gap-1">
               {vedere === 'lista' && (
-                <button type="button" onClick={marcheazaTot} disabled={necitite === 0} className="text-xs font-semibold text-[#2F5DA8] hover:underline disabled:cursor-default disabled:text-[#9AA3B0] disabled:no-underline">
+                <button type="button" onClick={marcheazaTot} disabled={necitite === 0} className="text-xs font-semibold text-[#26282D] hover:underline disabled:cursor-default disabled:text-[#767A82] disabled:no-underline">
                   Marchează tot ca citit
                 </button>
               )}
@@ -275,7 +275,7 @@ export default function NotificariBell({ supabase, onLink }) {
                 onClick={() => setVedere((v) => (v === 'setari' ? 'lista' : 'setari'))}
                 aria-label={vedere === 'setari' ? 'Înapoi la notificări' : 'Setări notificări'}
                 title={vedere === 'setari' ? 'Înapoi la notificări' : 'Setări notificări'}
-                className="flex h-7 w-7 items-center justify-center rounded-full text-[#64707F] hover:bg-[#F1F4F7]"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[#6B6E75] hover:bg-[#F4F4F5]"
               >
                 <Icon name={vedere === 'setari' ? 'back' : 'settings'} size={15} />
               </button>
@@ -283,7 +283,7 @@ export default function NotificariBell({ supabase, onLink }) {
           </div>
 
           {vedere === 'setari' ? (
-            <div className="max-h-[calc(78vh-70px)] overflow-y-auto px-4 pb-4 text-[13px] text-[#0F1B2D]">
+            <div className="max-h-[calc(78vh-70px)] overflow-y-auto px-4 pb-4 text-[13px] text-[#26282D]">
               <SetariPush
                 push={push}
                 oprite={oprite}
@@ -303,7 +303,7 @@ export default function NotificariBell({ supabase, onLink }) {
                     type="button"
                     aria-pressed={doarNecitite === val}
                     onClick={() => setDoarNecitite(val)}
-                    className={`rounded-full border px-3 py-1 text-xs font-semibold ${doarNecitite === val ? 'border-[#2F5DA8] bg-[#2F5DA8] text-white' : 'border-[#E4E8EC] text-[#64707F] hover:bg-[#F1F4F7]'}`}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold ${doarNecitite === val ? 'border-[#26282D] bg-[#26282D] text-white' : 'border-[#E5E6E8] text-[#6B6E75] hover:bg-[#F4F4F5]'}`}
                   >
                     {et}
                   </button>
@@ -312,7 +312,7 @@ export default function NotificariBell({ supabase, onLink }) {
 
               <div className="max-h-[calc(78vh-130px)] overflow-y-auto">
                 {afisate.length === 0 ? (
-                  <p className="px-4 py-10 text-center text-sm text-[#64707F]">{doarNecitite ? 'Nu ai notificări necitite.' : 'Nu ai nicio notificare încă.'}</p>
+                  <p className="px-4 py-10 text-center text-sm text-[#6B6E75]">{doarNecitite ? 'Nu ai notificări necitite.' : 'Nu ai nicio notificare încă.'}</p>
                 ) : (
                   afisate.map((n) => {
                     const g = grup(n.created_at)
@@ -321,19 +321,19 @@ export default function NotificariBell({ supabase, onLink }) {
                     const t = TIPURI[n.tip] || TIPURI.info
                     return (
                       <div key={n.id}>
-                        {antet && <p className="px-4 pb-1 pt-2.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#9AA3B0]">{g}</p>}
+                        {antet && <p className="px-4 pb-1 pt-2.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#767A82]">{g}</p>}
                         <button
                           type="button"
                           onClick={() => deschide(n)}
-                          className={`relative flex w-full gap-3 border-t border-[#F0F2F5] px-4 py-2.5 pr-9 text-left transition hover:bg-[#F1F4F7] ${n.citit ? '' : 'bg-[#F3F7FC]'}`}
+                          className={`relative flex w-full gap-3 border-t border-[#F0F2F5] px-4 py-2.5 pr-9 text-left transition hover:bg-[#F4F4F5] ${n.citit ? '' : 'bg-[#F4F4F5]'}`}
                         >
                           <span className={`flex h-8 w-8 flex-none items-center justify-center rounded-full ${t.culoare}`}><Icon name={t.icon} size={15} /></span>
                           <span className="min-w-0">
-                            <span className={`block text-[12.5px] leading-snug text-[#0F1B2D] ${n.citit ? 'font-medium' : 'font-bold'}`}>{n.titlu}</span>
-                            {n.mesaj && <span className="mt-0.5 block text-[12.5px] leading-snug text-[#64707F]">{n.mesaj}</span>}
-                            <span className="mt-0.5 block text-[11px] text-[#9AA3B0]">{cand(n.created_at)}</span>
+                            <span className={`block text-[12.5px] leading-snug text-[#26282D] ${n.citit ? 'font-medium' : 'font-bold'}`}>{n.titlu}</span>
+                            {n.mesaj && <span className="mt-0.5 block text-[12.5px] leading-snug text-[#6B6E75]">{n.mesaj}</span>}
+                            <span className="mt-0.5 block text-[11px] text-[#767A82]">{cand(n.created_at)}</span>
                           </span>
-                          {!n.citit && <span className="absolute right-4 top-4 h-2 w-2 rounded-full bg-[#2F5DA8]" aria-label="necitită" />}
+                          {!n.citit && <span className="absolute right-4 top-4 h-2 w-2 rounded-full bg-[#26282D]" aria-label="necitită" />}
                         </button>
                       </div>
                     )
@@ -342,7 +342,7 @@ export default function NotificariBell({ supabase, onLink }) {
               </div>
 
               {push.incarcat && push.configurat && !push.abonat && (push.suport ? push.permisiune !== 'denied' : esteIOS() || poateInstala()) && (
-                <button type="button" onClick={() => setVedere('setari')} className="flex w-full items-center gap-2 border-t border-[#E4E8EC] bg-[#F8FAFC] px-4 py-2.5 text-left text-xs font-semibold text-[#2F5DA8] hover:bg-[#F1F4F7]">
+                <button type="button" onClick={() => setVedere('setari')} className="flex w-full items-center gap-2 border-t border-[#E5E6E8] bg-[#F8F8F9] px-4 py-2.5 text-left text-xs font-semibold text-[#26282D] hover:bg-[#F4F4F5]">
                   <Icon name="bell" size={14} /> Primește notificările și pe telefon sau calculator
                 </button>
               )}
@@ -354,30 +354,30 @@ export default function NotificariBell({ supabase, onLink }) {
       {fereastra && !push.abonat && createPortal(
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4" onKeyDown={(e) => e.key === 'Escape' && inchideFereastra(true)}>
           <div role="dialog" aria-modal="true" aria-labelledby="push-titlu" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-[0_20px_50px_rgba(15,27,45,0.3)]">
-            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#E7EDF8] text-[#2F5DA8]"><Icon name="bell" size={22} /></span>
-            <h2 id="push-titlu" className="text-lg font-bold text-[#0F1B2D]">Primește notificările și când aplicația e închisă</h2>
+            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#EEEFF1] text-[#26282D]"><Icon name="bell" size={22} /></span>
+            <h2 id="push-titlu" className="text-lg font-bold text-[#26282D]">Primește notificările și când aplicația e închisă</h2>
             {push.suport ? (
               <>
-                <p className="mt-2 text-sm leading-relaxed text-[#3A465C]">Te anunțăm imediat când primești un task, când se schimbă statusul unei cereri sau când se apropie un eveniment, ca la o aplicație de mesagerie. Poți alege oricând ce primești, din rotița clopoțelului.</p>
-                {mesajPush && <p className="mt-3 rounded-xl bg-[#F1F4F7] px-3 py-2 text-[13px] text-[#3A465C]" role="status">{mesajPush}</p>}
+                <p className="mt-2 text-sm leading-relaxed text-[#44464B]">Te anunțăm imediat când primești un task, când se schimbă statusul unei cereri sau când se apropie un eveniment, ca la o aplicație de mesagerie. Poți alege oricând ce primești, din rotița clopoțelului.</p>
+                {mesajPush && <p className="mt-3 rounded-xl bg-[#F4F4F5] px-3 py-2 text-[13px] text-[#44464B]" role="status">{mesajPush}</p>}
                 <div className="mt-5 flex flex-wrap justify-end gap-2">
-                  <button type="button" onClick={() => inchideFereastra(true)} className="rounded-[10px] border border-[#E4E8EC] px-4 py-2 text-sm font-bold text-[#0F1B2D] hover:bg-[#F1F4F7]">{mesajPush ? 'Închide' : 'Nu acum'}</button>
-                  {!mesajPush && <button type="button" autoFocus onClick={activeazaDinFereastra} disabled={ocupat} className="rounded-[10px] bg-[#2F5DA8] px-4 py-2 text-sm font-bold text-white hover:bg-[#234882] disabled:opacity-60">{ocupat ? 'Se activează…' : 'Activează notificările'}</button>}
+                  <button type="button" onClick={() => inchideFereastra(true)} className="rounded-[7px] border border-[#E5E6E8] px-4 py-2 text-sm font-bold text-[#26282D] hover:bg-[#F4F4F5]">{mesajPush ? 'Închide' : 'Nu acum'}</button>
+                  {!mesajPush && <button type="button" autoFocus onClick={activeazaDinFereastra} disabled={ocupat} className="rounded-[7px] bg-[#26282D] px-4 py-2 text-sm font-bold text-white hover:bg-[#3A3D44] disabled:opacity-60">{ocupat ? 'Se activează…' : 'Activează notificările'}</button>}
                 </div>
               </>
             ) : (
               <>
-                <p className="mt-2 text-sm leading-relaxed text-[#3A465C]">Pe iPhone, notificările funcționează după ce adaugi aplicația pe ecranul principal:</p>
-                <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-[#3A465C]">
+                <p className="mt-2 text-sm leading-relaxed text-[#44464B]">Pe iPhone, notificările funcționează după ce adaugi aplicația pe ecranul principal:</p>
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-[#44464B]">
                   <li>Deschide acest site în <b>Safari</b>.</li>
                   <li>Apasă <b>Partajează</b> (pătratul cu săgeată în sus).</li>
                   <li>Alege <b>Adaugă pe ecranul principal</b>, apoi <b>Adaugă</b>.</li>
                   <li>Deschide <b>Hub Madrigal</b> de pe ecranul principal; acolo te vom invita să activezi notificările.</li>
                 </ol>
-                <p className="mt-2 text-xs text-[#64707F]">Necesită iOS 16.4 sau mai nou.</p>
+                <p className="mt-2 text-xs text-[#6B6E75]">Necesită iOS 16.4 sau mai nou.</p>
                 <div className="mt-5 flex justify-end gap-2">
-                  <button type="button" onClick={() => inchideFereastra(true)} className="rounded-[10px] border border-[#E4E8EC] px-4 py-2 text-sm font-bold text-[#0F1B2D] hover:bg-[#F1F4F7]">Nu acum</button>
-                  <button type="button" autoFocus onClick={() => inchideFereastra(true)} className="rounded-[10px] bg-[#2F5DA8] px-4 py-2 text-sm font-bold text-white hover:bg-[#234882]">Am înțeles</button>
+                  <button type="button" onClick={() => inchideFereastra(true)} className="rounded-[7px] border border-[#E5E6E8] px-4 py-2 text-sm font-bold text-[#26282D] hover:bg-[#F4F4F5]">Nu acum</button>
+                  <button type="button" autoFocus onClick={() => inchideFereastra(true)} className="rounded-[7px] bg-[#26282D] px-4 py-2 text-sm font-bold text-white hover:bg-[#3A3D44]">Am înțeles</button>
                 </div>
               </>
             )}
@@ -393,10 +393,10 @@ export default function NotificariBell({ supabase, onLink }) {
 function SetariPush({ push, oprite, ocupat, mesaj, onPorneste, onOpreste, onComuta }) {
   const ios = esteIOS()
   const instalata = esteInstalata()
-  const buton = 'rounded-[10px] bg-[#2F5DA8] px-3.5 py-2 text-[13px] font-bold text-white hover:bg-[#234882] disabled:opacity-60'
-  const secundar = 'rounded-[10px] border border-[#E4E8EC] px-3.5 py-2 text-[13px] font-bold text-[#0F1B2D] hover:bg-[#F1F4F7] disabled:opacity-60'
+  const buton = 'rounded-[7px] bg-[#26282D] px-3.5 py-2 text-[13px] font-bold text-white hover:bg-[#3A3D44] disabled:opacity-60'
+  const secundar = 'rounded-[7px] border border-[#E5E6E8] px-3.5 py-2 text-[13px] font-bold text-[#26282D] hover:bg-[#F4F4F5] disabled:opacity-60'
 
-  if (!push.incarcat) return <p className="py-6 text-center text-[#64707F]">Se încarcă…</p>
+  if (!push.incarcat) return <p className="py-6 text-center text-[#6B6E75]">Se încarcă…</p>
 
   return (
     <div className="space-y-4">
@@ -404,7 +404,7 @@ function SetariPush({ push, oprite, ocupat, mesaj, onPorneste, onOpreste, onComu
 
       {push.configurat && (
         <section className="space-y-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#9AA3B0]">Acest dispozitiv</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#767A82]">Acest dispozitiv</p>
           {push.abonat ? (
             <>
               <p className="flex items-center gap-2 font-semibold text-[#1E6B43]"><Icon name="check" size={15} /> Notificările sunt active</p>
@@ -412,46 +412,46 @@ function SetariPush({ push, oprite, ocupat, mesaj, onPorneste, onOpreste, onComu
             </>
           ) : !push.suport ? (
             ios && !instalata ? (
-              <div className="space-y-1.5 text-[#3A465C]">
-                <p className="font-semibold text-[#0F1B2D]">Pe iPhone, mai întâi adaugă aplicația pe ecranul principal:</p>
+              <div className="space-y-1.5 text-[#44464B]">
+                <p className="font-semibold text-[#26282D]">Pe iPhone, mai întâi adaugă aplicația pe ecranul principal:</p>
                 <ol className="list-decimal space-y-1 pl-5">
                   <li>Deschide acest site în <b>Safari</b>.</li>
                   <li>Apasă butonul <b>Partajează</b> (pătratul cu săgeată în sus).</li>
                   <li>Alege <b>Adaugă pe ecranul principal</b>, apoi <b>Adaugă</b>.</li>
                   <li>Deschide <b>Hub Madrigal</b> de pe ecranul principal și revino aici ca să activezi notificările.</li>
                 </ol>
-                <p className="text-[12px] text-[#64707F]">Necesită iOS 16.4 sau mai nou.</p>
+                <p className="text-[12px] text-[#6B6E75]">Necesită iOS 16.4 sau mai nou.</p>
               </div>
             ) : (
-              <p className="text-[#64707F]">Acest browser nu suportă notificările push. Încearcă Chrome, Edge sau Safari actualizat.</p>
+              <p className="text-[#6B6E75]">Acest browser nu suportă notificările push. Încearcă Chrome, Edge sau Safari actualizat.</p>
             )
           ) : push.permisiune === 'denied' ? (
             <p className="rounded-xl bg-[#FBE4E2] px-3 py-2 text-[12.5px] text-[#A32B25]">Notificările sunt blocate în browser. Apasă lacătul de lângă adresa site-ului, permite <b>Notificări</b>, apoi reîncarcă pagina.</p>
           ) : (
             <>
-              <p className="text-[#3A465C]">Primești notificările și când aplicația nu e deschisă, ca la orice aplicație de mesagerie.</p>
+              <p className="text-[#44464B]">Primești notificările și când aplicația nu e deschisă, ca la orice aplicație de mesagerie.</p>
               <button type="button" onClick={onPorneste} disabled={ocupat} className={buton}>{ocupat ? 'Se activează…' : 'Activează notificările'}</button>
             </>
           )}
-          {mesaj && <p className="text-[12.5px] text-[#3A465C]" role="status">{mesaj}</p>}
+          {mesaj && <p className="text-[12.5px] text-[#44464B]" role="status">{mesaj}</p>}
         </section>
       )}
 
       {push.configurat && !instalata && !ios && poateInstala() && (
         <section className="space-y-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#9AA3B0]">Aplicația</p>
-          <p className="text-[#3A465C]">Instalează Hub Madrigal ca aplicație, cu pictogramă proprie și fereastră separată.</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#767A82]">Aplicația</p>
+          <p className="text-[#44464B]">Instalează Hub Madrigal ca aplicație, cu pictogramă proprie și fereastră separată.</p>
           <button type="button" onClick={() => instaleaza()} className={secundar}>Instalează aplicația</button>
         </section>
       )}
 
       {push.configurat && (
         <section className="space-y-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#9AA3B0]">Ce primești ca notificare</p>
-          <p className="text-[12px] text-[#64707F]">Clopoțelul le arată oricum pe toate. Aici alegi doar ce apare și pe telefon sau calculator.</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#767A82]">Ce primești ca notificare</p>
+          <p className="text-[12px] text-[#6B6E75]">Clopoțelul le arată oricum pe toate. Aici alegi doar ce apare și pe telefon sau calculator.</p>
           {TIPURI_PUSH.map(([tip, eticheta]) => (
             <label key={tip} className="flex cursor-pointer items-start gap-2.5 py-0.5">
-              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#2F5DA8]" checked={!oprite.includes(tip)} onChange={() => onComuta(tip)} />
+              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#26282D]" checked={!oprite.includes(tip)} onChange={() => onComuta(tip)} />
               <span>{eticheta}</span>
             </label>
           ))}

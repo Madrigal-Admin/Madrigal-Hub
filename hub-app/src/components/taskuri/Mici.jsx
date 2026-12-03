@@ -39,5 +39,5 @@ export function Modal({ titlu, onClose, children, lat = 'max-w-2xl', esc = true 
 }
 
 export function Gol({ children }) {
-  return <p className="rounded-xl bg-white p-6 text-center text-sm text-slate-400 shadow-sm">{children}</p>
+  return <p className="rounded-xl bg-white p-6 text-center text-sm text-slate-400">{children}</p>
 }

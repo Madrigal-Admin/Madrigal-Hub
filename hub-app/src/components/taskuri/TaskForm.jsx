@@ -189,16 +189,16 @@ export default function TaskForm({ ctx, evenimentImplicit, onClose, onSaved }) {
     const pictograma = (t) => (t.tip === 'eveniment' ? '📅' : t.tip === 'operational' ? '🗂' : t.cod === 'foto_video' ? '🎥' : '🎨')
     return (
       <Modal titlu="Task nou" onClose={onClose} lat="max-w-md">
-        <p className="mb-3 text-[15px] font-semibold text-slate-700">Ce fel de task creezi?</p>
+        <p className="mb-3 text-[13px] font-semibold text-slate-700">Ce fel de task creezi?</p>
         {grupe.map(([nume, lista]) => (
           <div key={nume} className="mb-3">
             <p className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500">{nume}</p>
             <div className="space-y-2">
               {lista.map((t) => (
                 <button key={t.k} type="button" onClick={() => alegeTip(t)} className="flex w-full items-center gap-3 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-left hover:border-accent hover:bg-[#F6F9FE]">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E4ECF8] text-lg" aria-hidden="true">{pictograma({ ...t, cod: ctx.categMap[t.categorie_id]?.cod })}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEEFF1] text-lg" aria-hidden="true">{pictograma({ ...t, cod: ctx.categMap[t.categorie_id]?.cod })}</span>
                   <span>
-                    <span className="block text-[15px] font-bold text-slate-900">{t.titlu}</span>
+                    <span className="block text-[13px] font-bold text-slate-900">{t.titlu}</span>
                     <span className="block text-[13px] font-medium text-slate-500">{t.desc}</span>
                   </span>
                 </button>
@@ -217,7 +217,7 @@ export default function TaskForm({ ctx, evenimentImplicit, onClose, onSaved }) {
           const curent = toateTipurile.find((t) => t.tip === f.tip && (t.tip !== 'solicitare' || t.categorie_id === f.categorie_id))
           return (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#E4ECF8] px-3.5 py-1.5 text-sm font-extrabold text-[#2F5DA8]">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#EEEFF1] px-3.5 py-1.5 text-sm font-extrabold text-[#26282D]">
                 {curent?.grup === 'media' ? `Media · ${curent.titlu}` : curent?.titlu}
               </span>
               <button type="button" onClick={() => setPas('alege')} className="text-sm font-semibold text-slate-500 underline hover:text-slate-800">Schimbă</button>

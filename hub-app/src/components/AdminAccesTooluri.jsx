@@ -206,7 +206,7 @@ export default function AdminAccesTooluri() {
       <div
         ref={cadruRef}
         style={inaltime ? { height: inaltime } : { maxHeight: 'calc(100vh - 14rem)' }}
-        className="bg-white rounded-xl shadow-sm overflow-auto [&_th]:sticky [&_th]:top-0 [&_th]:z-[2] [&_th]:bg-slate-50"
+        className="bg-white rounded-xl overflow-auto [&_th]:sticky [&_th]:top-0 [&_th]:z-[2] [&_th]:bg-slate-50"
       >
         <table className="w-full text-sm min-w-[620px]">
           <thead className="bg-slate-50 text-slate-500 text-left">

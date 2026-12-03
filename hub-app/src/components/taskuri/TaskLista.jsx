@@ -78,7 +78,7 @@ export default function TaskLista({ taskuri, ctx, onOpen, arataEveniment = true,
       {vizibile.length === 0 ? (
         <Gol>{taskuri.length === 0 ? 'Nu există taskuri aici încă.' : 'Niciun task pentru filtrele alese.'}</Gol>
       ) : (
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl bg-white">
           <TabelTaskuri taskuri={vizibile} ctx={ctx} onOpen={onOpen} onEroare={setEroare} arataEveniment={arataEveniment} doarCitire={doarCitire} />
         </div>
       )}

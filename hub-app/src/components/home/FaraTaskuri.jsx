@@ -5,7 +5,7 @@ import { UrmatoareleEvenimente } from './CarduriDreapta'
 import { azi } from './date'
 import { LUNI, ymd, zileEveniment } from '../../lib/evenimente'
 
-const carcasa = 'min-w-0 rounded-[14px] border border-[#E4E8EC] bg-white p-5'
+const carcasa = 'min-w-0 rounded-[10px] border border-[#E5E6E8] bg-white p-5'
 const DESCRIERI = {
   hr: 'Cere concediu, vezi soldul și cererile',
   invitatii: 'Invitații și confirmări de prezență',
@@ -32,20 +32,20 @@ function MiniCalendar({ evenimente, onOpenCalendar }) {
   const astazi = acum.getDate()
   return (
     <section aria-label="Calendar" className={carcasa}>
-      <h2 className="text-[19px] font-extrabold">{LUNI[luna]} {an}</h2>
+      <h2 className="text-[15px] font-extrabold">{LUNI[luna]} {an}</h2>
       <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[13px]">
-        {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((z, i) => <div key={i} className="py-1 text-[11px] font-bold text-[#64707F]">{z}</div>)}
+        {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((z, i) => <div key={i} className="py-1 text-[11px] font-bold text-[#6B6E75]">{z}</div>)}
         {celule.map((n, i) => {
           if (!n) return <div key={i} />
           const data = ymd(new Date(an, luna, n))
           const areEv = ziEv.has(data)
           const eAzi = n === astazi
           return (
-            <div key={i} className={`rounded-lg py-1.5 ${eAzi ? 'bg-[#2F5DA8] font-extrabold text-white' : areEv ? 'bg-[#E4ECF8] font-bold text-[#2F5DA8]' : 'text-[#0F1B2D]'}`}>{n}</div>
+            <div key={i} className={`rounded-lg py-1.5 ${eAzi ? 'bg-[#26282D] font-extrabold text-white' : areEv ? 'bg-[#EEEFF1] font-bold text-[#26282D]' : 'text-[#26282D]'}`}>{n}</div>
           )
         })}
       </div>
-      <p className="mt-3 text-xs text-[#64707F]">Zilele colorate au evenimente.</p>
+      <p className="mt-3 text-xs text-[#6B6E75]">Zilele colorate au evenimente.</p>
       <button type="button" onClick={onOpenCalendar} className="mt-1 py-2 text-sm font-bold text-accent hover:underline">Deschide calendarul →</button>
     </section>
   )
@@ -71,23 +71,23 @@ function SituatiaMea({ angajat }) {
 
   return (
     <section aria-label="Situația mea" className={carcasa}>
-      <h2 className="text-[19px] font-extrabold">Situația mea</h2>
-      <p className="text-[13px] text-[#64707F]">Concediile tale</p>
+      <h2 className="text-[15px] font-extrabold">Situația mea</h2>
+      <p className="text-[13px] text-[#6B6E75]">Concediile tale</p>
       {cereri === null ? (
-        <p className="mt-3 text-sm text-[#64707F]">Se încarcă…</p>
+        <p className="mt-3 text-sm text-[#6B6E75]">Se încarcă…</p>
       ) : (
         <div className="mt-3 text-sm">
-          <div className="flex items-center justify-between border-t border-[#EEF0F4] py-2.5">
+          <div className="flex items-center justify-between border-t border-[#F0F0F2] py-2.5">
             <span>Cereri în așteptare</span>
             <b>{asteapta.length}</b>
           </div>
-          <div className="flex items-center justify-between border-t border-[#EEF0F4] py-2.5">
+          <div className="flex items-center justify-between border-t border-[#F0F0F2] py-2.5">
             <span>Următorul concediu aprobat</span>
             <b>{urmatorul ? `${fmt(urmatorul.start_date)} – ${fmt(urmatorul.end_date)}` : 'Niciunul'}</b>
           </div>
         </div>
       )}
-      <a href="/HR/" className="mt-3 inline-flex min-h-[44px] items-center rounded-[10px] bg-accent px-4 text-sm font-bold text-white no-underline hover:bg-accent-hover">Cere concediu / vezi soldul</a>
+      <a href="/HR/" className="mt-3 inline-flex min-h-[36px] items-center rounded-[7px] bg-accent px-4 text-sm font-bold text-white no-underline hover:bg-accent-hover">Cere concediu / vezi soldul</a>
     </section>
   )
 }
@@ -105,20 +105,20 @@ export default function FaraTaskuri({ angajat, evenimente, toateEvenimentele, to
       {aresHR && <SituatiaMea angajat={angajat} />}
       {cartele.length > 0 && (
         <section aria-label="Tool-urile mele" className={carcasa}>
-          <h2 className="text-[19px] font-extrabold">Tool-urile mele</h2>
-          <p className="text-[13px] text-[#64707F]">Doar cele la care ai acces</p>
+          <h2 className="text-[15px] font-extrabold">Tool-urile mele</h2>
+          <p className="text-[13px] text-[#6B6E75]">Doar cele la care ai acces</p>
           <div className="mt-3.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {cartele.map((t) => {
               const continut = (
                 <>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#E4ECF8] text-[#2F5DA8]"><Icon name={t.icon} size={20} /></span>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[7px] bg-[#EEEFF1] text-[#26282D]"><Icon name={t.icon} size={20} /></span>
                   <span className="min-w-0 text-left">
-                    <span className="block text-sm font-bold text-[#0F1B2D]">{t.label}</span>
-                    <span className="block text-[13px] text-[#64707F]">{DESCRIERI[t.key] || ''}</span>
+                    <span className="block text-sm font-bold text-[#26282D]">{t.label}</span>
+                    <span className="block text-[13px] text-[#6B6E75]">{DESCRIERI[t.key] || ''}</span>
                   </span>
                 </>
               )
-              const cls = 'flex min-h-[64px] items-start gap-3 rounded-xl border border-[#E4E8EC] bg-white p-3 no-underline hover:bg-[#FAFBFD]'
+              const cls = 'flex min-h-[64px] items-start gap-3 rounded-xl border border-[#E5E6E8] bg-white p-3 no-underline hover:bg-[#F8F8F9]'
               return t.view ? (
                 <button key={t.key} type="button" onClick={() => onNavigate(t.view)} className={cls}>{continut}</button>
               ) : (

@@ -111,7 +111,7 @@ export default function AdminAngajati() {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-xl shadow-sm p-5 mb-8 grid grid-cols-1 sm:grid-cols-2 gap-4"
+        className="bg-white rounded-xl p-5 mb-8 grid grid-cols-1 sm:grid-cols-2 gap-4"
       >
         <div>
           <label className="block text-sm text-slate-600 mb-1">Nume complet</label>
@@ -209,7 +209,7 @@ export default function AdminAngajati() {
           total={angajati.length}
           afisati={angajati.filter((a) => potrivesteFiltru(a, filtru)).length}
         />
-        <div className="bg-white rounded-xl shadow-sm overflow-auto max-h-[calc(100vh-14rem)] [&_th]:sticky [&_th]:top-0 [&_th]:z-[1] [&_th]:bg-slate-50">
+        <div className="bg-white rounded-xl overflow-auto max-h-[calc(100vh-14rem)] [&_th]:sticky [&_th]:top-0 [&_th]:z-[1] [&_th]:bg-slate-50">
           <table className="w-full text-sm min-w-[640px]">
             <thead className="bg-slate-50 text-slate-500 text-left">
               <tr>

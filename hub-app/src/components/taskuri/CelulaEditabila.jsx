@@ -2,14 +2,16 @@ import { useRef, useState } from 'react'
 import { PRIORITATI, PRIORITATE_DUPA_COD, esteIntarziat, formatData } from '../../lib/taskuri/ui'
 import { actualizeaza, optiuniResponsabil } from '../../lib/taskuri/editare'
 import TagPicker from './TagPicker'
+import { Avatar, numeScurt } from '../../lib/taskuri/persoane'
 
-const PUNCT = { mare: '#B4332E', medie: '#C77700', mica: '#7A869A' }
-const camp = 'w-full rounded-md border border-[#9AA6B8] bg-white px-2 py-1 text-[13px] text-[#0F1B2D] focus:border-accent focus:outline-none'
+const PUNCT = { mare: '#C4352B', medie: '#C77700', mica: '#767A82' }
+const CHIP_PRIORITATE = { mare: 'bg-[#FDE9E7] text-[#C4352B]', medie: 'bg-[#FEF1E2] text-[#C26A12]', mica: 'bg-[#F0F0F2] text-[#6B6E75]' }
+const camp = 'w-full rounded-md border border-[#767A82] bg-white px-2 py-1 text-[13px] text-[#26282D] focus:border-accent focus:outline-none'
 
 // O valoare dintr-un task care devine câmp de editare la click (dacă `poate`).
 // tip: titlu | data | prioritate | responsabil | tag | link
 // onDraft (opțional): în fereastra taskului modificarea nu se salvează pe loc, ci se trimite aici și se salvează la butonul „Salvează”.
-export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa = '', onDraft }) {
+export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa = '', onDraft, scurt = false }) {
   const [edit, setEdit] = useState(false)
   const [busy, setBusy] = useState(false)
   const gata = useRef(false)
@@ -17,16 +19,20 @@ export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa
   const nume = task.responsabil_id ? ctx.nume(task.responsabil_id) : ''
   const afisare = {
     titlu: <span>{task.titlu}</span>,
-    data: <span className={esteIntarziat(task) ? 'font-bold text-[#B4332E]' : ''}>{task.termen ? formatData(task.termen) : '—'}</span>,
-    prioritate: (
+    data: <span className={esteIntarziat(task) ? 'font-bold text-[#C4352B]' : ''}>{task.termen ? formatData(task.termen) : '—'}</span>,
+    prioritate: scurt ? (
+      <span className={`inline-flex items-center gap-1 rounded-[5px] px-2 py-[3px] text-xs ${CHIP_PRIORITATE[task.prioritate]}`}>
+        <span aria-hidden="true">⚑</span>{PRIORITATE_DUPA_COD[task.prioritate]?.nume}
+      </span>
+    ) : (
       <span className="inline-flex items-center gap-1.5">
         <span className="inline-block h-2 w-2 rounded-full" style={{ background: PUNCT[task.prioritate] }} />
         {PRIORITATE_DUPA_COD[task.prioritate]?.nume}
       </span>
     ),
-    responsabil: nume ? <span>{nume}</span> : <span className="text-[#7A869A]">Fără responsabil</span>,
-    tag: task.tag ? <span className="rounded-md bg-[#F1F3F7] px-2 py-0.5 text-xs font-semibold text-[#3A465C]">{task.tag}</span> : <span className="text-[#7A869A]">—</span>,
-    link: task.link_document ? <span className="break-all text-accent">{task.link_document}</span> : <span className="text-[#7A869A]">—</span>,
+    responsabil: nume ? (scurt ? <span title={nume} className="flex min-w-0 items-center gap-1.5"><Avatar nume={nume} /><span className="truncate">{numeScurt(nume)}</span></span> : <span>{nume}</span>) : <span className="text-[#767A82]">{scurt ? '—' : 'Fără responsabil'}</span>,
+    tag: task.tag ? <span className="rounded-[4px] bg-[#F0F0F2] px-1.5 py-0.5 text-[11px] text-[#44464B]">{task.tag}</span> : <span className="text-[#767A82]">—</span>,
+    link: task.link_document ? <span className="break-all text-accent">{task.link_document}</span> : <span className="text-[#767A82]">—</span>,
   }[tip]
 
   if (!poate) return <span className={`min-w-0 ${clasa}`}>{afisare}</span>
@@ -54,7 +60,7 @@ export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa
 
   if (!edit) {
     return (
-      <button type="button" onClick={(e) => { e.stopPropagation(); setEdit(true) }} title="Click pentru a modifica" className={`-mx-1.5 min-w-0 max-w-full rounded-md px-1.5 py-0.5 text-left hover:bg-[#EEF2F5] hover:outline hover:outline-1 hover:outline-dashed hover:outline-[#CBD3E0] ${clasa}`}>
+      <button type="button" onClick={(e) => { e.stopPropagation(); setEdit(true) }} title="Click pentru a modifica" className={`-mx-1.5 min-w-0 max-w-full rounded-md px-1.5 py-0.5 text-left hover:bg-[#EEEFF1] hover:outline hover:outline-1 hover:outline-dashed hover:outline-[#DFE0E3] ${clasa}`}>
         {afisare}
       </button>
     )

@@ -8,12 +8,13 @@ import FiltruMulti from './FiltruMulti'
 import AngajatiPicker from './AngajatiPicker'
 import CalendarVederi from './CalendarVederi'
 import { useTaskuri } from './taskuri/TaskuriContext'
+import BandaKpi from './taskuri/BandaKpi'
 import DecalareTermene, { taskuriDecalabile } from './taskuri/DecalareTermene'
 import {
   IMPLICARE_CULORI, ZILE_SAPT, LUNI, formatData, ymd, formatOra, zileEveniment, culoareText, incarcaTot,
 } from '../lib/evenimente'
 
-const CULOARE_NECUNOSCUT = '#94a3b8'
+const CULOARE_NECUNOSCUT = '#767A82'
 const ZILE_LUNGI = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă']
 
 function Chip({ c, children, taiat }) {
@@ -265,63 +266,56 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
 
   return (
     <div className="flex flex-1 flex-col">
-      <main className="flex-1 max-w-6xl mx-auto px-6 py-8 w-full">
+      <main className="mx-auto flex w-full flex-1 flex-col gap-4 px-4 pb-10 pt-6 sm:px-8">
         {eroare && <p className="mb-4 text-sm text-rose-600">{eroare}</p>}
 
-        {(canManageCalendar || canSeeStatistici) && (
-          <div className="mb-5 flex flex-wrap items-center gap-3 bg-white rounded-xl shadow-sm p-4">
-            {canManageCalendar && (
-              <>
-                <button
-                  onClick={() => setFormDeschis('nou')}
-                  className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-white text-sm font-medium px-4 py-2 rounded-lg transition"
-                >
-                  <Plus size={15} /> Eveniment nou
-                </button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-[20px] font-semibold tracking-tight">Calendar evenimente</h1>
+          {(canManageCalendar || canSeeStatistici) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {canManageCalendar && (
                 <button
                   onClick={() => setShowListe(true)}
-                  className="flex items-center gap-2 rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 transition"
+                  className="inline-flex h-[34px] items-center gap-2 rounded-[7px] border border-[#DFE0E3] bg-white px-3.5 text-[13px] text-[#44464B] hover:bg-[#F4F4F5]"
                 >
-                  <Settings size={15} /> Tipuri și statusuri
+                  <Settings size={14} /> Tipuri și statusuri
                 </button>
-              </>
-            )}
-            {canSeeStatistici && (
-              <button
-                onClick={() => setShowStatistici(true)}
-                className="ml-auto flex items-center gap-2 rounded-lg bg-[#DDF0E4] px-4 py-2 text-sm font-semibold text-[#1E6B43] transition hover:bg-[#CBE7D6]"
-              >
-                <BarChart3 size={15} /> Statistici evenimente
-              </button>
-            )}
-          </div>
-        )}
+              )}
+              {canSeeStatistici && (
+                <button
+                  onClick={() => setShowStatistici(true)}
+                  className="inline-flex h-[34px] items-center gap-2 rounded-[7px] border border-[#CFE8DB] bg-[#EAF6EF] px-3.5 text-[13px] font-medium text-[#1F7A4F] transition hover:bg-[#DDF0E4]"
+                >
+                  <BarChart3 size={14} /> Statistici evenimente
+                </button>
+              )}
+              {canManageCalendar && (
+                <button
+                  onClick={() => setFormDeschis('nou')}
+                  className="inline-flex h-[34px] items-center gap-2 rounded-[7px] bg-accent px-3.5 text-[13px] font-medium text-white transition hover:bg-accent-hover"
+                >
+                  <Plus size={14} /> Eveniment nou
+                </button>
+              )}
+            </div>
+          )}
+        </div>
 
         {!loading && (
-          <div className="mb-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {[
-              [null, `Evenimente · ${LUNI[lunaCurenta.getMonth()].toLowerCase()}`, evLuna.filter((e) => compStatus(e) !== 'anulat').length, ''],
-              ['fara_pm', 'Fără PM', evLuna.filter(faraPm).length, evLuna.some(faraPm) ? 'text-[#B4332E]' : ''],
-              ['organizare', 'În organizare', evLuna.filter(inOrganizare).length, ''],
-              ['definalizat', 'De finalizat', evenimenteVizibile.filter(deFinalizat).length, evenimenteVizibile.some(deFinalizat) ? 'text-[#B4332E]' : ''],
-            ].map(([cod, eticheta, n, culoare]) => (
-              <button
-                key={eticheta}
-                type="button"
-                aria-pressed={cardFiltru === cod}
-                onClick={() => { setCardFiltru(cod && cardFiltru === cod ? null : cod); setZiuaSelectata(null) }}
-                title={cod ? 'Filtrează evenimentele din dreapta' : 'Arată toate evenimentele lunii'}
-                className={`flex items-baseline justify-between gap-3 rounded-[14px] border bg-white px-4 py-2.5 text-left transition hover:border-[#9AA6B8] ${cardFiltru === cod ? 'border-accent ring-2 ring-accent/25' : 'border-[#E4E8EC]'}`}
-              >
-                <span className="text-xs font-semibold text-[#64707F]">{eticheta}</span>
-                <span className={`text-[26px] font-extrabold leading-none tracking-tight ${culoare}`}>{n}</span>
-              </button>
-            ))}
-          </div>
+          <BandaKpi
+            activ={cardFiltru}
+            onClick={(cod) => { setCardFiltru(cod !== 'toate' && cardFiltru === cod ? null : cod === 'toate' ? null : cod); setZiuaSelectata(null) }}
+            elemente={[
+              { cod: 'toate', eticheta: `Evenimente · ${LUNI[lunaCurenta.getMonth()].toLowerCase()}`, n: evLuna.filter((e) => compStatus(e) !== 'anulat').length, subtitlu: 'în luna aleasă' },
+              { cod: 'fara_pm', eticheta: 'Fără PM', n: evLuna.filter(faraPm).length, subtitlu: 'au nevoie de un PM', culoare: evLuna.some(faraPm) ? 'text-[#C4352B]' : '' },
+              { cod: 'organizare', eticheta: 'În organizare', n: evLuna.filter(inOrganizare).length, subtitlu: 'cu checklist pornit' },
+              { cod: 'definalizat', eticheta: 'De finalizat', n: evenimenteVizibile.filter(deFinalizat).length, subtitlu: 'încheiate, încă deschise', culoare: evenimenteVizibile.some(deFinalizat) ? 'text-[#C4352B]' : '' },
+            ]}
+          />
         )}
 
-        <div className="mb-5 flex flex-wrap items-center gap-2 bg-white rounded-xl shadow-sm p-3">
-          <span className="mr-1 text-xs font-medium text-slate-500">Filtrează:</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-[13px] text-[#6B6E75]">Filtrează:</span>
           <FiltruMulti
             eticheta="Tipuri" toate="Toate tipurile" selectat={tipFilter} onChange={setTipFilter}
             optiuni={tipuri.filter((t) => t.activ || evenimente.some((e) => e.tipuri.includes(t.cod))).map((t) => ({ valoare: t.cod, eticheta: t.nume, culoare: t.culoare }))}
@@ -342,7 +336,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
             <button
               type="button"
               onClick={() => { setTipFilter(new Set()); setStatusFilter(new Set()); setLocalitateFilter(new Set()); setCalitateFilter(new Set()) }}
-              className="rounded-lg px-2 py-1.5 text-xs font-semibold text-[#2F5DA8] hover:bg-slate-100"
+              className="rounded-lg px-2 py-1.5 text-xs font-semibold text-[#26282D] hover:bg-slate-100"
             >
               Șterge toate filtrele
             </button>
@@ -352,29 +346,29 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
         {loading ? (
           <p className="text-sm text-slate-400">Se încarcă...</p>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5">
-            <div className="bg-white rounded-2xl shadow-sm p-5">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">
+            <div className="rounded-[10px] border border-[#E5E6E8] bg-white p-4">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
                 <div className="order-2 sm:order-1">
-                  <button type="button" onClick={mergiLaAzi} className="rounded-lg border border-[#E4E8EC] bg-white px-3 py-1.5 text-xs font-semibold text-accent hover:bg-[#F1F4F7]">Azi</button>
+                  <button type="button" onClick={mergiLaAzi} className="h-7 rounded-[6px] border border-[#DFE0E3] bg-white px-2.5 text-[13px] text-[#44464B] hover:bg-[#F4F4F5]">Azi</button>
                 </div>
                 <div className="order-1 flex w-full items-center justify-center gap-3 sm:order-2 sm:w-auto sm:flex-1">
-                  <button type="button" onClick={() => navigheaza(-1)} aria-label="Înapoi" className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E8EC] text-[#64707F] hover:bg-[#F1F4F7]">
+                  <button type="button" onClick={() => navigheaza(-1)} aria-label="Înapoi" className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#DFE0E3] bg-white text-[#44464B] hover:bg-[#F4F4F5]">
                     <ChevronLeft size={17} />
                   </button>
-                  <p className="min-w-[8rem] text-center text-[13px] font-bold uppercase tracking-wide text-accent" aria-live="polite">{etichetaPerioada()}</p>
-                  <button type="button" onClick={() => navigheaza(1)} aria-label="Înainte" className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E8EC] text-[#64707F] hover:bg-[#F1F4F7]">
+                  <p className="min-w-[8rem] text-center text-[13px] font-semibold text-[#26282D]" aria-live="polite">{etichetaPerioada()}</p>
+                  <button type="button" onClick={() => navigheaza(1)} aria-label="Înainte" className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#DFE0E3] bg-white text-[#44464B] hover:bg-[#F4F4F5]">
                     <ChevronRight size={17} />
                   </button>
                 </div>
-                <div className="order-3 flex justify-end gap-1.5" role="group" aria-label="Vizualizare calendar">
+                <div className="order-3 flex justify-end overflow-hidden rounded-[7px] border border-[#DFE0E3]" role="group" aria-label="Vizualizare calendar">
                   {[['luna', 'Lună'], ['saptamana', 'Săptămână'], ['zi', 'Zi']].map(([k, et]) => (
                     <button
                       key={k}
                       type="button"
                       aria-pressed={vedere === k}
                       onClick={() => alegeVedere(k)}
-                      className={`rounded-[9px] px-3 py-2 text-[11.5px] font-bold uppercase tracking-wider transition ${vedere === k ? 'bg-accent text-white' : 'bg-[#EEF2F5] text-[#64707F] hover:bg-[#E4E8EC]'}`}
+                      className={`px-3 py-1.5 text-[13px] transition ${vedere === k ? 'bg-[#EEEFF1] font-medium text-[#3A3D44]' : 'text-[#6B6E75] hover:bg-[#F8F8F9]'}`}
                     >
                       {et}
                     </button>
@@ -397,13 +391,13 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                   }}
                 />
               ) : (<>
-              <div className="mb-1.5 grid grid-cols-7 gap-1.5">
+              <div className="grid grid-cols-7 overflow-hidden rounded-t-[8px] border border-[#ECEDEF] bg-[#F4F4F5]">
                 {ZILE_SAPT.map((z) => (
-                  <div key={z} className="rounded-lg bg-[#F1F4F7] py-1.5 text-center text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#64707F]">{z}</div>
+                  <div key={z} className="px-2.5 py-2 text-xs text-[#767A82]">{z}</div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className="grid grid-cols-7 overflow-hidden rounded-b-[8px] border-x border-t-0 border-b border-[#ECEDEF]">
                 {zileGrila.map((zi) => {
                   const dataStr = ymd(zi)
                   const inLuna = zi.getMonth() === lunaCurenta.getMonth()
@@ -417,17 +411,17 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                       type="button"
                       onClick={() => setZiuaSelectata(esteSelectata ? null : dataStr)}
                       aria-label={`${zi.getDate()} ${LUNI[zi.getMonth()].toLowerCase()}${evZi.length ? `, ${evZi.length} evenimente` : ''}`}
-                      className={`flex min-h-[88px] flex-col items-stretch rounded-xl border p-1.5 text-left transition ${
+                      className={`-mb-px -mr-px flex min-h-[86px] flex-col items-stretch border-b border-r border-[#ECEDEF] p-1.5 text-left transition ${
                         esteSelectata
-                          ? 'border-accent bg-[#E7EDF8]'
+                          ? 'bg-[#EEEFF1]'
                           : esteAzi
-                            ? 'border-accent bg-[#F3F7FC]'
+                            ? 'bg-[#F5F5F7]'
                             : inLuna
-                              ? 'border-transparent bg-[#F8FAFC] hover:border-[#D5DCE5]'
-                              : 'border-transparent bg-[#FBFCFD] hover:border-[#E4E8EC]'
+                              ? 'bg-white hover:bg-[#F8F8F9]'
+                              : 'bg-white hover:bg-[#F8F8F9]'
                       }`}
                     >
-                      <span className={`mb-1 self-end text-xs ${esteAzi ? 'flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1 font-bold text-white' : inLuna ? 'font-semibold text-[#3A465C]' : 'text-[#B5BDC8]'}`}>
+                      <span className={`mb-1 self-start text-xs ${esteAzi ? 'flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1 font-medium text-white' : inLuna ? 'text-[#6B6E75]' : 'text-[#A0A3AA]'}`}>
                         {zi.getDate()}
                       </span>
                       <span className="flex flex-col gap-[3px]">
@@ -438,14 +432,14 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                             <span
                               key={e.id}
                               title={e.nume}
-                              className={`block truncate rounded-md px-1.5 py-[2px] text-[10.5px] font-semibold leading-tight ${inLuna ? '' : 'opacity-60'}`}
+                              className={`block truncate rounded-[4px] px-1.5 py-[2px] text-[11px] leading-tight ${inLuna ? '' : 'opacity-60'}`}
                               style={{ backgroundColor: `${c}26`, color: culoareText(c) }}
                             >
                               {e.nume}
                             </span>
                           )
                         })}
-                        {evZi.length > 2 && <span className="px-1 text-[10.5px] font-semibold text-[#64707F]">+{evZi.length - 2} altele</span>}
+                        {evZi.length > 2 && <span className="px-1 text-[10.5px] font-semibold text-[#6B6E75]">+{evZi.length - 2} altele</span>}
                       </span>
                     </button>
                   )
@@ -454,9 +448,9 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
               </>)}
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm p-5">
+            <div className="rounded-[10px] border border-[#E5E6E8] bg-white p-4">
               <div className="mb-3 flex items-center justify-between">
-                <p className="font-display text-sm font-semibold text-slate-800">
+                <p className="font-display text-[14px] font-semibold text-[#26282D]">
                   {vedere === 'zi' && !cardFiltru ? formatData(ymd(ziRef)) : vedere === 'saptamana' && !cardFiltru ? 'Evenimentele săptămânii' : ziuaSelectata ? formatData(ziuaSelectata) : cardFiltru ? `${caracteristiciCard[cardFiltru].nume}${cardFiltru === 'definalizat' ? '' : ` · ${LUNI[lunaCurenta.getMonth()].toLowerCase()}`}` : `Evenimentele lunii ${LUNI[lunaCurenta.getMonth()].toLowerCase()}`}
                 </p>
                 {vedere === 'luna' && ziuaSelectata && (
@@ -477,7 +471,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                     const ora = formatOra(e)
                     const pmNume = e.pm.map((id) => numeAngajat[id]).filter(Boolean)
                     return (
-                      <div key={e.id} id={`ev-card-${e.id}`} className={`rounded-xl border p-3 ${evidentiat === e.id ? 'border-accent ring-2 ring-accent/25' : 'border-slate-100'} ${anulat ? 'opacity-60' : ''}`}>
+                      <div key={e.id} id={`ev-card-${e.id}`} className={`rounded-[8px] border p-3 ${evidentiat === e.id ? 'border-accent ring-2 ring-accent/25' : 'border-[#E5E6E8]'} ${anulat ? 'opacity-60' : ''}`}>
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className={`text-sm font-medium text-slate-800 truncate ${anulat ? 'line-through' : ''}`}>{e.nume}</p>
@@ -597,7 +591,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
 
       {showStatistici && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-3 sm:p-6" onClick={() => setShowStatistici(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Statistici evenimente" className="max-h-[calc(100vh-1.5rem)] w-full max-w-6xl overflow-y-auto rounded-2xl bg-[#F4F6F8] shadow-xl sm:max-h-[calc(100vh-3rem)]" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label="Statistici evenimente" className="max-h-[calc(100vh-1.5rem)] w-full max-w-6xl overflow-y-auto rounded-2xl bg-[#F8F8F9] shadow-xl sm:max-h-[calc(100vh-3rem)]" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-2xl border-b border-slate-200 bg-white px-5 py-3">
               <h2 className="text-lg font-semibold text-slate-800">Statistici evenimente</h2>
               <button type="button" onClick={() => setShowStatistici(false)} aria-label="Închide" className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"><X size={20} /></button>

@@ -11,13 +11,14 @@ import DashboardEvenimente from './DashboardTaskuri'
 import SelectorEvenimente from './SelectorEvenimente'
 import { Gol } from './Mici'
 import { Plus } from 'lucide-react'
+import { TaburiAcasa } from './BandaKpi'
 
 const Cadru = ({ titlu, descriere, actiune, children }) => (
-  <main className="w-full flex-1 px-4 pb-10 pt-6 sm:px-8 sm:pt-7">
+  <main className="w-full flex-1 px-4 pb-10 pt-6 sm:px-8">
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">{titlu}</h1>
-        {descriere && <p className="mt-1 text-sm text-[#64707F]">{descriere}</p>}
+        <h1 className="text-[20px] font-semibold tracking-tight">{titlu}</h1>
+        {descriere && <p className="mt-1 text-[13px] text-[#6B6E75]">{descriere}</p>}
       </div>
       {actiune}
     </div>
@@ -49,9 +50,9 @@ export function PaginaEvenimente() {
         <Gol>Nu ești PM la niciun eveniment.</Gol>
       ) : (
         <>
-          <div role="tablist" aria-label="Evenimentele mele" className="mb-5 flex gap-1 border-b border-[#E4E8EC]">
+          <div role="tablist" aria-label="Evenimentele mele" className="mb-5 flex gap-1 border-b border-[#E5E6E8]">
             {taburi.map(([k, l]) => (
-              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px min-h-[44px] border-b-[3px] px-5 text-[15px] font-extrabold ${tab === k ? 'border-accent text-accent' : 'border-transparent text-[#64707F] hover:text-[#0F1B2D]'}`}>
+              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px min-h-[36px] border-b-2 px-5 text-[13px] font-extrabold ${tab === k ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-[#6B6E75] hover:text-[#26282D]'}`}>
                 {l}
               </button>
             ))}
@@ -70,7 +71,7 @@ export function PaginaEvenimente() {
   )
 }
 
-export function PaginaDepartament() {
+export function PaginaDepartament({ onNavigate }) {
   const { ctx, acte } = useTaskuri()
   const [grup, setGrup] = useState('') // '' = toate departamentele mele
   if (!ctx) return <Incarca />
@@ -82,28 +83,34 @@ export function PaginaDepartament() {
   const taskuri = ctx.taskuri.filter((t) => t.grup_id && idsGrupuri.has(t.grup_id))
   // „în afara departamentului": cifre doar când e ales un singur departament (altfel s-ar număra de două ori)
   const afara = grupAles ? Object.fromEntries([...idsMembri].map((id) => [id, ctx.inAfara(grupAles, id)])) : {}
+
+  const dupaKpi = (
+    <>
+      <TaburiAcasa activ="echipa" onNavigate={onNavigate || (() => {})} arataEchipa={!!onNavigate} />
+      {grupuri.length > 1 && (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Departament">
+          {[['', 'Toate departamentele'], ...grupuri.map((g) => [g.id, g.nume])].map(([id, nume]) => (
+            <button key={id || 'toate'} type="button" aria-pressed={grupAles === id} onClick={() => setGrup(id)} className={`min-h-[32px] rounded-[6px] border px-3 text-[13px] ${grupAles === id ? 'border-[#26282D] bg-[#26282D] font-medium text-white' : 'border-[#DFE0E3] bg-white text-[#44464B] hover:bg-[#F8F8F9]'}`}>
+              {nume}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  )
   return (
     <Cadru
       titlu="Echipa mea"
       descriere="Încărcarea echipei și taskurile departamentelor pe care le coordonezi."
       actiune={
         ctx.poateOperational && (
-          <button type="button" onClick={() => acte.taskNou()} className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-accent px-[18px] text-[15px] font-bold text-white hover:bg-accent-hover">
-            <Plus size={18} strokeWidth={2.5} aria-hidden="true" /> Task nou
+          <button type="button" onClick={() => acte.taskNou()} className="inline-flex h-[34px] items-center gap-2 rounded-[7px] bg-accent px-3.5 text-[13px] font-medium text-white hover:bg-accent-hover">
+            <Plus size={15} strokeWidth={2.2} aria-hidden="true" /> Task nou
           </button>
         )
       }
     >
-      {grupuri.length > 1 && (
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Departament">
-          {[['', 'Toate departamentele'], ...grupuri.map((g) => [g.id, g.nume])].map(([id, nume]) => (
-            <button key={id || 'toate'} type="button" aria-pressed={grupAles === id} onClick={() => setGrup(id)} className={`min-h-[44px] rounded-full border px-3.5 text-sm font-semibold ${grupAles === id ? 'border-accent bg-accent text-white' : 'border-[#CBD3E0] bg-white text-accent'}`}>
-              {nume}
-            </button>
-          ))}
-        </div>
-      )}
-      <DashboardEchipa taskuri={taskuri} membri={[...idsMembri]} afara={afara} ctx={ctx} onOpen={(t) => acte.deschideTask(t.id)} />
+      <DashboardEchipa dupaKpi={dupaKpi} taskuri={taskuri} membri={[...idsMembri]} afara={afara} ctx={ctx} onOpen={(t) => acte.deschideTask(t.id)} />
     </Cadru>
   )
 }
@@ -119,7 +126,7 @@ export function PaginaSetari() {
     <Cadru titlu="Setări Taskuri" descriere="Departamente, checklistul de organizare și vedere de ansamblu asupra taskurilor.">
       <div className="mb-5 flex flex-wrap gap-1 self-start rounded-lg bg-slate-100 p-1 text-sm">
         {taburi.map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setTab(k)} className={`rounded-md px-3 py-1.5 font-medium transition ${tab === k ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+          <button key={k} type="button" onClick={() => setTab(k)} className={`rounded-md px-3 py-1.5 font-medium transition ${tab === k ? 'bg-white text-slate-800' : 'text-slate-500 hover:text-slate-700'}`}>
             {l}
           </button>
         ))}

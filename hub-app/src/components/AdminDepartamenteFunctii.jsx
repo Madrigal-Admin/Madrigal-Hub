@@ -91,7 +91,7 @@ function ListEditor({ title, table, items, onChange }) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm p-5">
+    <div className="bg-white rounded-xl p-5">
       <p className="font-medium text-slate-800 mb-4">{title}</p>
 
       <form onSubmit={handleAdd} className="flex gap-2 mb-4">

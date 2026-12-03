@@ -6,6 +6,7 @@ import { supabase } from '../supabaseClient'
 import { useTaskuri } from './taskuri/TaskuriContext'
 import SiteFooter from './SiteFooter'
 import GhidRouter, { deschideGhid } from './ghid/GhidRouter'
+import MeniuEvenimenteleMele from './home/MeniuEvenimenteleMele'
 
 // Cadrul comun al paginilor din Hub: antetul (același ca în toate tool-urile) rămâne pe loc,
 // iar doar conținutul de dedesubt se schimbă.
@@ -33,8 +34,9 @@ export default function Shell({ angajat, tooluri, view, onNavigate, onSignOut, c
   }, [acte])
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F4F6F8] text-[#0F1B2D]">
+    <div className="flex min-h-screen flex-col bg-[#F8F8F9] text-[#26282D]">
       <HubHeader nume={angajat.nume_complet} tooluri={tooluri} activ={activ} onNavigate={onNavigate} onGhid={deschideGhid} onSignOut={onSignOut} inainteDeIesire={() => detaseazaLaIesire(supabase)} clopot={<NotificariBell supabase={supabase} onLink={deschideLink} />} />
+      <MeniuEvenimenteleMele onNavigate={onNavigate} />
       <div className="flex flex-1 flex-col">{children}</div>
       <div className="hidden sm:block"><SiteFooter /></div>
       <GhidRouter />

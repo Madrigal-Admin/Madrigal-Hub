@@ -72,7 +72,7 @@ export default function AdminGhidDespre() {
         imagini din bara de sus (iconița de imagine).
       </p>
 
-      <div className="bg-white rounded-xl shadow-sm p-5">
+      <div className="bg-white rounded-xl p-5">
         <RichTextEditor
           value={continut}
           onChange={setContinut}

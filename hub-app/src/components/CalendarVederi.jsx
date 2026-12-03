@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { ZILE_SAPT, ymd, zileEveniment, culoareText, formatOra } from '../lib/evenimente'
 
 const PX_ORA = 46
-const CULOARE_NECUNOSCUT = '#94a3b8'
+const CULOARE_NECUNOSCUT = '#767A82'
 
 const minute = (hhmm) => {
   if (!hhmm) return null
@@ -88,26 +88,26 @@ export default function CalendarVederi({ zile, evenimente, tipDupaCod, statusDup
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E4E8EC]">
-      <div className="grid border-b border-[#E4E8EC] bg-[#F8FAFB]" style={{ gridTemplateColumns: cols }}>
+    <div className="overflow-hidden rounded-xl border border-[#E5E6E8]">
+      <div className="grid border-b border-[#E5E6E8] bg-[#F8FAFB]" style={{ gridTemplateColumns: cols }}>
         <div />
         {zile.map((z) => {
           const d = ymd(z)
           const esteAzi = d === azi
           return (
             <div key={d} className="py-2 text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64707F]">{ZILE_SAPT[(z.getDay() + 6) % 7]}</p>
-              <p className={`mx-auto mt-0.5 flex h-8 w-8 items-center justify-center rounded-full text-base font-bold ${esteAzi ? 'bg-accent text-white' : 'text-[#0F1B2D]'}`}>{z.getDate()}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B6E75]">{ZILE_SAPT[(z.getDay() + 6) % 7]}</p>
+              <p className={`mx-auto mt-0.5 flex h-8 w-8 items-center justify-center rounded-full text-base font-bold ${esteAzi ? 'bg-accent text-white' : 'text-[#26282D]'}`}>{z.getDate()}</p>
             </div>
           )
         })}
       </div>
 
       {dataZile.some((d) => intreaga[d].length > 0) && (
-        <div className="grid border-b border-[#E4E8EC]" style={{ gridTemplateColumns: cols }}>
-          <p className="px-1 pt-2 text-right text-[10px] leading-tight text-[#9AA3B0]">toată ziua</p>
+        <div className="grid border-b border-[#E5E6E8]" style={{ gridTemplateColumns: cols }}>
+          <p className="px-1 pt-2 text-right text-[10px] leading-tight text-[#767A82]">toată ziua</p>
           {dataZile.map((d) => (
-            <div key={d} className="space-y-1 border-l border-[#EEF2F5] p-1">
+            <div key={d} className="space-y-1 border-l border-[#EEEFF1] p-1">
               {intreaga[d].map((e) => {
                 const c = culoare(e)
                 return (
@@ -132,17 +132,17 @@ export default function CalendarVederi({ zile, evenimente, tipDupaCod, statusDup
         <div className="grid" style={{ gridTemplateColumns: cols }}>
           <div>
             {ore.map((h, i) => (
-              <div key={h} style={{ height: PX_ORA }} className="pr-1.5 text-right text-[10.5px] text-[#9AA3B0]"><span className={`relative ${i === 0 ? 'top-0.5' : '-top-1.5'}`}>{String(h).padStart(2, '0')}:00</span></div>
+              <div key={h} style={{ height: PX_ORA }} className="pr-1.5 text-right text-[10.5px] text-[#767A82]"><span className={`relative ${i === 0 ? 'top-0.5' : '-top-1.5'}`}>{String(h).padStart(2, '0')}:00</span></div>
             ))}
           </div>
           {dataZile.map((d) => (
-            <div key={d} className={`relative border-l border-[#EEF2F5] ${d === azi ? 'bg-[#F5F8FD]' : ''}`} style={{ height: inaltime }}>
+            <div key={d} className={`relative border-l border-[#EEEFF1] ${d === azi ? 'bg-[#F5F8FD]' : ''}`} style={{ height: inaltime }}>
               {ore.map((h, i) => (
                 <div key={h} className="absolute inset-x-0 border-t border-[#F0F3F6]" style={{ top: i * PX_ORA }} />
               ))}
               {d === azi && minAcum >= ora0 * 60 && minAcum <= ora1 * 60 && (
-                <div className="absolute inset-x-0 z-[2] border-t-2 border-[#D23B33]" style={{ top: ((minAcum - ora0 * 60) / 60) * PX_ORA }}>
-                  <span className="absolute -left-1 -top-[5px] h-2 w-2 rounded-full bg-[#D23B33]" />
+                <div className="absolute inset-x-0 z-[2] border-t-2 border-[#C4352B]" style={{ top: ((minAcum - ora0 * 60) / 60) * PX_ORA }}>
+                  <span className="absolute -left-1 -top-[5px] h-2 w-2 rounded-full bg-[#C4352B]" />
                 </div>
               )}
               {pePerZi[d].map((x) => (

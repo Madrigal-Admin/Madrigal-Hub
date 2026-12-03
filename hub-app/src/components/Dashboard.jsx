@@ -1,18 +1,15 @@
 import { useMemo, useState } from 'react'
 import { Eye, Plus, Settings } from 'lucide-react'
 import TaskuriMele from './home/TaskuriMele'
-import { EvenimenteleMele, EchipaMea, UrmatoareleEvenimente } from './home/CarduriDreapta'
+import BandaKpi, { TaburiAcasa } from './taskuri/BandaKpi'
 import { azi, dataAzi, esteDeschis, grupa, plusZile, prenume } from './home/date'
 import FaraTaskuri from './home/FaraTaskuri'
 import { useTaskuri } from './taskuri/TaskuriContext'
 import PrivireGenerala from './taskuri/PrivireGenerala'
-import { riscEveniment } from '../lib/taskuri/risc'
-import { raportLipsa, useRaportate } from '../lib/taskuri/raportLipsa'
 
 // Homepage orientat pe taskuri. Task nou / detaliu task / checklist se deschid ca ferestre deasupra paginii.
 export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCalendar }) {
-  const { ctx, acte, eroare: eroareIncarcare, areTaskuri, areRapoarte } = useTaskuri()
-  const raportate = useRaportate(areRapoarte)
+  const { ctx, acte, eroare: eroareIncarcare, areTaskuri } = useTaskuri()
   const [filtru, setFiltru] = useState('Toate')
   const [privire, setPrivire] = useState(false)
   const [vedere, setVedere] = useState('atribuite') // 'atribuite' = ale mele | 'deschise' = deschise de mine, atribuite altora
@@ -36,22 +33,6 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
   const areVedereDeschise = taskuriDeschise.length > 0 || (!!ctx && (ctx.poateEveniment || ctx.poateOperational))
 
   const evenimente = ctx?.evenimente || []
-  const evenimenteleMele = (ctx?.evenimenteMele || [])
-    .map((e) => ({ ...e, comportament: ctx.comportament(e.id) }))
-    .filter((e) => ['deschis', 'organizare'].includes(e.comportament))
-    .sort((a, b) => (a.data || '').localeCompare(b.data || ''))
-  const faraRaport = (ctx?.evenimenteMele || []).filter((e) => raportLipsa(e, ctx, raportate)).sort((a, b) => (b.data || '').localeCompare(a.data || ''))
-  const progres = useMemo(() => {
-    const p = {}
-    for (const t of ctx?.taskuri || []) {
-      if (!t.eveniment_id || t.tip === 'solicitare' || t.status === 'anulat') continue
-      const x = (p[t.eveniment_id] ||= { total: 0, gata: 0 })
-      x.total++
-      if (t.status === 'terminat') x.gata++
-    }
-    return p
-  }, [ctx])
-
   const departamente = useMemo(() => {
     if (!ctx) return []
     // Fiecare task se numără o singură dată, la departamentul din câmpul „grup"
@@ -72,7 +53,6 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
   const urmatoareToate = ctx
     ? evenimente.filter((e) => ctx.comportament(e.id) !== 'anulat' && (e.data_sfarsit || e.data) >= azi()).sort((x, y) => (x.data || '').localeCompare(y.data || ''))
     : []
-  const urmatoare = urmatoareToate.slice(0, 4)
 
   // fără acces la Taskuri nu se arată butonul de creare, chiar dacă ești PM la un eveniment
   const poateCrea = areTaskuri && !!ctx && (ctx.poateEveniment || ctx.poateOperational)
@@ -96,40 +76,40 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
         })()
       : 'Niciun eveniment programat în curând'
 
-  // Cardurile sunt și filtre: click = filtrează lista de mai jos, click din nou = înapoi la „Toate"
+  // Banda de cifre e și filtru: click = filtrează lista de mai jos, click din nou = înapoi la „Toate"
   const casete = [
-    ['Întârziate', nrIntarziate, vedere === 'deschise' ? 'taskuri date de tine, în întârziere' : 'au nevoie de atenție', nrIntarziate ? 'text-[#B4332E]' : '', ''],
-    ['Azi', nrAzi, 'de făcut sau în lucru', '', ''],
-    ['Următoarele 7 zile', nr7, 'încă deschise', '', ''],
-    ['Terminate', nrTerminate, 'în ultimele 7 zile', 'text-[#1E6B43]', 'hidden sm:block'],
+    { cod: 'Întârziate', eticheta: 'Întârziate', n: ctx ? nrIntarziate : '–', subtitlu: vedere === 'deschise' ? 'taskuri date de tine, în întârziere' : 'au nevoie de atenție', culoare: nrIntarziate ? 'text-[#C4352B]' : '' },
+    { cod: 'Azi', eticheta: 'Scadente azi', n: ctx ? nrAzi : '–', subtitlu: 'de făcut sau în lucru' },
+    { cod: 'Următoarele 7 zile', eticheta: 'Următoarele 7 zile', n: ctx ? nr7 : '–', subtitlu: 'încă deschise' },
+    { cod: 'Terminate', eticheta: 'Terminate', n: ctx ? nrTerminate : '–', subtitlu: 'în ultimele 7 zile', culoare: 'text-[#1F8A5B]' },
   ]
   const comutaFiltru = (f) => setFiltru((cur) => (cur === f ? 'Toate' : f))
 
   const butonTaskNou = (clase) => (
     <button type="button" onClick={() => acte.taskNou()} className={clase}>
-      <Plus size={18} strokeWidth={2.5} aria-hidden="true" /> Task nou
+      <Plus size={15} strokeWidth={2.2} aria-hidden="true" /> Task nou
     </button>
   )
 
   return (
-    <main className="flex w-full flex-1 flex-col gap-6 px-4 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-7">
+    <main className="flex w-full flex-1 flex-col gap-5 px-4 pb-10 pt-6 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-[30px]">Bună, {prenume(angajat.nume_complet)}</h1>
-          <p className="mt-1.5 text-sm text-[#64707F] sm:text-[15px]">{dataAzi()} · {rezumat}</p>
+          <h1 className="text-[20px] font-semibold tracking-tight">Bună, {prenume(angajat.nume_complet)}</h1>
+          <p className="mt-1 text-[13px] text-[#6B6E75]">{dataAzi()} · {rezumat}</p>
         </div>
         <div className="hidden items-center gap-3 sm:flex">
           {esteAdminTaskuri && (
-            <button type="button" onClick={() => onNavigate('setari')} className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-[#FDE8D2] px-[18px] text-[15px] font-bold text-[#8A4B12] hover:bg-[#FBDDBF]">
-              <Settings size={18} aria-hidden="true" /> Setări
+            <button type="button" onClick={() => onNavigate('setari')} className="inline-flex h-[34px] items-center gap-2 rounded-[7px] border border-[#DFE0E3] bg-white px-3.5 text-[13px] font-medium text-[#44464B] hover:bg-[#F4F4F5]">
+              <Settings size={15} aria-hidden="true" /> Setări
             </button>
           )}
           {esteAdminTaskuri && (
-            <button type="button" onClick={() => setPrivire(true)} className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-[#DCEBFA] px-[18px] text-[15px] font-bold text-[#1F4E8C] hover:bg-[#CCE0F5]">
-              <Eye size={18} aria-hidden="true" /> Privire Generală
+            <button type="button" onClick={() => setPrivire(true)} className="inline-flex h-[34px] items-center gap-2 rounded-[7px] border border-[#DFE0E3] bg-white px-3.5 text-[13px] font-medium text-[#44464B] hover:bg-[#F4F4F5]">
+              <Eye size={15} aria-hidden="true" /> Privire Generală
             </button>
           )}
-          {poateCrea && butonTaskNou('inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-accent px-[18px] text-[15px] font-bold text-white hover:bg-accent-hover')}
+          {poateCrea && butonTaskNou('inline-flex h-[34px] items-center gap-2 rounded-[7px] bg-accent px-3.5 text-[13px] font-medium text-white hover:bg-accent-hover')}
         </div>
       </div>
 
@@ -146,42 +126,18 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
             onNavigate={onNavigate}
           />
         ) : (
-          <p className="text-sm text-[#64707F]">Se încarcă…</p>
+          <p className="text-sm text-[#6B6E75]">Se încarcă…</p>
         )
       ) : (
         <>
-          <div className="flex flex-wrap gap-3 sm:gap-4">
-            {casete.map(([filtruCaseta, n, cap, culoare, ascunde]) => {
-              const activ = filtru === filtruCaseta
-              return (
-                <button
-                  key={filtruCaseta}
-                  type="button"
-                  aria-pressed={activ}
-                  onClick={() => comutaFiltru(filtruCaseta)}
-                  className={`min-w-[96px] flex-1 rounded-[14px] border bg-white px-3.5 py-3 text-left transition-colors hover:border-accent sm:min-w-[200px] sm:px-5 sm:py-[18px] ${activ ? 'border-accent ring-2 ring-accent/30' : 'border-[#E4E8EC]'} ${ascunde}`}
-                >
-                  <div className="text-xs font-semibold text-[#64707F] sm:text-[13px]">{filtruCaseta === 'Azi' ? 'Scadente azi' : filtruCaseta}</div>
-                  <div className={`my-1 text-[26px] font-extrabold leading-tight tracking-tight sm:text-[34px] ${culoare}`}>{ctx ? n : '–'}</div>
-                  <div className="hidden text-[13px] text-[#64707F] sm:block">{cap}</div>
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-start gap-6">
-            <div className="min-w-0 flex-[999_1_560px]">
-              {ctx ? (
-                <TaskuriMele taskuri={taskuri} filtru={filtru} setFiltru={setFiltru} vedere={vedere} setVedere={(v) => { setVedere(v); setFiltru('Toate') }} comutator={areVedereDeschise ? [nrDeschiseAtribuite, nrDeschiseDeMine] : null} ctx={ctx} onOpen={(t) => acte.deschideTask(t.id)} />
-              ) : (
-                <p className="text-sm text-[#64707F]">Se încarcă taskurile…</p>
-              )}
-            </div>
-            <aside className="flex min-w-0 flex-[1_1_340px] flex-col gap-6">
-              <EvenimenteleMele risc={Object.fromEntries(evenimenteleMele.map((e) => [e.id, ctx ? riscEveniment(e, ctx.taskuri).nivel : null]))} raportLipsa={faraRaport} evenimente={evenimenteleMele} progres={progres} statusuri={ctx?.statusuri || []} onStart={(e) => acte.checklist('start', e)} onToate={() => onNavigate('evenimente')} />
-              <EchipaMea departamente={departamente} onToate={() => onNavigate('departament')} />
-              {ctx && <UrmatoareleEvenimente evenimente={urmatoare} onOpenCalendar={onOpenCalendar} />}
-            </aside>
+          <BandaKpi elemente={casete} activ={filtru} onClick={comutaFiltru} />
+          <TaburiAcasa activ="mele" onNavigate={onNavigate} arataEchipa={departamente.length > 0} />
+          <div className="min-w-0">
+            {ctx ? (
+              <TaskuriMele taskuri={taskuri} filtru={filtru} setFiltru={setFiltru} vedere={vedere} setVedere={(v) => { setVedere(v); setFiltru('Toate') }} comutator={areVedereDeschise ? [nrDeschiseAtribuite, nrDeschiseDeMine] : null} ctx={ctx} onOpen={(t) => acte.deschideTask(t.id)} />
+            ) : (
+              <p className="text-sm text-[#6B6E75]">Se încarcă taskurile…</p>
+            )}
           </div>
         </>
       )}
@@ -189,7 +145,7 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
       {privire && ctx && <PrivireGenerala ctx={ctx} onClose={() => setPrivire(false)} />}
 
       {poateCrea &&
-        butonTaskNou('fixed bottom-[84px] right-4 z-20 inline-flex min-h-[52px] items-center gap-2 rounded-[26px] bg-accent px-5 text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(23,32,54,0.3)] sm:hidden')}
+        butonTaskNou('fixed bottom-[84px] right-4 z-20 inline-flex min-h-[52px] items-center gap-2 rounded-[10px] bg-accent px-5 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(23,32,54,0.3)] sm:hidden')}
     </main>
   )
 }

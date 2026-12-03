@@ -10,7 +10,7 @@ function Inel({ felii, total, gaura = 0.6 }) {
   let acumulat = 0
   return (
     <svg viewBox="0 0 42 42" className="h-44 w-44 shrink-0">
-      <circle cx="21" cy="21" r={r} fill="none" stroke="#f1f5f9" strokeWidth={r * (1 - gaura) * 2 * 0.5 + 2} />
+      <circle cx="21" cy="21" r={r} fill="none" stroke="#F4F4F5" strokeWidth={r * (1 - gaura) * 2 * 0.5 + 2} />
       {total > 0 &&
         felii.map((f) => {
           const pct = (f.valoare / total) * 100
@@ -40,7 +40,7 @@ function Inel({ felii, total, gaura = 0.6 }) {
 function CardInel({ titlu, felii, nota }) {
   const total = felii.reduce((s, f) => s + f.valoare, 0)
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-sm">
+    <div className="rounded-2xl bg-white p-5">
       <p className="mb-3 text-sm font-semibold text-slate-800">{titlu}</p>
       {total === 0 ? (
         <p className="text-sm text-slate-400">Nicio dată pentru filtrele alese.</p>
@@ -184,7 +184,7 @@ export default function StatisticiEvenimente() {
       <main className="w-full px-4 py-5 sm:px-6">
         {eroare && <p className="mb-4 text-sm text-rose-600">{eroare}</p>}
 
-        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 shadow-sm">
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl bg-white p-4">
           <select className={selectCls} value={an} onChange={(e) => setAn(e.target.value)} aria-label="An">
             <option value="">Toți anii</option>
             {ani.map((a) => (
@@ -216,7 +216,7 @@ export default function StatisticiEvenimente() {
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {pePeStatus.map((s) => (
-                <div key={s.cod} className="rounded-2xl bg-white p-4 shadow-sm" style={{ borderTop: `3px solid ${s.culoare}` }}>
+                <div key={s.cod} className="rounded-2xl bg-white p-4" style={{ borderTop: `3px solid ${s.culoare}` }}>
                   <p className="text-xs font-medium" style={{ color: culoareText(s.culoare) }}>{s.nume}</p>
                   <p className="mt-1 text-3xl font-bold text-slate-800">{s.valoare}</p>
                   <p className="text-xs text-slate-400">evenimente</p>
@@ -229,7 +229,7 @@ export default function StatisticiEvenimente() {
               <CardInel titlu="Implicare" felii={peImplicare} />
             </div>
 
-            <div className="rounded-2xl bg-white p-5 shadow-sm">
+            <div className="rounded-2xl bg-white p-5">
               <p className="mb-3 text-sm font-semibold text-slate-800">Tip eveniment</p>
               {peTip.length === 0 ? <p className="text-sm text-slate-400">Nicio dată pentru filtrele alese.</p> : <Bare elemente={peTip} />}
               <p className="mt-3 text-xs text-slate-400">
@@ -237,7 +237,7 @@ export default function StatisticiEvenimente() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white p-5 shadow-sm">
+            <div className="rounded-2xl bg-white p-5">
               <p className="mb-4 text-sm font-semibold text-slate-800">Evenimente pe lună{an ? ` — ${an}` : ''}</p>
               <div className="flex h-44 items-end gap-2">
                 {peLuna.map((l) => (
@@ -250,7 +250,7 @@ export default function StatisticiEvenimente() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
+            <div className="overflow-hidden rounded-2xl bg-white">
               <p className="px-5 pt-4 text-sm font-semibold text-slate-800">Lista evenimentelor <span className="font-normal text-slate-400">({randuri.length})</span></p>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full min-w-[720px] text-left text-sm">

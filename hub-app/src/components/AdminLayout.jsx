@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import SidebarNav from '@shared/SidebarNav'
 import AdminAngajati from './AdminAngajati'
 import AdminAccesTooluri from './AdminAccesTooluri'
 import AdminDepartamenteFunctii from './AdminDepartamenteFunctii'
@@ -34,60 +34,16 @@ const MENU = [
 
 export default function AdminLayout() {
   const [active, setActive] = useState('acces')
-  const [deschise, setDeschise] = useState({ 'resurse-umane': false, ghid: false })
-  const toggle = (g) => setDeschise((d) => ({ ...d, [g]: !d[g] }))
+  // Meniul de pagini apare în meniul lateral antracit, sub „Administrare Hub" (același mecanism ca la celelalte tool-uri).
+  const grupuri = [
+    { items: [{ key: 'acces', label: 'Acces Tool-uri' }] },
+    ...MENU.filter((m) => m.grup).map((m) => ({ titlu: m.label, items: m.items.map((i) => ({ key: i.key, label: i.label })) })),
+  ]
 
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex-1 flex flex-col md:flex-row min-h-0">
-        <aside className="md:w-60 bg-white border-b md:border-b-0 md:border-r border-[#E4E8EC] flex-shrink-0">
-          <nav className="flex md:flex-col overflow-x-auto p-2 md:p-3 gap-1">
-            {MENU.map((m) => {
-              if (!m.grup) {
-                return (
-                  <button
-                    key={m.key}
-                    onClick={() => setActive(m.key)}
-                    className={`text-left text-sm px-3 py-2 rounded-[10px] transition whitespace-nowrap font-semibold ${
-                      active === m.key ? 'bg-[#E7EDF8] text-accent font-bold' : 'text-[#0F1B2D] hover:bg-[#F1F4F7]'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                )
-              }
-              const contineActiv = m.items.some((i) => i.key === active)
-              const deschis = deschise[m.grup] || contineActiv
-              return (
-                <div key={m.grup} className="flex flex-col gap-1">
-                  <button
-                    onClick={() => toggle(m.grup)}
-                    className={`flex w-full items-center justify-between gap-2 text-left text-sm px-3 py-2 rounded-[10px] transition whitespace-nowrap font-medium ${
-                      contineActiv ? 'text-accent' : 'text-[#0F1B2D] hover:bg-[#F1F4F7]'
-                    }`}
-                  >
-                    {m.label}
-                    {deschis ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  </button>
-                  {deschis &&
-                    m.items.map((i) => (
-                      <button
-                        key={i.key}
-                        onClick={() => setActive(i.key)}
-                        className={`md:ml-3 text-left text-sm px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
-                          active === i.key
-                            ? 'bg-[#E7EDF8] text-accent font-bold'
-                            : 'text-[#64707F] hover:bg-[#F1F4F7]'
-                        }`}
-                      >
-                        {i.label}
-                      </button>
-                    ))}
-                </div>
-              )
-            })}
-          </nav>
-        </aside>
+        <SidebarNav ariaLabel="Administrare Hub" grupuri={grupuri} activ={active} onSelect={setActive} />
 
         <main className="flex-1 p-6 md:p-8 min-w-0">
           {active === 'angajati' && <AdminAngajati />}

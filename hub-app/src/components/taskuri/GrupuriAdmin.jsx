@@ -56,7 +56,7 @@ export default function GrupuriAdmin({ ctx }) {
             const membri = ctx.membri.filter((m) => m.grup_id === g.id)
             const ids = membri.map((m) => m.angajat_id)
             return (
-              <div key={g.id} className={`rounded-xl bg-white p-4 shadow-sm ${g.activ ? '' : 'opacity-60'}`}>
+              <div key={g.id} className={`rounded-xl bg-white p-4 ${g.activ ? '' : 'opacity-60'}`}>
                 <div className="mb-3 flex flex-wrap items-center gap-3">
                   <input
                     className={`${inputCls} !w-auto min-w-[200px] flex-1 font-medium`}

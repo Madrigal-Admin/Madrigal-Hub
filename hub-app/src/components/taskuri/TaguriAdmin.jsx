@@ -67,7 +67,7 @@ export default function TaguriAdmin({ ctx, onChecklist }) {
         <p className="text-sm text-slate-500">
           Tagurile scrise de voi direct pe taskuri. Un tag nou apare aici când îl scrii pe un task („Creează tagul…”) și dispare singur când nu mai e pe niciun task. Aici le poți redenumi sau șterge.
         </p>
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl bg-white">
           {libere.length === 0 && <p className="p-5 text-center text-sm text-slate-400">Niciun tag liber acum. Scrie un tag nou pe un task și apare aici.</p>}
         {libere.map((t) => (
           <div key={t.cheie} className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-2.5 last:border-0">
@@ -101,7 +101,7 @@ export default function TaguriAdmin({ ctx, onChecklist }) {
           Taskurile create din checklist primesc automat ca tag numele secțiunii. Aceste taguri se schimbă doar din secțiunile checklistului.
           {onChecklist && <> <button type="button" onClick={onChecklist} className="font-semibold text-accent underline">Deschide Checklist</button></>}
         </p>
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl bg-white">
           {dinChecklist.map((t) => (
             <div key={t.cheie} className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-2.5 last:border-0">
               <span className="rounded-md bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-700">{t.nume}</span>

@@ -139,8 +139,8 @@ export default function EvenimentForm({ eveniment, tipuri, statusuri, angajati, 
                       onClick={() => toggleTip(t.cod)}
                       className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition"
                       style={{
-                        backgroundColor: activ ? `${t.culoare}26` : '#f1f5f9',
-                        color: activ ? culoareText(t.culoare) : '#94a3b8',
+                        backgroundColor: activ ? `${t.culoare}26` : '#F4F4F5',
+                        color: activ ? culoareText(t.culoare) : '#767A82',
                         boxShadow: activ ? `inset 0 0 0 1.5px ${t.culoare}` : 'none',
                       }}
                     >

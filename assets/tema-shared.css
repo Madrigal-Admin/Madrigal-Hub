@@ -25,14 +25,15 @@
 }
 
 :root {
-  --madrigal-accent: #2f5da8;
-  --madrigal-accent-hover: #234882;
-  --madrigal-accent-soft: #e7edf8;
-  --madrigal-bg: #f4f6f8;
-  --madrigal-text: #0f1b2d;
-  --madrigal-text-secondary: #64707f;
-  --madrigal-border: #e4e8ec;
-  --madrigal-cream: #f6eedb;
+  --madrigal-accent: #26282d;
+  --madrigal-accent-hover: #3a3d44;
+  --madrigal-accent-soft: #eeeff1;
+  --madrigal-bronz: #876b44;
+  --madrigal-bg: #f8f8f9;
+  --madrigal-text: #26282d;
+  --madrigal-text-secondary: #6b6e75;
+  --madrigal-border: #e5e6e8;
+  --madrigal-cream: #f0eee9;
   --madrigal-font: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -43,6 +44,26 @@ input,
 select,
 textarea {
   font-family: var(--madrigal-font);
+}
+
+body {
+  background-color: #f8f8f9;
+  color: #26282d;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Meniul lateral antracit (HubHeader) e fix, lat de 232px: pe ecrane late mutăm tot conținutul la dreapta lui. */
+@media (min-width: 768px) {
+  body.hub-cu-meniu {
+    padding-left: 232px;
+  }
+}
+
+/* Bara de derulare discretă */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c9cbd0 transparent;
 }
 
 .site-header {
@@ -78,7 +99,7 @@ textarea {
 
 .site-header__center h1 {
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--madrigal-text);
   line-height: 1.25;
   white-space: nowrap;
@@ -127,4 +148,19 @@ textarea {
   .site-header__center p {
     display: none;
   }
+}
+
+/* =========================================================================
+   Colțuri mici peste tot (tema nouă): butoanele/linkurile „pastilă" și etichetele rotunjite
+   primesc raze mici. Punctele, avatarele și comutatoarele (fără padding pe etichetă) rămân rotunde.
+   ========================================================================= */
+html body button[class*='rounded-full'],
+html body a[class*='rounded-full'],
+html body label[class*='rounded-full'],
+html body select[class*='rounded-full'],
+html body input[class*='rounded-full'] {
+  border-radius: 7px;
+}
+html body span[class*='rounded-full'][class*='px-'] {
+  border-radius: 5px;
 }

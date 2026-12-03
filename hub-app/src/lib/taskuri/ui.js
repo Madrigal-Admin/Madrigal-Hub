@@ -15,8 +15,8 @@ export const PRIORITATE_DUPA_COD = Object.fromEntries(PRIORITATI.map((p) => [p.c
 const RANG_PRIORITATE = { mare: 0, medie: 1, mica: 2 }
 
 export const inputCls =
-  'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-accent focus:outline-none'
-export const labelCls = 'mb-1 block text-xs font-medium text-slate-600'
+  'w-full rounded-[7px] border border-[#DFE0E3] bg-white px-3 py-[7px] text-[13px] text-[#26282D] focus:border-[#26282D] focus:outline-none'
+export const labelCls = 'mb-1 block text-xs text-[#6B6E75]'
 
 export function azi() {
   const d = new Date()

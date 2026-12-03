@@ -27,7 +27,7 @@ function Descriere({ task, ctx, poate, onEroare, onDraft }) {
   if (!poate) return task.descriere ? <span className="whitespace-pre-wrap">{task.descriere}</span> : <span className="text-slate-400">—</span>
   if (!edit) {
     return (
-      <button type="button" onClick={() => { setText(task.descriere || ''); setEdit(true) }} title="Click pentru a modifica" className="-mx-1.5 block w-full rounded-md px-1.5 py-0.5 text-left hover:bg-[#EEF2F5]">
+      <button type="button" onClick={() => { setText(task.descriere || ''); setEdit(true) }} title="Click pentru a modifica" className="-mx-1.5 block w-full rounded-md px-1.5 py-0.5 text-left hover:bg-[#EEEFF1]">
         {task.descriere ? <span className="whitespace-pre-wrap">{task.descriere}</span> : <span className="text-slate-400">Adaugă o descriere…</span>}
       </button>
     )
@@ -89,7 +89,7 @@ function Livrare({ task, ctx, poate, onEroare }) {
     return <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-500">Materialele nu au fost încă livrate. Linkul apare aici când echipa Media îl adaugă.</p>
   }
   return (
-    <div className="rounded-xl border border-[#D5DAE3] bg-[#F4F6F8] p-3.5">
+    <div className="rounded-xl border border-[#D5DAE3] bg-[#F8F8F9] p-3.5">
       <p className="mb-1.5 text-sm font-semibold text-slate-800">Link livrare materiale</p>
       {task.link_livrare && (
         <p className="mb-2 text-sm">

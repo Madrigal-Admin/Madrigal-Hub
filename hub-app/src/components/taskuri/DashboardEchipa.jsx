@@ -4,6 +4,7 @@ import { PERIOADE, interval, inInterval, dinIso } from '../../lib/taskuri/perioa
 import { BareStivuite, CULORI_STATUS, Placinta, TaskuriPeLuni } from './Grafice'
 import { felii } from './DashboardTaskuri'
 import TaskLista from './TaskLista'
+import BandaKpi from './BandaKpi'
 
 const LEGENDA = [
   { nume: 'De făcut', culoare: CULORI_STATUS.de_facut },
@@ -31,23 +32,8 @@ function useEcranLat(px = 1280) {
 
 const fmt = (s) => dinIso(s).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })
 
-// Cardurile de sus sunt și filtre pentru lista de dedesubt (click = filtrează, click din nou = scoate filtrul)
-function Carduri({ elemente, activ, onClick }) {
-  return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-      {elemente.map(([cod, eticheta, n, culoare]) => (
-        <button key={cod} type="button" aria-pressed={activ === cod} onClick={() => onClick(cod)} title="Filtrează lista de mai jos"
-          className={`flex items-baseline justify-between gap-3 rounded-[14px] border bg-white px-4 py-2.5 text-left transition hover:border-[#9AA6B8] ${activ === cod ? 'border-accent ring-2 ring-accent/25' : 'border-[#E4E8EC]'}`}>
-          <span className="text-xs font-semibold text-[#64707F]">{eticheta}</span>
-          <span className={`text-[26px] font-extrabold leading-none tracking-tight ${culoare || ''}`}>{n}</span>
-        </button>
-      ))}
-    </div>
-  )
-}
-
 // „Echipa mea": perioadă + carduri + grafice + lista de taskuri, toate legate între ele.
-export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ctx, onOpen }) {
+export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ctx, onOpen, dupaKpi = null }) {
   const [arataRestul, setArataRestul] = useState(true)
   const [perioada, setPerioada] = useState('toate')
   const [status, setStatus] = useState('toate') // filtrul listei (setat și din carduri / grafice)
@@ -106,31 +92,32 @@ export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ct
   }
 
   const selectPerioada = (
-    <select value={perioada} onChange={(e) => setPerioada(e.target.value)} aria-label="Perioadă" title="Perioadă (după termen)" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800">
+    <select value={perioada} onChange={(e) => setPerioada(e.target.value)} aria-label="Perioadă" title="Perioadă (după termen)" className="h-[34px] rounded-[7px] border border-[#DFE0E3] bg-white px-3 text-[13px] text-[#26282D]">
       {PERIOADE.map(([cod, nume]) => <option key={cod} value={cod}>{cod === 'toate' ? 'Perioadă: Toate' : nume}</option>)}
     </select>
   )
 
   return (
-    <div className="mb-6 space-y-3">
-      <Carduri
+    <div className="mb-6 space-y-4">
+      <BandaKpi
         activ={cardActiv}
         onClick={clickCard}
         elemente={[
-          ['deschise', 'Taskuri deschise', deschise.length],
-          ['intarziate', 'Întârziate', nrIntarziate, nrIntarziate ? 'text-[#B4332E]' : ''],
-          ['fara', 'Fără responsabil', nrFaraResp],
-          ['terminat', 'Terminate', terminate, 'text-[#1E6B43]'],
+          { cod: 'deschise', eticheta: 'Taskuri deschise', n: deschise.length, subtitlu: 'nefinalizate' },
+          { cod: 'intarziate', eticheta: 'Întârziate', n: nrIntarziate, subtitlu: 'au depășit termenul', culoare: nrIntarziate ? 'text-[#C4352B]' : '' },
+          { cod: 'fara', eticheta: 'Fără responsabil', n: nrFaraResp, subtitlu: 'de atribuit', culoare: nrFaraResp ? 'text-[#C4352B]' : '' },
+          { cod: 'terminat', eticheta: 'Terminate', n: terminate, subtitlu: 'finalizate', culoare: 'text-[#1F8A5B]' },
         ]}
       />
+      {dupaKpi}
       {(iv || existaAfara) && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] text-[#64707F]">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] text-[#6B6E75]">
           <span>
-            {iv ? <>Perioadă: <b className="text-[#0F1B2D]">{fmt(iv.start)} – {fmt(iv.end)}</b> · {taskuri.length} din {toate.length} taskuri{fara > 0 ? ` (cele ${fara} fără termen nu sunt incluse)` : ''}</> : null}
+            {iv ? <>Perioadă: <b className="text-[#26282D]">{fmt(iv.start)} – {fmt(iv.end)}</b> · {taskuri.length} din {toate.length} taskuri{fara > 0 ? ` (cele ${fara} fără termen nu sunt incluse)` : ''}</> : null}
           </span>
           {existaAfara && (
             <button type="button" role="switch" aria-checked={arataRestul} onClick={() => setArataRestul((v) => !v)} className="inline-flex min-h-[36px] items-center gap-2 font-semibold">
-              <span className={`relative inline-block h-[18px] w-[30px] rounded-full transition-colors ${arataRestul ? 'bg-accent' : 'bg-[#CBD3E0]'}`}>
+              <span className={`relative inline-block h-[18px] w-[30px] rounded-full transition-colors ${arataRestul ? 'bg-accent' : 'bg-[#DFE0E3]'}`}>
                 <span className={`absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white transition-all ${arataRestul ? 'left-[14px]' : 'left-[2px]'}`} />
               </span>
               Arată și restul taskurilor membrilor (hașurat = în afara departamentului)

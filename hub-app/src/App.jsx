@@ -184,7 +184,7 @@ export default function App() {
         {viewEfectiv === 'calendar' && <CalendarView canManageCalendar={canManageCalendar} canSeeStatistici={canSeeStatistici} meId={angajat?.id} />}
         {viewEfectiv === 'admin' && <AdminLayout />}
         {viewEfectiv === 'evenimente' && <PaginaEvenimente />}
-        {viewEfectiv === 'departament' && <PaginaDepartament />}
+        {viewEfectiv === 'departament' && <PaginaDepartament onNavigate={navigateTo} />}
         {viewEfectiv === 'setari' && <PaginaSetari />}
       </Shell>
     </TaskuriProvider>

@@ -170,7 +170,7 @@ export default function AdminGhidAcordeon({ tabel, titluSectiune, descriere }) {
       <h2 className="text-lg font-semibold text-slate-800 mb-1">{titluSectiune}</h2>
       <p className="text-sm text-slate-500 mb-6">{descriere}</p>
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm p-5 mb-8 space-y-4">
+      <form onSubmit={handleSubmit} className="bg-white rounded-xl p-5 mb-8 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm text-slate-600 mb-1">Subiect</label>
@@ -286,7 +286,7 @@ export default function AdminGhidAcordeon({ tabel, titluSectiune, descriere }) {
       {loading ? (
         <p className="text-sm text-slate-500">Se încarcă...</p>
       ) : (
-        <div className="bg-white rounded-xl shadow-sm overflow-auto max-h-[calc(100vh-14rem)] [&_th]:sticky [&_th]:top-0 [&_th]:z-[1] [&_th]:bg-slate-50">
+        <div className="bg-white rounded-xl overflow-auto max-h-[calc(100vh-14rem)] [&_th]:sticky [&_th]:top-0 [&_th]:z-[1] [&_th]:bg-slate-50">
           <table className="w-full text-sm min-w-[640px]">
             <thead className="bg-slate-50 text-slate-500 text-left">
               <tr>

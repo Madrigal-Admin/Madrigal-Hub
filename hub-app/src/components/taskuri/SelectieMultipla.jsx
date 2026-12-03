@@ -44,7 +44,7 @@ export default function SelectieMultipla({ optiuni, valoare, onChange, placehold
             {vizibile.length === 0 && <p className="px-2 py-3 text-center text-sm text-slate-400">Nimic găsit.</p>}
             {vizibile.map((o) => (
               <label key={o.cod} className="flex min-h-[38px] cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm font-medium text-slate-800 hover:bg-slate-50">
-                <input type="checkbox" className="h-[18px] w-[18px] accent-[#2F5DA8]" checked={valoare.includes(o.cod)} onChange={() => comuta(o.cod)} />
+                <input type="checkbox" className="h-[18px] w-[18px] accent-[#26282D]" checked={valoare.includes(o.cod)} onChange={() => comuta(o.cod)} />
                 {o.eticheta}
               </label>
             ))}
@@ -58,7 +58,7 @@ export default function SelectieMultipla({ optiuni, valoare, onChange, placehold
       {alese.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {alese.map((o) => (
-            <span key={o.cod} className="inline-flex items-center gap-1 rounded-md bg-[#E4ECF8] px-2 py-0.5 text-xs font-bold text-[#2F5DA8]">
+            <span key={o.cod} className="inline-flex items-center gap-1 rounded-md bg-[#EEEFF1] px-2 py-0.5 text-xs font-bold text-[#26282D]">
               {o.eticheta}
               <button type="button" onClick={() => comuta(o.cod)} className="rounded p-0.5 hover:bg-white/60" aria-label={`Scoate „${o.eticheta}”`}><XIcon size={12} /></button>
             </span>

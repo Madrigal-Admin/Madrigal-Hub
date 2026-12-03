@@ -3,12 +3,12 @@ import { createPortal } from 'react-dom'
 import { Check, ChevronDown } from 'lucide-react'
 import { STATUSURI } from '../../lib/taskuri/ui'
 
-const PUNCT = { de_facut: '#9AA6B8', in_lucru: '#E0A21B', terminat: '#2E9E6B', anulat: '#C0554F' }
+const PUNCT = { de_facut: '#A0A3AA', in_lucru: '#F0A53A', terminat: '#1F8A5B', anulat: '#C4352B' }
 const CLS = {
-  de_facut: 'bg-[#EEF2F5] text-[#3A465C]',
-  in_lucru: 'bg-[#FFF1D6] text-[#8A5A00]',
-  terminat: 'bg-[#DDF3E6] text-[#1E6B43]',
-  anulat: 'bg-[#FBE3E1] text-[#9B2C27]',
+  de_facut: 'bg-[#F0F0F2] text-[#44464B]',
+  in_lucru: 'bg-[#FFF1D6] text-[#8A5A0B]',
+  terminat: 'bg-[#E4F5EC] text-[#217A4B]',
+  anulat: 'bg-[#FDE9E7] text-[#C4352B]',
 }
 
 // Butonul de status dintr-o listă: la click se deschide meniul cu statusurile posibile.
@@ -18,8 +18,8 @@ export default function StatusDropdown({ status, poate, poateAnula, onChange, co
   const [poz, setPoz] = useState(null)
   const buton = useRef(null)
   const nume = STATUSURI.find((s) => s.cod === status)?.nume || status
-  const marime = compact ? 'h-7 min-w-[92px] px-2.5 text-xs' : 'min-h-[40px] px-3 text-xs sm:min-h-[30px]'
-  const eticheta = `inline-flex items-center justify-center gap-1 rounded-md font-bold ${CLS[status]} ${marime}`
+  const marime = compact ? 'h-6 min-w-[92px] px-2 text-xs' : 'min-h-[40px] px-3 text-xs sm:min-h-[30px]'
+  const eticheta = `inline-flex items-center justify-center gap-1 rounded-[5px] font-medium ${CLS[status]} ${marime}`
 
   useLayoutEffect(() => {
     if (!deschis || !buton.current) return
@@ -42,18 +42,19 @@ export default function StatusDropdown({ status, poate, poateAnula, onChange, co
     }
   }, [deschis])
 
-  if (!poate) return <span className={eticheta}>{nume}</span>
+  const punct = <i aria-hidden="true" className="inline-block h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: PUNCT[status] }} />
+  if (!poate) return <span className={eticheta}>{punct}{nume}</span>
 
   const optiuni = STATUSURI.filter((s) => s.cod !== 'anulat' || poateAnula || status === 'anulat')
   return (
     <>
       <button ref={buton} type="button" aria-haspopup="listbox" aria-expanded={deschis} onClick={(e) => { e.stopPropagation(); setDeschis((d) => !d) }} className={`${eticheta} hover:brightness-95 focus-ring`} title="Schimbă statusul">
-        {nume} <ChevronDown size={13} aria-hidden="true" />
+        {punct}{nume} <ChevronDown size={12} aria-hidden="true" />
       </button>
       {deschis && poz && createPortal(
         <>
           <div className="fixed inset-0 z-[60]" onClick={() => setDeschis(false)} />
-          <ul role="listbox" style={poz} className="fixed z-[61] w-44 overflow-hidden rounded-xl border border-[#E4E8EC] bg-white py-1 shadow-lg">
+          <ul role="listbox" style={poz} className="fixed z-[61] w-44 overflow-hidden rounded-xl border border-[#E5E6E8] bg-white py-1 shadow-lg">
             {optiuni.map((s) => (
               <li key={s.cod}>
                 <button
@@ -61,7 +62,7 @@ export default function StatusDropdown({ status, poate, poateAnula, onChange, co
                   role="option"
                   aria-selected={s.cod === status}
                   onClick={() => { setDeschis(false); if (s.cod !== status) onChange(s.cod) }}
-                  className="flex min-h-[40px] w-full items-center gap-2 px-3 text-left text-sm font-medium text-[#0F1B2D] hover:bg-[#F4F6F8]"
+                  className="flex min-h-[40px] w-full items-center gap-2 px-3 text-left text-sm font-medium text-[#26282D] hover:bg-[#F8F8F9]"
                 >
                   <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: PUNCT[s.cod] }} />
                   <span className="flex-1">{s.nume}</span>

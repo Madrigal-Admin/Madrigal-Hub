@@ -18,8 +18,8 @@ export default function ButonExport({ taskuri, ctx, filtre, numeFisier, clasa = 
   }
   return (
     <span className="inline-flex items-center gap-2">
-      <button type="button" onClick={click} disabled={busy || taskuri.length === 0} title={taskuri.length === 0 ? 'Nu e nimic de exportat' : 'Descarcă lista de mai jos în Excel'} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 ${clasa}`}>
-        <Download size={15} aria-hidden="true" /> {busy ? 'Se creează…' : 'Export Excel'}
+      <button type="button" onClick={click} disabled={busy || taskuri.length === 0} title={taskuri.length === 0 ? 'Nu e nimic de exportat' : 'Descarcă lista de mai jos în Excel'} className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-[6px] border border-[#DFE0E3] bg-white px-3 text-[13px] text-[#44464B] hover:bg-[#F8F8F9] disabled:opacity-50 ${clasa}`}>
+        <Download size={14} aria-hidden="true" /> {busy ? 'Se creează…' : 'Export Excel'}
       </button>
       {eroare && <span className="text-xs text-rose-600">{eroare}</span>}
     </span>

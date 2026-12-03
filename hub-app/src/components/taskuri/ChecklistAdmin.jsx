@@ -69,7 +69,7 @@ export default function ChecklistAdmin({ ctx }) {
         {ctx.sectiuni.map((s, si) => {
           const itemi = ctx.itemi.filter((i) => i.sectiune_id === s.id)
           return (
-            <div key={s.id} className="rounded-xl bg-white shadow-sm">
+            <div key={s.id} className="rounded-xl bg-white">
               <div className="flex items-center gap-2 rounded-t-xl bg-slate-50 px-3 py-2">
                 <input
                   className={`${inputCls} !w-auto min-w-0 flex-1 font-semibold`}

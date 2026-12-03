@@ -75,7 +75,7 @@ export default function ListeEvenimente({ tipuri, statusuri, evenimente, onClose
             <button
               key={k}
               onClick={() => { setTab(k); setError(''); setNou('') }}
-              className={`flex-1 rounded-md px-3 py-1.5 font-medium transition ${tab === k ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500'}`}
+              className={`flex-1 rounded-md px-3 py-1.5 font-medium transition ${tab === k ? 'bg-white text-slate-800' : 'text-slate-500'}`}
             >
               {l}
             </button>
