@@ -8,6 +8,13 @@ export const IMPLICARE_CULORI = {
   Invitat: '#30a46c',
 }
 
+// Culori pastel (varianta „B – pastel rece") folosite doar în grafice. Calendarul își păstrează culorile din baza de date.
+export const PALETA_PASTEL = ['#A9BFE0', '#B9ACE0', '#9ED3CC', '#E8C79A', '#E6AFC0', '#C5CBD6', '#BFD8A8', '#E0B7A1', '#A3C6E0']
+export const PASTEL_FARA = '#E4E7EC'
+export const IMPLICARE_PASTEL = { Organizator: '#F5D3A8', Partener: '#F5E3A8', Invitat: '#B4DCC9' }
+export const STATUS_EV_PASTEL = { deschis: '#C6D0E0', 'in organizare': '#F5D3A8', finalizat: '#B4DCC9', anulat: '#F0B1AC' }
+export const TIP_EV_PASTEL = { madrigal: '#A9BFE0', cantus_mundi: '#B9ACE0', symphonia_mundi: '#9ED3CC', galeria_madrigal: '#E8C79A', academia_dirijat: '#E6AFC0', forum_cantus_mundi: '#C5CBD6' }
+
 export const PALETA = ['#7F77DD', '#1D9E75', '#D85A30', '#D4537E', '#378ADD', '#BA7517', '#639922', '#5F5E5A', '#e5484d', '#f76808']
 
 export const ZILE_SAPT = ['Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm', 'Dum']

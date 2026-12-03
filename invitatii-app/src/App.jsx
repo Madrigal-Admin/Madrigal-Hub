@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
+import EcranIncarcare from '@shared/EcranIncarcare'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
 import DashboardTab from './components/DashboardTab'
@@ -109,7 +110,7 @@ function AdminApp() {
   const displayName = angajat?.nume_complet || session?.user?.email || null
 
   if (!session || checkingRole) {
-    return <p className="mx-auto max-w-5xl px-5 py-10 text-sm text-slate-500">Se încarcă…</p>
+    return <EcranIncarcare supabase={supabase} activ="invitatii" />
   }
 
   if (role === 'unknown') {

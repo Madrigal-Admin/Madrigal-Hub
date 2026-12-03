@@ -15,6 +15,11 @@ function citesteCache() {
 export default function HubHeaderAuto({ supabase, activ, displayName, onLogout }) {
   const [acces, setAcces] = useState(citesteCache)
 
+  // Țin minte numele, ca ecranul de încărcare al următorului tool să-l arate imediat.
+  useEffect(() => {
+    if (displayName) { try { sessionStorage.setItem('hub-nume', displayName) } catch { /* nu e grav */ } }
+  }, [displayName])
+
   useEffect(() => {
     let anulat = false
     ;(async () => {
@@ -31,7 +36,7 @@ export default function HubHeaderAuto({ supabase, activ, displayName, onLogout }
   }, [supabase])
 
   function iesire() {
-    try { sessionStorage.removeItem(CHEIE) } catch { /* ignorăm */ }
+    try { sessionStorage.removeItem(CHEIE); sessionStorage.removeItem('hub-nume') } catch { /* ignorăm */ }
     onLogout()
   }
 

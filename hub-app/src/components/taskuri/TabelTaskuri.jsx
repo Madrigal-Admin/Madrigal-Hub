@@ -1,5 +1,5 @@
 import { EtichetaNou } from './EtichetaNou'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, ChevronsUpDown, Columns3, Trash2 } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
 import { esteIntarziat, formatData, mesajEroare, sorteaza } from '../../lib/taskuri/ui'
@@ -45,11 +45,21 @@ function Eticheta({ t, ctx, arataEveniment, arataTag }) {
 function SelectorColoane({ coloane, schimba }) {
   const [deschis, setDeschis] = useState(false)
   const radacina = useRef(null)
+  const panou = useRef(null)
   const [poz, setPoz] = useState(null)
+  // useLayoutEffect rulează înainte ca browserul să deseneze: poziția se calculează cu înălțimea REALĂ a panoului,
+  // deci nu mai apare „săritura" de sus în jos la prima deschidere.
+  useLayoutEffect(() => {
+    if (!deschis) { setPoz(null); return }
+    const r = radacina.current.getBoundingClientRect()
+    const h = panou.current ? panou.current.offsetHeight : 280
+    const jos = window.innerHeight - r.bottom - 8
+    const sus = r.top - 8
+    const peDeasupra = jos < h && sus > jos
+    setPoz(peDeasupra ? { bottom: window.innerHeight - r.top + 4, right: window.innerWidth - r.right } : { top: r.bottom + 4, right: window.innerWidth - r.right })
+  }, [deschis])
   useEffect(() => {
     if (!deschis) return
-    const r = radacina.current.getBoundingClientRect()
-    setPoz(window.innerHeight - r.bottom < 280 ? { bottom: window.innerHeight - r.top + 4, right: window.innerWidth - r.right } : { top: r.bottom + 4, right: window.innerWidth - r.right })
     const inchide = () => setDeschis(false)
     window.addEventListener('scroll', inchide, true)
     window.addEventListener('resize', inchide)
@@ -65,7 +75,7 @@ function SelectorColoane({ coloane, schimba }) {
         <Columns3 size={14} aria-hidden="true" /> Coloane
       </button>
       {deschis && (
-        <div style={poz ? { position: 'fixed', ...poz } : { visibility: 'hidden' }} className="z-50 w-52 rounded-xl border border-[#E5E6E8] bg-white p-2 shadow-lg">
+        <div ref={panou} style={poz ? { position: 'fixed', ...poz } : { position: 'fixed', top: 0, right: 0, visibility: 'hidden' }} className="z-50 w-52 rounded-xl border border-[#E5E6E8] bg-white p-2 shadow-lg">
           {COLOANE_OPTIONALE.map(([k, e]) => (
             <label key={k} className="flex min-h-[36px] cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-[#26282D] hover:bg-[#F8F8F9]">
               <input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={coloane[k]} onChange={(e2) => schimba(k, e2.target.checked)} /> {e}

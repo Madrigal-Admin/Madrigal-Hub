@@ -46,7 +46,7 @@ export default function EvenimentForm({ eveniment, tipuri, statusuri, angajati, 
   function mesajEroare(err) {
     const m = err?.message || ''
     if (m.includes('row-level security') || m.includes('permission denied')) return 'Nu ai dreptul să modifici evenimente.'
-    if (m.includes('anulat') || m.includes('raport') || m.includes('invitații')) return m
+    if (m.includes('anulat') || m.includes('raport') || m.includes('invitații') || m.includes('coordonator')) return m
     return 'Nu am putut salva evenimentul. Încearcă din nou.'
   }
 
@@ -56,6 +56,7 @@ export default function EvenimentForm({ eveniment, tipuri, statusuri, angajati, 
     if (!f.nume.trim()) return setError('Scrie numele evenimentului.')
     if (f.tipuri.length === 0) return setError('Alege cel puțin un tip de eveniment.')
     if (!f.data) return setError('Alege data de început.')
+    if (!esteAnulat && f.pm.length === 0) return setError('Alege cel puțin un coordonator (PM) pentru eveniment.')
     if (f.scris) return setError('Alege localitatea din lista de sugestii (sau șterge textul).')
     if (f.data_sfarsit && f.data_sfarsit < f.data) return setError('Data de sfârșit nu poate fi înaintea celei de început.')
     if (esteAnulat && !(eveniment?.status === f.status)) {
@@ -212,7 +213,7 @@ export default function EvenimentForm({ eveniment, tipuri, statusuri, angajati, 
           </div>
 
           <div>
-            <label className={labelCls}>Coordonator / PM (unul sau mai mulți)</label>
+            <label className={labelCls}>Coordonator / PM (unul sau mai mulți){!esteAnulat && <span className="text-rose-600" title="Obligatoriu"> *</span>}</label>
             <AngajatiPicker angajati={angajati} valoare={f.pm} onChange={(v) => set('pm', v)} />
           </div>
 

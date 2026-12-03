@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { LUNI, PALETA, culoareText, incarcaTot } from '../lib/evenimente'
+import { LUNI, PALETA_PASTEL, PASTEL_FARA, IMPLICARE_PASTEL, STATUS_EV_PASTEL, TIP_EV_PASTEL, incarcaTot } from '../lib/evenimente'
 
 const selectCls = 'rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700'
 
@@ -126,7 +126,7 @@ export default function StatisticiEvenimente() {
 
   // Un eveniment cu mai multe tipuri se numără la fiecare tip.
   const peTip = tipuri
-    .map((t) => ({ nume: t.nume, culoare: t.culoare, valoare: selectie.filter((e) => e.tipuri.includes(t.cod)).length }))
+    .map((t, i) => ({ nume: t.nume, culoare: TIP_EV_PASTEL[t.cod] || PALETA_PASTEL[i % PALETA_PASTEL.length], valoare: selectie.filter((e) => e.tipuri.includes(t.cod)).length }))
     .filter((x) => x.valoare > 0)
 
   const pePm = useMemo(() => {
@@ -139,17 +139,18 @@ export default function StatisticiEvenimente() {
     const lista = [...mapa.entries()].map(([id, valoare]) => ({ nume: angajati.find((a) => a.id === id)?.nume_complet || '—', valoare }))
     lista.sort((a, b) => b.valoare - a.valoare)
     if (fara > 0) lista.push({ nume: 'Fără PM', valoare: fara })
-    return lista.map((x, i) => ({ ...x, culoare: x.nume === 'Fără PM' ? '#cbd5e1' : PALETA[i % PALETA.length] }))
+    return lista.map((x, i) => ({ ...x, culoare: x.nume === 'Fără PM' ? PASTEL_FARA : PALETA_PASTEL[i % PALETA_PASTEL.length] }))
   }, [selectie, angajati])
 
   const peImplicare = ['Organizator', 'Partener', 'Invitat'].map((i, k) => ({
     nume: i,
-    culoare: ['#f76808', '#ffc53d', '#30a46c'][k],
+    culoare: IMPLICARE_PASTEL[i],
     valoare: selectie.filter((e) => e.implicare === i).length,
   })).filter((x) => x.valoare > 0)
 
-  const pePeStatus = statusuri.map((s) => ({
+  const pePeStatus = statusuri.map((s, k) => ({
     ...s,
+    culoare: STATUS_EV_PASTEL[s.cod] || PALETA_PASTEL[k % PALETA_PASTEL.length],
     valoare: evenimente.filter(
       (e) => e.status === s.cod && (!an || (e.data || '').startsWith(an)) && (!localitate || (e.localitate || '').trim() === localitate) && (!tip || e.tipuri.includes(tip))
     ).length,
@@ -217,7 +218,7 @@ export default function StatisticiEvenimente() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {pePeStatus.map((s) => (
                 <div key={s.cod} className="rounded-2xl bg-white p-4" style={{ borderTop: `3px solid ${s.culoare}` }}>
-                  <p className="text-xs font-medium" style={{ color: culoareText(s.culoare) }}>{s.nume}</p>
+                  <p className="text-xs font-medium" style={{ color: '#44464B' }}>{s.nume}</p>
                   <p className="mt-1 text-3xl font-bold text-slate-800">{s.valoare}</p>
                   <p className="text-xs text-slate-400">evenimente</p>
                 </div>

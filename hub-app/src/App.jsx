@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
+import EcranIncarcare from '@shared/EcranIncarcare'
 import Auth from './components/Auth'
 import Dashboard from './components/Dashboard'
 import AdminLayout from './components/AdminLayout'
@@ -115,9 +116,16 @@ export default function App() {
   // Încă verificăm dacă există o sesiune salvată
   if (session === undefined) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p className="text-slate-400 text-sm">Se încarcă...</p>
-      </div>
+      (() => {
+        // dacă știm deja cine ești (revii din alt tool), păstrăm meniul și arătăm un schelet
+        let cunoscut = false
+        try { cunoscut = !!sessionStorage.getItem('hub-nume') } catch { /* ignorăm */ }
+        return cunoscut ? <EcranIncarcare supabase={supabase} activ="acasa" /> : (
+          <div className="min-h-screen flex items-center justify-center bg-slate-50">
+            <p className="text-slate-400 text-sm">Se încarcă...</p>
+          </div>
+        )
+      })()
     )
   }
 
@@ -133,9 +141,7 @@ export default function App() {
 
   if (loadingProfil) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p className="text-slate-400 text-sm">Se încarcă...</p>
-      </div>
+      <EcranIncarcare supabase={supabase} activ="acasa" />
     )
   }
 

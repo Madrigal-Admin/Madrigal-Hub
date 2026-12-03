@@ -3,9 +3,9 @@ import { esteIntarziat } from '../../lib/taskuri/ui'
 
 // Grafice simple desenate direct în SVG/HTML (fără biblioteci), folosite de dashboardurile
 // „Evenimentele mele" și „Echipa mea".
-export const CULORI_STATUS = { de_facut: '#767A82', in_lucru: '#E0A21B', terminat: '#2E9E6B', anulat: '#D5D9E0', intarziat: '#C0392B' }
-export const CULORI_SERIE = ['#26282D', '#D4537E', '#E0A21B', '#1D9E75', '#7F77DD', '#D85A30', '#378ADD', '#639922', '#BA7517', '#5F5E5A']
-export const CULOARE_FARA = '#C3CAD6'
+export const CULORI_STATUS = { de_facut: '#CBD2DC', in_lucru: '#F5DB9B', terminat: '#B4DCC9', anulat: '#E4E7EC', intarziat: '#F0B1AC' }
+export const CULORI_SERIE = ['#A9BFE0', '#B9ACE0', '#9ED3CC', '#E8C79A', '#E6AFC0', '#C5CBD6', '#BFD8A8', '#E0B7A1', '#A3C6E0', '#CBD2DC']
+export const CULOARE_FARA = '#E4E7EC'
 
 function felieSvg(cx, cy, r, a0, a1) {
   const p = (a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)]
@@ -121,9 +121,9 @@ export function BareStivuite({ titlu, randuri, legenda = [], gol = 'Nu sunt date
             return (
               <li key={r.nume} className="flex items-center gap-3 text-sm">
                 {onNume && r.id !== undefined ? (
-                  <button type="button" onClick={() => onNume(r)} title="Filtrează lista de mai jos" className={`shrink-0 truncate rounded px-1 text-left font-semibold ${ingust ? 'w-24' : 'w-32 sm:w-40'} ${activNume === r.id ? 'bg-accent text-white' : 'text-[#26282D] hover:bg-[#EEEFF1]'}`}>{r.nume}</button>
+                  <button type="button" onClick={() => onNume(r)} title="Filtrează lista de mai jos" className={`shrink-0 truncate rounded px-1 text-left font-semibold ${ingust ? 'w-40' : 'w-44 sm:w-52'} ${activNume === r.id ? 'bg-accent text-white' : 'text-[#26282D] hover:bg-[#EEEFF1]'}`}>{r.nume}</button>
                 ) : (
-                  <span className={`shrink-0 truncate font-semibold text-[#26282D] ${ingust ? 'w-24' : 'w-32 sm:w-40'}`} title={r.nume}>{r.nume}</span>
+                  <span className={`shrink-0 truncate font-semibold text-[#26282D] ${ingust ? 'w-40' : 'w-44 sm:w-52'}`} title={r.nume}>{r.nume}</span>
                 )}
                 <div className="flex h-5 flex-1 overflow-hidden rounded bg-[#EEEFF1]">
                   {r.segmente.filter((x) => x.valoare > 0).map((x) => (
@@ -131,7 +131,7 @@ export function BareStivuite({ titlu, randuri, legenda = [], gol = 'Nu sunt date
                   ))}
                   {r.afara > 0 && <div title={`+${r.afara} în afara departamentului`} style={{ width: `${(r.afara / max) * 100}%`, background: 'repeating-linear-gradient(45deg, #C9D1DF 0 4px, #EEEFF1 4px 8px)' }} />}
                 </div>
-                <span className={`shrink-0 text-right text-[13px] text-[#6B6E75] ${ingust ? 'w-12' : 'w-24'}`}>{total}{r.afara > 0 ? <span className="ml-1">+{r.afara}</span> : null}{r.eticheta ? <b className="ml-1 text-[#C4352B]">{r.eticheta}</b> : null}</span>
+                <span className={`shrink-0 text-right text-[13px] text-[#6B6E75] ${ingust ? 'w-10' : 'w-24'}`}>{total}{r.afara > 0 ? <span className="ml-1">+{r.afara}</span> : null}{r.eticheta ? <b className="ml-1 text-[#C4352B]">{r.eticheta}</b> : null}</span>
               </li>
             )
           })}

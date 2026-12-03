@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
+import EcranIncarcare from '@shared/EcranIncarcare'
 import Navbar from './components/Navbar'
 import Sidebar, { sectiuniPermise } from './components/Sidebar'
 import Registru from './components/Registru'
@@ -81,7 +82,7 @@ export default function App() {
   const displayName = angajat?.nume_complet || session?.user?.email || null
 
   if (!session || checkingRole || role === null) {
-    return <p className="mx-auto max-w-5xl px-5 py-10 text-sm text-slate-500">Se încarcă…</p>
+    return <EcranIncarcare supabase={supabase} activ="secretariat" />
   }
 
   if (role === 'none') {
