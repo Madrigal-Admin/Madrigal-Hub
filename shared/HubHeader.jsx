@@ -104,7 +104,7 @@ function Meniu({ tooluri, activ, onNavigate, onGhid }) {
 function useLocBaraJos() {
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)')
-    const aplica = () => { document.body.style.paddingBottom = mq.matches ? '72px' : '' }
+    const aplica = () => { document.body.style.paddingBottom = mq.matches ? 'calc(72px + env(safe-area-inset-bottom, 0px))' : '' }
     aplica()
     mq.addEventListener('change', aplica)
     return () => { mq.removeEventListener('change', aplica); document.body.style.paddingBottom = '' }
@@ -115,37 +115,37 @@ function BaraJos({ tooluri, activ, onNavigate, onGhid }) {
   const [foaie, setFoaie] = useState(false)
   useLocBaraJos()
   const calendar = tooluri.find((t) => t.key === 'calendar')
-  const item = 'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#64707F] no-underline'
-  const aprins = '!font-extrabold !text-[#2F5DA8]'
+  const item = 'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#6B6E75] no-underline'
+  const aprins = '!font-semibold !text-[#26282D]'
   const acasa = { href: '/', view: 'dashboard', curent: activ === 'acasa' }
   return (
     <>
-      <nav aria-label="Navigare" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[#E4E8EC] bg-white px-2 pb-2.5 pt-1.5 md:hidden">
+      <nav aria-label="Navigare" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[#E5E6E8] bg-white px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-1.5 md:hidden">
         <Legatura item={acasa} onNavigate={onNavigate} className={`${item} ${activ === 'acasa' ? aprins : ''}`}><Icon name="home" size={22} />Acasă</Legatura>
         {calendar && <Legatura item={{ ...calendar, curent: activ === 'calendar' }} onNavigate={onNavigate} className={`${item} ${activ === 'calendar' ? aprins : ''}`}><Icon name="calendar" size={22} />Calendar</Legatura>}
         <button type="button" onClick={() => setFoaie(true)} className={item}><Icon name="grid" size={22} />Tool-uri</button>
       </nav>
       {foaie && (
-        <div className="fixed inset-0 z-40 flex items-end bg-[#0F1B2D]/45 md:hidden" onClick={() => setFoaie(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Tool-uri" className="max-h-[80vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 pb-8" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 flex items-end bg-[#26282D]/45 md:hidden" onClick={() => setFoaie(false)}>
+          <div role="dialog" aria-modal="true" aria-label="Tool-uri" className="max-h-[80vh] w-full overflow-y-auto rounded-t-[14px] bg-white p-4 pb-[max(2rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-[#0F1B2D]">Tool-uri</h2>
-              <button type="button" onClick={() => setFoaie(false)} aria-label="Închide" className="flex h-11 w-11 items-center justify-center rounded-lg text-[#3A465C]"><Icon name="close" size={22} /></button>
+              <h2 className="text-lg font-semibold text-[#26282D]">Tool-uri</h2>
+              <button type="button" onClick={() => setFoaie(false)} aria-label="Închide" className="flex h-11 w-11 items-center justify-center rounded-lg text-[#44464B]"><Icon name="close" size={22} /></button>
             </div>
             <div className="flex flex-col gap-2">
               {tooluri.map((t) => (
-                <Legatura key={t.key} item={{ ...t, curent: t.key === activ }} onNavigate={onNavigate} onDone={() => setFoaie(false)} className={`flex min-h-[48px] items-center gap-3 rounded-xl px-4 text-[15px] no-underline ${t.key === activ ? 'bg-[#E7EDF8] font-extrabold text-[#2F5DA8]' : 'border border-[#E4E8EC] font-semibold text-[#3A465C]'}`}>
+                <Legatura key={t.key} item={{ ...t, curent: t.key === activ }} onNavigate={onNavigate} onDone={() => setFoaie(false)} className={`flex min-h-[48px] items-center gap-3 rounded-[10px] px-4 text-[15px] no-underline ${t.key === activ ? 'bg-[#EEEFF1] font-semibold text-[#26282D]' : 'border border-[#E5E6E8] font-medium text-[#44464B]'}`}>
                   <Icon name={t.icon} size={20} />{t.label}
                 </Legatura>
               ))}
             </div>
-            <h3 className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-[#64707F]">Ghidul angajatului</h3>
+            <h3 className="mb-2 mt-5 text-xs font-medium uppercase tracking-wider text-[#6B6E75]">Ghidul angajatului</h3>
             <div className="flex flex-col gap-2">
               {GHID.map((c) =>
                 onGhid ? (
-                  <button key={c.key} type="button" onClick={() => { setFoaie(false); onGhid(c.key) }} className="flex min-h-[48px] items-center rounded-xl border border-[#E4E8EC] px-4 text-left text-[15px] font-medium text-[#0F1B2D]">{c.label}</button>
+                  <button key={c.key} type="button" onClick={() => { setFoaie(false); onGhid(c.key) }} className="flex min-h-[48px] items-center rounded-[10px] border border-[#E5E6E8] px-4 text-left text-[15px] font-medium text-[#26282D]">{c.label}</button>
                 ) : (
-                  <a key={c.key} href={`/#ghid/${c.key}`} className="flex min-h-[48px] items-center rounded-xl border border-[#E4E8EC] px-4 text-[15px] font-medium text-[#0F1B2D] no-underline">{c.label}</a>
+                  <a key={c.key} href={`/#ghid/${c.key}`} className="flex min-h-[48px] items-center rounded-[10px] border border-[#E5E6E8] px-4 text-[15px] font-medium text-[#26282D] no-underline">{c.label}</a>
                 )
               )}
             </div>
@@ -169,7 +169,7 @@ export default function HubHeader({ nume, tooluri, activ, onNavigate, onGhid, on
   return (
     <>
       <Meniu tooluri={tooluri} activ={activ} onNavigate={onNavigate} onGhid={onGhid} />
-      <header className="flex h-14 items-center justify-between gap-3 border-b border-[#E8E9EB] bg-white px-4 md:justify-end md:px-8">
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[#E8E9EB] bg-white px-4 md:justify-end md:px-8">
         <a href="/" onClick={onNavigate ? (e) => { e.preventDefault(); onNavigate('dashboard') } : undefined} className="flex items-center gap-2 no-underline md:hidden">
           <img src="/assets/logo-madrigal.png" alt="Corul Madrigal — Hub, acasă" className="h-8 w-auto" />
         </a>
