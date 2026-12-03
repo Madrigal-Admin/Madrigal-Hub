@@ -25,7 +25,7 @@ export default function PostevCard({ raport, cfg, actiuni, aratAutor }) {
   const responsabil = cfg.angajati.find((a) => a.id === raport.responsabil_angajat_id)?.nume_complet
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-medium text-slate-800">{raport.denumire_oficiala}</p>

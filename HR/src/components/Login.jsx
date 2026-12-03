@@ -76,7 +76,7 @@ export default function Login() {
             setInfo('')
           }}
           className={`flex-1 rounded-full py-1.5 font-medium transition ${
-            mode === 'signin' ? 'bg-white shadow-sm text-ink' : 'text-slate-500'
+            mode === 'signin' ? 'bg-white text-ink' : 'text-slate-500'
           }`}
         >
           Am cont
@@ -88,7 +88,7 @@ export default function Login() {
             setInfo('')
           }}
           className={`flex-1 rounded-full py-1.5 font-medium transition ${
-            mode === 'signup' ? 'bg-white shadow-sm text-ink' : 'text-slate-500'
+            mode === 'signup' ? 'bg-white text-ink' : 'text-slate-500'
           }`}
         >
           Sunt angajat, vreau cont
@@ -97,7 +97,7 @@ export default function Login() {
 
       <form
         onSubmit={mode === 'signin' ? handleSignIn : handleSignUp}
-        className="mt-5 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        className="mt-5 space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
       >
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700">Email</label>

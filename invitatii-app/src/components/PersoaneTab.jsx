@@ -136,7 +136,7 @@ export default function PersoaneTab() {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-xl shadow-sm p-5 mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4"
+        className="bg-white rounded-xl p-5 mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4"
       >
         <div>
           <label className="block text-sm text-slate-600 mb-1">Nume</label>
@@ -258,7 +258,7 @@ export default function PersoaneTab() {
       {loading ? (
         <p className="text-sm text-slate-500">Se încarcă...</p>
       ) : (
-        <div className="bg-white rounded-xl shadow-sm overflow-x-auto">
+        <div className="bg-white rounded-xl overflow-x-auto">
           <table className="w-full text-sm min-w-[720px]">
             <thead className="bg-slate-50 text-slate-500 text-left">
               <tr>

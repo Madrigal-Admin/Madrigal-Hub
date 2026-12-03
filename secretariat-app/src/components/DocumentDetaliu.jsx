@@ -334,13 +334,13 @@ function Pagina({ doc, fisiere, jurnal, legat, legaturi, iesiriCircuit, circuitS
             <div className="flex flex-wrap gap-2">
               {chips.map((l) => (
                 l.id ? (
-                  <button key={`${l.rol}-${l.id}`} className="inline-flex items-baseline gap-2 rounded-[10px] border border-slate-300 px-3 py-1.5 text-left hover:bg-slate-50 focus-ring"
+                  <button key={`${l.rol}-${l.id}`} className="inline-flex items-baseline gap-2 rounded-[7px] border border-slate-300 px-3 py-1.5 text-left hover:bg-slate-50 focus-ring"
                     onClick={() => onDeschide(l.registru, l.id)}>
                     <strong className="text-sm text-accent">{l.numar_afisat}</strong>
                     <span className="text-[13px] text-slate-500">{l.rol}{l.obiect ? ` · ${l.obiect}` : ''}</span>
                   </button>
                 ) : (
-                  <span key={l.rol} className="rounded-[10px] border border-slate-200 px-3 py-1.5 text-[13px] text-slate-500">{l.numar_afisat}</span>
+                  <span key={l.rol} className="rounded-[7px] border border-slate-200 px-3 py-1.5 text-[13px] text-slate-500">{l.numar_afisat}</span>
                 )
               ))}
             </div>

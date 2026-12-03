@@ -125,7 +125,7 @@ function EvenimentSolicitari({ eveniment: e, onTrimis }) {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[17px] font-bold text-slate-900">{e.nume}</p>
+          <p className="text-[15px] font-bold text-slate-900">{e.nume}</p>
           <p className="mt-0.5 text-[13px] text-slate-600">
             {formatData(e.data)}
             {ora ? ` · ${ora}` : ''}
@@ -160,7 +160,7 @@ function EvenimentSolicitari({ eveniment: e, onTrimis }) {
                     onChange={(ev) => seteaza(i, 'nume', ev.target.value)}
                     placeholder="Ex: Ioana Popescu"
                     maxLength={120}
-                    className="w-full rounded-[10px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                    className="w-full rounded-[7px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                 </div>
                 <div className="min-w-[200px] flex-1">
@@ -172,7 +172,7 @@ function EvenimentSolicitari({ eveniment: e, onTrimis }) {
                     onChange={(ev) => seteaza(i, 'email', ev.target.value)}
                     placeholder="ioana@exemplu.ro"
                     maxLength={200}
-                    className="w-full rounded-[10px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                    className="w-full rounded-[7px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                 </div>
               </div>
@@ -220,7 +220,7 @@ function CerereMea({ cerere: c }) {
   const aprobataFaraInvitatie = c.status === 'aprobata' && !c.fisier_url && !c.link
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-[14px] border border-slate-200 bg-white p-4">
+    <div className="flex flex-col gap-2.5 rounded-[10px] border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="text-sm text-slate-900">
           {(c.invitati || []).map((i) => i.nume).join(', ')}

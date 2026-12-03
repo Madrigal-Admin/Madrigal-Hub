@@ -4,7 +4,7 @@ import { fetchAll } from '../lib/fetchAll'
 import { mesajEroare, profilul } from '../lib/format'
 import { Btn, Pill } from './ui'
 
-const INPUT = 'w-full rounded-[10px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent'
+const INPUT = 'w-full rounded-[7px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent'
 const AFISARE_LINKURI = 50
 
 function csvCelula(v) {
@@ -195,9 +195,9 @@ export default function TabContinut({ eveniment, inchis, session, onChanged }) {
         <p className="mb-1.5 text-xs font-bold text-slate-600">Afiș (același pentru toți invitații)</p>
         <div className="flex flex-wrap items-center gap-3.5">
           {afisUrl ? (
-            <img src={afisUrl} alt="Afiș" className="max-h-28 rounded-[10px] border border-slate-200" />
+            <img src={afisUrl} alt="Afiș" className="max-h-28 rounded-[7px] border border-slate-200" />
           ) : (
-            <div className="flex h-24 w-44 items-center justify-center rounded-[10px] bg-slate-100 text-xs text-slate-500">Fără afiș</div>
+            <div className="flex h-24 w-44 items-center justify-center rounded-[7px] bg-slate-100 text-xs text-slate-500">Fără afiș</div>
           )}
           <div>
             <label className={`inline-block cursor-pointer rounded-full border border-slate-300 bg-white px-4 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 ${blocat || uploading ? 'pointer-events-none opacity-50' : ''}`}>
@@ -218,8 +218,8 @@ export default function TabContinut({ eveniment, inchis, session, onChanged }) {
         </div>
       )}
 
-      <div className="rounded-[14px] border border-slate-200 p-4">
-        <p className="text-[15px] text-slate-900"><strong>{stare?.deTrimis ?? '…'}</strong> invitați vor primi acest mesaj</p>
+      <div className="rounded-[10px] border border-slate-200 p-4">
+        <p className="text-[13px] text-slate-900"><strong>{stare?.deTrimis ?? '…'}</strong> invitați vor primi acest mesaj</p>
         {stare && (
           <p className="mb-3 mt-1 text-xs text-slate-500">
             {stare.total} în total · {stare.trimise} trimise deja · {stare.esuate.length} cu eroare · {stare.dezabonati} dezabonați (nu primesc email)
@@ -323,8 +323,8 @@ function LinkuriManuale({ stare, inchis, onMarcat }) {
   }
 
   return (
-    <div className="rounded-[14px] border border-slate-200 p-4">
-      <p className="text-[15px] font-bold text-slate-900">Linkuri RSVP pentru trimitere manuală</p>
+    <div className="rounded-[10px] border border-slate-200 p-4">
+      <p className="text-[13px] font-bold text-slate-900">Linkuri RSVP pentru trimitere manuală</p>
       <p className="mb-3 mt-1 text-xs leading-relaxed text-slate-500">
         Fiecare invitat are propriul link. Copiezi linkul unei persoane sau exporți tot într-un fișier.
       </p>
@@ -344,7 +344,7 @@ function LinkuriManuale({ stare, inchis, onMarcat }) {
       ) : lista.length === 0 ? (
         <p className="mt-3 text-sm text-slate-400">Nicio persoană de afișat.</p>
       ) : (
-        <div className="mt-3 overflow-hidden rounded-[10px] border border-slate-200">
+        <div className="mt-3 overflow-hidden rounded-[7px] border border-slate-200">
           <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1.1fr)_auto] gap-2.5 bg-slate-50 px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
             <span>Nume</span><span>Status</span><span>Link</span>
           </div>
@@ -379,7 +379,7 @@ function LinkuriManuale({ stare, inchis, onMarcat }) {
           <Btn variant="small" onClick={marcheazaToate}>Marchează toate cele {lista.filter((l) => !l.trimis).length} ca trimise</Btn>
         </div>
       )}
-      <div className="mt-3 rounded-[10px] bg-amber-100 px-3 py-2.5 text-xs leading-relaxed text-amber-900">
+      <div className="mt-3 rounded-[7px] bg-amber-100 px-3 py-2.5 text-xs leading-relaxed text-amber-900">
         Când copiezi un link pentru trimitere manuală, persoana rămâne „Netrimis” până o marchezi tu ca trimisă, ca să nu o pierzi din vedere.
       </div>
     </div>

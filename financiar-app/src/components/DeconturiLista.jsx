@@ -4,7 +4,7 @@ import { supabase } from '../supabaseClient'
 import { STARI_DECONT, esteAdmin } from '../lib/roluri'
 import { formatBani } from '../lib/bani'
 import { formatData } from '../lib/luni'
-import { inputCls, btnPrimary, cardCls } from '../lib/ui'
+import { inputCls, btnPrimary } from '../lib/ui'
 import { StareBadge, Titlu } from './comun'
 import DecontForm from './DecontForm'
 import DecontDetaliu from './DecontDetaliu'
@@ -72,7 +72,7 @@ function Lista({ admin, onNou, onDeschide }) {
       <Titlu actiuni={<button onClick={onNou} className={btnPrimary}><Plus size={14} /> Decont nou</button>}>
         {admin ? 'Deconturi de cheltuieli' : 'Deconturile mele'}
       </Titlu>
-      <div className={`${cardCls} grid gap-3 sm:grid-cols-3`}>
+      <div className="grid gap-2.5 sm:grid-cols-3">
         <input className={inputCls} placeholder="Caută (cod, autor, referat)…" value={cauta} onChange={(e) => setCauta(e.target.value)} />
         <select className={inputCls} value={stare} onChange={(e) => setStare(e.target.value)}>
           <option value="">Toate stările</option>
@@ -81,14 +81,14 @@ function Lista({ admin, onNou, onDeschide }) {
       </div>
       {rows === null && <p className="text-sm text-slate-500">Se încarcă…</p>}
       {rows && vizibile.length === 0 && <p className="text-sm text-slate-500">Niciun decont găsit.</p>}
-      <div className="space-y-2">
+      {vizibile.length > 0 && <div className="divide-y divide-[#ECEDEF] overflow-hidden rounded-[10px] border border-[#E5E6E8] bg-white">
         {vizibile.map((r) => {
           const total = (r.fin_deconturi_linii || []).reduce((s, l) => s + Number(l.suma_bani), 0)
           return (
-            <button key={r.id} onClick={() => onDeschide(r.id)} className={`${cardCls} w-full text-left transition hover:shadow-md`}>
+            <button key={r.id} onClick={() => onDeschide(r.id)} className="block w-full px-[18px] py-2.5 text-left transition hover:bg-[#F8F8F9]">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-medium text-slate-800">{r.cod} · pentru {r.fin_referate?.cod}</p>
+                  <p className="font-medium text-[#26282D]">{r.cod} · pentru {r.fin_referate?.cod}</p>
                   <p className="mt-0.5 text-xs text-slate-400">
                     {admin ? `${r.autor_nume} · ` : ''}{formatData(r.perioada_de_la)} – {formatData(r.perioada_pana)}
                     {r.nr_inregistrare ? ` · înreg. ${r.nr_inregistrare}` : ''}
@@ -102,7 +102,7 @@ function Lista({ admin, onNou, onDeschide }) {
             </button>
           )
         })}
-      </div>
+      </div>}
     </div>
   )
 }

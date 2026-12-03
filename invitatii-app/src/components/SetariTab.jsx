@@ -3,7 +3,7 @@ import { supabase } from '../supabaseClient'
 import { fetchAll } from '../lib/fetchAll'
 import { Btn, Card, PageHeader } from './ui'
 
-const INPUT = 'rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent'
+const INPUT = 'rounded-[7px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent'
 
 export default function SetariTab() {
   return (
@@ -98,7 +98,7 @@ function SectiuneLimite() {
 
   return (
     <Card>
-      <p className="text-[15px] font-bold text-slate-900">Limita de invitații per angajat</p>
+      <p className="text-[13px] font-bold text-slate-900">Limita de invitații per angajat</p>
       <p className="mb-3 mt-1 text-xs leading-relaxed text-slate-500">
         Se aplică fiecărui angajat, la fiecare eveniment. Excepțiile le stabilești tu, individual (de exemplu pentru
         conducere). Nu depinde de funcția din HR.
@@ -118,7 +118,7 @@ function SectiuneLimite() {
         </Btn>
       </div>
 
-      <p className="mb-1 mt-5 text-[15px] font-bold text-slate-900">Excepții</p>
+      <p className="mb-1 mt-5 text-[13px] font-bold text-slate-900">Excepții</p>
       {sortate.length === 0 && <p className="py-2 text-sm text-slate-400">Nicio excepție. Toți angajații au limita standard.</p>}
       {sortate.map((e) => (
         <div key={e.angajat_id} className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 py-2.5 text-sm last:border-b-0">
@@ -251,7 +251,7 @@ function SectiuneCategorii() {
 
   return (
     <Card>
-      <p className="text-[15px] font-bold text-slate-900">Categorii de invitați</p>
+      <p className="text-[13px] font-bold text-slate-900">Categorii de invitați</p>
       <p className="mb-3 mt-1 text-xs leading-relaxed text-slate-500">
         Lista fixă de persoane se împarte pe aceste categorii. Poți adăuga, redenumi sau șterge. O categorie cu
         persoane nu se șterge până nu le muți în alta.
@@ -306,7 +306,7 @@ function SectiuneCategorii() {
       </div>
       {mesaj && <p className="mt-3 text-sm text-amber-800">{mesaj}</p>}
       {arhivateCuPersoane.length > 0 && (
-        <div className="mt-3 rounded-[10px] bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
+        <div className="mt-3 rounded-[7px] bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
           {arhivateCuPersoane.map((c) => (
             <p key={c.id}>
               <strong>{c.nume}</strong> nu se mai oferă în listă, pentru că invitații angajaților intră acum prin

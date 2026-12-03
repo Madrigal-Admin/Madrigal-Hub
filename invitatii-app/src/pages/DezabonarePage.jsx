@@ -13,7 +13,7 @@ export default function DezabonarePage({ token }) {
 
   return (
     <PublicLayout>
-      <div className="bg-white rounded-2xl shadow-sm p-6 text-center">
+      <div className="bg-white rounded-2xl p-6 text-center">
         {status === 'done' ? (
           <p className="text-sm text-slate-600">
             Te-ai dezabonat cu succes. Nu vei mai primi invitații viitoare din partea Corului Madrigal.

@@ -47,7 +47,7 @@ export default function RaportCard({ raport, contract, persoana, campuri, aratAu
   const extra = (campuri || []).filter((c) => raport.extra?.[c.cod] !== undefined && raport.extra?.[c.cod] !== '')
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-medium text-slate-800">

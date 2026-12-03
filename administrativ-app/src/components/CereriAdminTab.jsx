@@ -70,7 +70,7 @@ export default function CereriAdminTab() {
       ) : (
         <div className="mb-8 space-y-2">
           {inAsteptare.map((c) => (
-            <div key={c.id} className="rounded-xl bg-white p-4 shadow-sm">
+            <div key={c.id} className="rounded-xl bg-white p-4">
               <div className="mb-1 flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-medium text-slate-800">{c.nume_angajat}</p>
@@ -110,7 +110,7 @@ export default function CereriAdminTab() {
         {procesate.map((c) => {
           const badge = STATUS_BADGE[c.status]
           return (
-            <div key={c.id} className="rounded-xl bg-white p-4 opacity-80 shadow-sm">
+            <div key={c.id} className="rounded-xl bg-white p-4 opacity-80">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-medium text-slate-700">{c.nume_angajat}</p>

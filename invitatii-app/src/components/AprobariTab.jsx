@@ -126,7 +126,7 @@ export default function AprobariTab({ onChanged }) {
                   id="ev-aprobari"
                   value={evenimentId}
                   onChange={(e) => setEvenimentId(e.target.value)}
-                  className="min-w-[260px] rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="min-w-[260px] rounded-[7px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                 >
                   {evenimente.map((e) => (
                     <option key={e.id} value={e.id}>
@@ -154,7 +154,7 @@ export default function AprobariTab({ onChanged }) {
                 {locuri.plafon && <BaraLocuri locuri={locuri} />}
                 <LegendaLocuri locuri={locuri} />
                 {locuri.plafon && ocupate >= locuri.plafon * 0.9 && (
-                  <p className="rounded-[10px] bg-amber-100 px-3 py-2 text-xs text-amber-900">
+                  <p className="rounded-[7px] bg-amber-100 px-3 py-2 text-xs text-amber-900">
                     {ocupate >= locuri.plafon
                       ? 'Plafonul a fost atins. Angajații nu mai pot trimite cereri; poți aproba în continuare, cu confirmare.'
                       : `Ai ocupat ${Math.round((ocupate / locuri.plafon) * 100)}% din plafon. Verifică lista înainte să aprobi alte cereri.`}
@@ -165,7 +165,7 @@ export default function AprobariTab({ onChanged }) {
           </Card>
 
           {eveniment?.inchis && (
-            <p className="mb-4 rounded-[10px] bg-slate-100 px-3 py-2 text-sm text-slate-600">
+            <p className="mb-4 rounded-[7px] bg-slate-100 px-3 py-2 text-sm text-slate-600">
               Evenimentul este închis: cererile nu mai pot fi aprobate sau refuzate.
             </p>
           )}
@@ -183,7 +183,7 @@ export default function AprobariTab({ onChanged }) {
           {loading ? (
             <p className="text-sm text-slate-500">Se încarcă…</p>
           ) : (
-            <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
+            <div className="overflow-hidden rounded-2xl bg-white">
               <div className="overflow-x-auto">
                 <div className="min-w-[760px]">
                   <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_80px_130px_190px] items-center gap-3 bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-500">

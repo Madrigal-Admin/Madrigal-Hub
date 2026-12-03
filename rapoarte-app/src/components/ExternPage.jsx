@@ -124,7 +124,7 @@ export default function ExternPage() {
             <p className="mt-1 text-sm text-emerald-700">Mulțumim! Va fi verificat de echipa Madrigal.</p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
             <h1 className="font-display text-lg font-semibold text-slate-800">Raport de activitate – colaborator extern</h1>
 
             <div className="grid gap-3 sm:grid-cols-2">

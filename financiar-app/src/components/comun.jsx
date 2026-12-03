@@ -6,7 +6,7 @@ import { btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 
 export function StareBadge({ stare, mapa }) {
   const s = mapa[stare] || { label: stare, clasa: 'bg-slate-100 text-slate-600' }
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${s.clasa}`}>{s.label}</span>
+  return <span className={`rounded-[5px] px-2 py-[3px] text-xs ${s.clasa}`}>{s.label}</span>
 }
 
 // Istoric nemodificabil al unui document
@@ -65,13 +65,13 @@ export function CasetaMotiv({ titlu, eticheta = 'Motiv', onConfirma, onRenunta, 
 }
 
 export function Card({ children, className = '' }) {
-  return <div className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>{children}</div>
+  return <div className={`rounded-xl border border-slate-200 bg-white p-4 ${className}`}>{children}</div>
 }
 
 export function Titlu({ children, actiuni }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="font-display text-lg font-semibold text-slate-800">{children}</h2>
+      <h1 className="font-display text-[20px] font-semibold tracking-tight text-[#26282D]">{children}</h1>
       {actiuni && <div className="flex flex-wrap gap-2">{actiuni}</div>}
     </div>
   )

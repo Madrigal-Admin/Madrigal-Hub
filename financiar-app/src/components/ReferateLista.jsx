@@ -4,7 +4,7 @@ import { supabase } from '../supabaseClient'
 import { STARI_REFERAT, esteAdmin } from '../lib/roluri'
 import { formatBani } from '../lib/bani'
 import { formatData } from '../lib/luni'
-import { inputCls, btnPrimary, cardCls } from '../lib/ui'
+import { inputCls, btnPrimary } from '../lib/ui'
 import { StareBadge, Titlu } from './comun'
 import ReferatForm from './ReferatForm'
 import ReferatDetaliu from './ReferatDetaliu'
@@ -89,7 +89,7 @@ function Lista({ admin, onNou, onDeschide }) {
         {admin ? 'Referate de necesitate' : 'Referatele mele'}
       </Titlu>
 
-      <div className={`${cardCls} grid gap-3 sm:grid-cols-4`}>
+      <div className="grid gap-2.5 sm:grid-cols-4">
         <input className={inputCls} placeholder={admin ? 'Caută (cod, autor, motiv)…' : 'Caută…'} value={cauta} onChange={(e) => setCauta(e.target.value)} />
         <select className={inputCls} value={stare} onChange={(e) => setStare(e.target.value)}>
           <option value="">Toate stările</option>
@@ -109,11 +109,11 @@ function Lista({ admin, onNou, onDeschide }) {
       {rows === null && <p className="text-sm text-slate-500">Se încarcă…</p>}
       {rows && vizibile.length === 0 && <p className="text-sm text-slate-500">Niciun referat găsit.</p>}
 
-      <div className="space-y-2">
+      {vizibile.length > 0 && <div className="divide-y divide-[#ECEDEF] overflow-hidden rounded-[10px] border border-[#E5E6E8] bg-white">
         {vizibile.map((r) => {
           const total = (r.fin_referate_linii || []).reduce((s, l) => s + Number(l.valoare_bani), 0)
           return (
-            <button key={r.id} onClick={() => onDeschide(r.id)} className={`${cardCls} w-full text-left transition hover:shadow-md`}>
+            <button key={r.id} onClick={() => onDeschide(r.id)} className="block w-full px-[18px] py-2.5 text-left transition hover:bg-[#F8F8F9]">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-medium text-slate-800">
@@ -133,7 +133,7 @@ function Lista({ admin, onNou, onDeschide }) {
             </button>
           )
         })}
-      </div>
+      </div>}
     </div>
   )
 }

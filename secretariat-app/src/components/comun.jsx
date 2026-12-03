@@ -24,7 +24,7 @@ export function ModSemnareBadge({ mod }) {
 }
 
 export function Card({ children, className = '' }) {
-  return <div className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>{children}</div>
+  return <div className={`rounded-xl border border-slate-200 bg-white p-4 ${className}`}>{children}</div>
 }
 
 export function Titlu({ children, actiuni }) {

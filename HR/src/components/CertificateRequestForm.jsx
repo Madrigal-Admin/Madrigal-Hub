@@ -64,7 +64,7 @@ export default function CertificateRequestForm({ employee }) {
         Trimiți cererea în numele tău, {employee.nume_complet.split(' ')[0]}.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700">Tip adeverință</label>
           <select

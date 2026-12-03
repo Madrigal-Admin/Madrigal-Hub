@@ -6,7 +6,7 @@ import { BaraLocuri, Btn, LegendaLocuri, Pill, totalLocuri } from './ui'
 const BUCKET = 'invitatii-fisiere'
 const MAX_FISIER = 10 * 1024 * 1024
 const TIPURI = ['application/pdf', 'image/jpeg', 'image/png']
-const INPUT = 'w-full rounded-[10px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent'
+const INPUT = 'w-full rounded-[7px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent'
 
 // Calea obiectului din URL-ul public (pentru ștergere)
 function caleDinUrl(url) {
@@ -16,7 +16,7 @@ function caleDinUrl(url) {
 }
 
 function Cutie({ children }) {
-  return <div className="rounded-[14px] border border-slate-200 p-[18px]">{children}</div>
+  return <div className="rounded-[10px] border border-slate-200 p-[18px]">{children}</div>
 }
 
 export default function TabSolicitari({ eveniment, inchis, onChanged, onSchimbaInchiderea }) {
@@ -132,7 +132,7 @@ export default function TabSolicitari({ eveniment, inchis, onChanged, onSchimbaI
             <span className={`absolute top-[3px] h-5 w-5 rounded-full bg-white transition-all ${deschise ? 'left-[21px]' : 'left-[3px]'}`} />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-bold text-slate-900">Deschis pentru solicitările angajaților</p>
+            <p className="text-[13px] font-bold text-slate-900">Deschis pentru solicitările angajaților</p>
             <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
               Evenimentul apare în lista angajaților și a persoanelor cu rol „Verificare la intrare”. Când e oprit, apare doar lista fixă.
             </p>
@@ -141,7 +141,7 @@ export default function TabSolicitari({ eveniment, inchis, onChanged, onSchimbaI
       </Cutie>
 
       <Cutie>
-        <p className="text-[15px] font-bold text-slate-900">Plafon de persoane</p>
+        <p className="text-[13px] font-bold text-slate-900">Plafon de persoane</p>
         <p className="mb-3 mt-1 text-xs leading-relaxed text-slate-500">
           Locuri ocupate = invitați confirmați din lista fixă + invitații aprobați ai angajaților + cererile în așteptare.
           Avertizare la 90%; la 100% nu se mai pot trimite solicitări noi (tu poți aproba în continuare, cu confirmare).
@@ -163,7 +163,7 @@ export default function TabSolicitari({ eveniment, inchis, onChanged, onSchimbaI
               )}
             </p>
             {locuri.plafon && ocupate >= locuri.plafon * 0.9 && (
-              <p className="rounded-[10px] bg-amber-100 px-3 py-2 text-xs leading-relaxed text-amber-900">
+              <p className="rounded-[7px] bg-amber-100 px-3 py-2 text-xs leading-relaxed text-amber-900">
                 {ocupate >= locuri.plafon
                   ? 'Plafonul a fost atins: angajații nu mai pot trimite solicitări noi.'
                   : `Ai ocupat ${procent}% din plafon. Verifică lista înainte să aprobi alte cereri.`}
@@ -174,13 +174,13 @@ export default function TabSolicitari({ eveniment, inchis, onChanged, onSchimbaI
       </Cutie>
 
       <Cutie>
-        <p className="text-[15px] font-bold text-slate-900">Invitația pentru angajați</p>
+        <p className="text-[13px] font-bold text-slate-900">Invitația pentru angajați</p>
         <p className="mb-3 mt-1 text-xs leading-relaxed text-slate-500">
           Adaugi tu invitația (fișier, link sau ambele). Angajatul le vede doar după ce cererea lui e aprobată. Linkul e
           public: oricine îl are îl poate deschide, ca invitația să poată fi trimisă mai departe ușor.
         </p>
         {profil?.invitatie_fisier_url ? (
-          <div className="flex flex-wrap items-center gap-2.5 rounded-[10px] border border-slate-200 px-3 py-2.5 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2.5 rounded-[7px] border border-slate-200 px-3 py-2.5 text-[13px]">
             <Pill culoare="verde" className="!text-xs">Încărcat</Pill>
             <a href={profil.invitatie_fisier_url} target="_blank" rel="noreferrer" className="min-w-[200px] flex-1 truncate text-accent underline">
               {profil.invitatie_fisier_nume || 'Fișier'}
@@ -212,7 +212,7 @@ export default function TabSolicitari({ eveniment, inchis, onChanged, onSchimbaI
       </Cutie>
 
       <Cutie>
-        <p className="text-[15px] font-bold text-slate-900">Închiderea evenimentului</p>
+        <p className="text-[13px] font-bold text-slate-900">Închiderea evenimentului</p>
         <p className="mb-3 mt-1 text-xs leading-relaxed text-slate-500">
           Doar Adminul general închide un eveniment, când hotărăște el (nu automat, după dată). După închidere nu merg:
           check-in-ul, răspunsurile RSVP și solicitările noi. Istoricul și cifrele rămân vizibile în Dashboard. Poți

@@ -86,7 +86,7 @@ export default function PublicRequestForm({ employee }) {
         Pentru concediu medical, te rugăm să contactezi direct HR.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700">Tip concediu</label>
           <select

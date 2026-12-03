@@ -120,7 +120,7 @@ export default function CatalogTab() {
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="mb-6 grid grid-cols-1 gap-4 rounded-xl bg-white p-5 shadow-sm sm:grid-cols-2">
+      <form onSubmit={handleSubmit} className="mb-6 grid grid-cols-1 gap-4 rounded-xl bg-white p-5 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm text-slate-600">Gestiune</label>
           <select
@@ -231,7 +231,7 @@ export default function CatalogTab() {
       {loading ? (
         <p className="text-sm text-slate-500">Se încarcă...</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-xl bg-white">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-slate-50 text-left text-slate-500">
               <tr>

@@ -28,7 +28,7 @@ export default function Structura() {
             key={k}
             onClick={() => setTab(k)}
             className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
-              tab === k ? 'border-accent text-accent' : 'border-transparent text-slate-500 hover:text-slate-700'
+              tab === k ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             {l}

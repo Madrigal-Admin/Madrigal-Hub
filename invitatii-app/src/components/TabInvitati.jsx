@@ -143,7 +143,7 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
   return (
     <div className="space-y-6">
       {!inchis && (
-        <div className="rounded-[14px] border border-slate-200 p-4">
+        <div className="rounded-[10px] border border-slate-200 p-4">
           <p className="mb-2.5 text-[13px] font-bold text-slate-700">Adaugă invitați din categorii</p>
           <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
             {categoriiActive.map((c) => (
@@ -158,7 +158,7 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
           </div>
 
           {potentiali.length > 0 && (
-            <div className="overflow-hidden rounded-[10px] border border-slate-200">
+            <div className="overflow-hidden rounded-[7px] border border-slate-200">
               <div className="grid grid-cols-[28px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.6fr)] items-center gap-2.5 bg-slate-50 px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
                 <input
                   type="checkbox"
@@ -249,7 +249,7 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
                   ? `Invitat al angajatului ${i.cereri_invitati?.solicitant_nume || '—'}`
                   : i.persoane?.categorie || '—'
               return (
-                <div key={i.id} className="mb-1.5 flex items-center justify-between gap-2.5 rounded-[10px] border border-slate-100 px-3 py-2.5">
+                <div key={i.id} className="mb-1.5 flex items-center justify-between gap-2.5 rounded-[7px] border border-slate-100 px-3 py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-900">{nume}</p>
                     <p className="truncate text-xs text-slate-500">{detaliu}{email ? ` · ${email}` : ''}</p>

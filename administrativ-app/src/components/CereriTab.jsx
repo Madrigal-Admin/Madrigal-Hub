@@ -58,7 +58,7 @@ export default function CereriTab({ angajat }) {
           {cereri.map((c) => {
             const badge = STATUS_BADGE[c.status]
             return (
-              <div key={c.id} className="rounded-xl bg-white p-4 shadow-sm">
+              <div key={c.id} className="rounded-xl bg-white p-4">
                 <div className="mb-1 flex items-center justify-between">
                   <p className="text-xs text-slate-400">{formatData(c.created_at)}</p>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${badge.className}`}>{badge.label}</span>

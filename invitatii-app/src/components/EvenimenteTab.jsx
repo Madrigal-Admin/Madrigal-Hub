@@ -104,7 +104,7 @@ export default function EvenimenteTab({ session, onNavigate }) {
           onChange={(e) => setCautare(e.target.value)}
           placeholder="Caută după nume sau locație"
           aria-label="Caută eveniment"
-          className="mr-1 w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent sm:w-72"
+          className="mr-1 w-full rounded-[7px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent sm:w-72"
         />
         {FILTRE.map((f) => (
           <FilterChip key={f.cod} activ={filtru === f.cod} onClick={() => setFiltru(f.cod)}>
@@ -157,9 +157,9 @@ function CardEveniment({ eveniment: e, stare, s, tipuri, angajati, onOpen }) {
   const inchis = stare === 'inchis'
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm">
+    <div className="flex flex-col gap-3 rounded-2xl bg-white p-5">
       <div className="flex items-start justify-between gap-2.5">
-        <p className="text-[17px] font-bold leading-snug text-slate-900">{e.nume}</p>
+        <p className="text-[15px] font-bold leading-snug text-slate-900">{e.nume}</p>
         <Pill culoare={tag.culoare} className="shrink-0 !text-xs">{tag.label}</Pill>
       </div>
 

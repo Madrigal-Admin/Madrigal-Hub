@@ -64,8 +64,8 @@ export default function EvenimentModal({ eveniment, tipuri, angajati, session, o
             <button
               key={t.cod}
               onClick={() => setTab(t.cod)}
-              className={`-mb-px whitespace-nowrap border-b-[3px] px-3 py-3.5 text-sm font-semibold transition ${
-                tab === t.cod ? 'border-accent text-accent' : 'border-transparent text-slate-500 hover:text-slate-700'
+              className={`-mb-px whitespace-nowrap border-b-2 px-3 py-3.5 text-sm font-semibold transition ${
+                tab === t.cod ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-slate-500 hover:text-slate-700'
               }`}
             >
               {t.label}
@@ -76,7 +76,7 @@ export default function EvenimentModal({ eveniment, tipuri, angajati, session, o
         <div className="max-h-[72vh] overflow-y-auto px-7 pb-7 pt-6">
           {eroare && <p className="mb-3 text-sm text-rose-600">{eroare}</p>}
           {inchis && (
-            <p className="mb-4 rounded-[10px] bg-slate-100 px-3 py-2 text-sm text-slate-600">
+            <p className="mb-4 rounded-[7px] bg-slate-100 px-3 py-2 text-sm text-slate-600">
               Evenimentul este închis (din {formatData(profil.inchis_la)}). Vezi doar istoricul; ca să modifici ceva,
               redeschide-l.
             </p>

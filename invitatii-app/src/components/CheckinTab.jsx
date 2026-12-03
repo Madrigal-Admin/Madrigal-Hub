@@ -92,7 +92,7 @@ export default function CheckinTab() {
 
       {evenimente.length === 0 ? (
         !loading && (
-          <p className="rounded-2xl bg-white p-5 text-sm text-slate-500 shadow-sm">
+          <p className="rounded-2xl bg-white p-5 text-sm text-slate-500">
             Niciun eveniment în desfășurare. Check-in-ul e disponibil din ziua evenimentului, până când un
             administrator îl închide.
           </p>
@@ -106,7 +106,7 @@ export default function CheckinTab() {
                 id="ev-checkin"
                 value={evenimentId}
                 onChange={(e) => setEvenimentId(e.target.value)}
-                className="min-w-[260px] rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                className="min-w-[260px] rounded-[7px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 {evenimente.map((e) => (
                   <option key={e.id} value={e.id}>{e.nume} — {formatData(e.data)}</option>
@@ -118,7 +118,7 @@ export default function CheckinTab() {
               onChange={(e) => setCautare(e.target.value)}
               placeholder="Caută persoană…"
               aria-label="Caută persoană"
-              className="rounded-[10px] border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+              className="rounded-[7px] border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
             />
             <div>
               <label htmlFor="sort-checkin" className="mb-1 block text-xs font-bold text-slate-600">Sortează după</label>
@@ -126,7 +126,7 @@ export default function CheckinTab() {
                 id="sort-checkin"
                 value={sortare}
                 onChange={(e) => setSortare(e.target.value)}
-                className="rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                className="rounded-[7px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 <option value="nume">Nume</option>
                 <option value="categorie">Categorie</option>
@@ -158,7 +158,7 @@ export default function CheckinTab() {
               {filtrate.map((inv) => {
                 const badge = RSVP_BADGE[inv.status_rsvp] || RSVP_BADGE.in_asteptare
                 return (
-                  <div key={inv.id} className="flex items-center justify-between gap-3 rounded-[14px] border border-slate-200 bg-white p-4">
+                  <div key={inv.id} className="flex items-center justify-between gap-3 rounded-[10px] border border-slate-200 bg-white p-4">
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-900">{inv.nume || 'Fără nume'}</p>
                       <div className="mt-1 flex flex-wrap gap-1.5">

@@ -565,7 +565,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
               type="button"
               onClick={() => setTab(t.key)}
               className={`px-3 py-3 text-sm font-medium border-b-2 -mb-px transition ${
-                tab === t.key ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500 hover:text-slate-700'
+                tab === t.key ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-slate-500 hover:text-slate-700'
               }`}
             >
               {t.label}

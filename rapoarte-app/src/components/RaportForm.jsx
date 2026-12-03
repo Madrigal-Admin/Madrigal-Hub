@@ -69,7 +69,7 @@ export default function RaportForm({ contracte, campuri, raport, onSaved, onCanc
   const contractAles = contracte.find((c) => c.id === contractId)
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
       <h3 className="font-display text-base font-semibold text-slate-800">
         {editare ? 'Corectează raportul' : 'Raport nou de activitate'}
       </h3>

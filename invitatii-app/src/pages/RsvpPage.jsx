@@ -53,7 +53,7 @@ export default function RsvpPage({ token }) {
   if (info.anulat) {
     return (
       <PublicLayout>
-        <div className="bg-white rounded-2xl shadow-sm p-6 text-center">
+        <div className="bg-white rounded-2xl p-6 text-center">
           <h2 className="font-display text-xl font-semibold text-slate-800">{info.nume_eveniment}</h2>
           <p className="mt-4 text-sm text-slate-600">Acest eveniment a fost anulat. Nu mai este nevoie de un răspuns.</p>
         </div>
@@ -64,7 +64,7 @@ export default function RsvpPage({ token }) {
   if (info.inchis) {
     return (
       <PublicLayout>
-        <div className="bg-white rounded-2xl shadow-sm p-6 text-center">
+        <div className="bg-white rounded-2xl p-6 text-center">
           <h2 className="font-display text-xl font-semibold text-slate-800">{info.nume_eveniment}</h2>
           <p className="mt-4 text-sm text-slate-600">
             Evenimentul s-a încheiat, deci răspunsurile nu se mai primesc. Îți mulțumim!
@@ -76,7 +76,7 @@ export default function RsvpPage({ token }) {
 
   return (
     <PublicLayout>
-      <div className="bg-white rounded-2xl shadow-sm p-6 text-center">
+      <div className="bg-white rounded-2xl p-6 text-center">
         {info.afis_url && (
           <img src={info.afis_url} alt={info.nume_eveniment} className="mb-4 w-full rounded-xl object-cover" />
         )}

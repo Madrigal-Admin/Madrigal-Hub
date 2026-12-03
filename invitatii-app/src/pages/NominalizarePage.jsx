@@ -68,7 +68,7 @@ export default function NominalizarePage() {
   if (done) {
     return (
       <PublicLayout>
-        <div className="bg-white rounded-2xl shadow-sm p-6 text-center">
+        <div className="bg-white rounded-2xl p-6 text-center">
           <p className="text-sm text-slate-600">
             Cererea ta a fost trimisă. Un administrator o va aproba în curând.
           </p>
@@ -79,7 +79,7 @@ export default function NominalizarePage() {
 
   return (
     <PublicLayout>
-      <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm p-6 space-y-4">
+      <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 space-y-4">
         <h2 className="font-display text-lg font-semibold text-slate-800">Nominalizare invitați</h2>
         <p className="text-sm text-slate-500">
           Propune persoane pe care vrei să le inviți la un eveniment viitor al corului.

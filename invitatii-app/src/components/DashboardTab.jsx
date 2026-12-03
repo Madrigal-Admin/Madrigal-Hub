@@ -58,11 +58,11 @@ export default function DashboardTab() {
         descriere="Cum a mers fiecare eveniment: câți ai invitat, câți au răspuns, câți au venit. Include evenimentele închise."
       />
 
-      <div className="mb-6 flex flex-wrap gap-3.5">
+      <div className="mb-5 grid grid-cols-2 overflow-hidden rounded-[10px] border border-[#E5E6E8] bg-white sm:grid-cols-4">
         <Kpi valoare={active.length} eticheta="Evenimente active" />
         <Kpi valoare={trimiseAn} eticheta="Invitații trimise (an)" />
         <Kpi valoare={rataMedie == null ? '—' : `${rataMedie}%`} eticheta="Rată de răspuns, medie" />
-        <Kpi valoare={prezenta == null ? '—' : `${prezenta}%`} eticheta="Prezență din confirmați, evenimente închise" />
+        <Kpi valoare={prezenta == null ? '—' : `${prezenta}%`} eticheta="Prezență din confirmați, evenimente închise" ultim />
       </div>
 
       {randuri.length === 0 ? (
@@ -74,11 +74,11 @@ export default function DashboardTab() {
   )
 }
 
-function Kpi({ valoare, eticheta }) {
+function Kpi({ valoare, eticheta, ultim = false }) {
   return (
-    <div className="min-w-[150px] flex-1 rounded-2xl bg-white px-[18px] py-4 shadow-sm">
-      <p className="text-[28px] font-extrabold leading-none text-accent">{valoare}</p>
-      <p className="mt-1 text-xs font-semibold text-slate-500">{eticheta}</p>
+    <div className={`px-[18px] py-3.5 ${ultim ? '' : 'border-r border-[#E8E9EB]'}`}>
+      <p className="text-xs text-[#6B6E75]">{eticheta}</p>
+      <p className="mt-1 text-[22px] font-semibold leading-tight text-[#26282D]">{valoare}</p>
     </div>
   )
 }
@@ -107,10 +107,10 @@ function Palnie({ r }) {
   ]
 
   return (
-    <Card className="mb-4 !p-5">
+    <Card className="mb-3">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2.5">
         <div>
-          <p className="text-base font-bold text-slate-900">{r.eveniment.nume}</p>
+          <p className="text-[14px] font-semibold text-[#26282D]">{r.eveniment.nume}</p>
           <p className="text-xs text-slate-500">
             {formatData(r.eveniment.data)}
             {p?.plafon ? ` · plafon ${p.plafon}` : ''}
@@ -123,9 +123,9 @@ function Palnie({ r }) {
         {trepte.map((t) => (
           <div key={t.eticheta} className="grid grid-cols-[110px_minmax(0,1fr)_170px] items-center gap-3 text-[13px]">
             <span>{t.eticheta}</span>
-            <div className="h-3.5 overflow-hidden rounded-md bg-slate-100">
+            <div className="h-3.5 overflow-hidden rounded-[4px] bg-[#EEEFF1]">
               <div
-                className={`h-full rounded-md ${t.verde ? 'bg-green-700' : 'bg-accent'}`}
+                className={`h-full rounded-[4px] ${t.verde ? 'bg-[#1F8A5B]' : 'bg-[#26282D]'}`}
                 style={{ width: `${Math.min(100, (t.valoare / max) * 100)}%` }}
               />
             </div>

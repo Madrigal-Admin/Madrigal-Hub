@@ -1,41 +1,41 @@
-// Piese de interfață comune (tema Invitații: fundal alb, albastru #2F5DA8, butoane rotunjite)
+// Piese de interfață comune (tema Hub: fundal alb, antracit #26282D, colțuri mici)
 
 export function PageHeader({ titlu, descriere, children }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-[22px] font-extrabold text-slate-900">{titlu}</h2>
-        {descriere && <p className="mt-1 max-w-3xl text-[13px] leading-relaxed text-slate-500">{descriere}</p>}
+        <h1 className="text-[20px] font-semibold tracking-tight text-[#26282D]">{titlu}</h1>
+        {descriere && <p className="mt-1 max-w-3xl text-[13px] leading-relaxed text-[#6B6E75]">{descriere}</p>}
       </div>
       {children}
     </div>
   )
 }
 
-const BTN = 'inline-flex items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed'
+const BTN = 'inline-flex items-center justify-center gap-1.5 rounded-[7px] text-[13px] font-medium transition disabled:opacity-50 disabled:cursor-not-allowed'
 
 export function Btn({ variant = 'secondary', className = '', ...props }) {
   const stiluri = {
-    primary: 'bg-accent text-white hover:bg-accent-hover border border-accent px-4 py-2',
-    secondary: 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-4 py-2',
-    danger: 'bg-white text-rose-700 border border-rose-700 hover:bg-rose-50 px-4 py-2',
-    small: 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-3 py-1.5 text-xs',
-    smallPrimary: 'bg-accent text-white border border-accent hover:bg-accent-hover px-3 py-1.5 text-xs',
+    primary: 'bg-accent text-white hover:bg-accent-hover border border-accent px-3.5 py-[7px]',
+    secondary: 'bg-white text-[#44464B] border border-[#DFE0E3] hover:bg-[#F4F4F5] px-3.5 py-[7px] !font-normal',
+    danger: 'bg-white text-[#C4352B] border border-[#F2C9C5] hover:bg-[#FDE9E7] px-3.5 py-[7px]',
+    small: 'bg-white text-[#44464B] border border-[#DFE0E3] hover:bg-[#F4F4F5] px-2.5 py-1 text-xs !font-normal',
+    smallPrimary: 'bg-accent text-white border border-accent hover:bg-accent-hover px-2.5 py-1 text-xs',
   }
   return <button type="button" className={`${BTN} ${stiluri[variant]} ${className}`} {...props} />
 }
 
 const PILL = {
-  gri: 'bg-slate-100 text-slate-600',
-  albastru: 'bg-accent/10 text-accent',
-  verde: 'bg-green-100 text-green-800',
-  rosu: 'bg-rose-100 text-rose-800',
-  galben: 'bg-amber-100 text-amber-800',
+  gri: 'bg-[#F0F0F2] text-[#44464B]',
+  albastru: 'bg-[#E6F0F8] text-[#2D5F8A]',
+  verde: 'bg-[#E4F5EC] text-[#217A4B]',
+  rosu: 'bg-[#FDE9E7] text-[#C4352B]',
+  galben: 'bg-[#FFF1D6] text-[#8A5A0B]',
 }
 
 export function Pill({ culoare = 'gri', children, className = '' }) {
   return (
-    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${PILL[culoare]} ${className}`}>
+    <span className={`inline-block whitespace-nowrap rounded-[5px] px-2 py-[3px] text-xs font-normal ${PILL[culoare]} ${className}`}>
       {children}
     </span>
   )
@@ -46,8 +46,8 @@ export function FilterChip({ activ, onClick, children }) {
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-[13px] transition ${
-        activ ? 'border-accent bg-accent font-semibold text-white' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+      className={`rounded-[6px] border px-3 py-1.5 text-[13px] transition ${
+        activ ? 'border-[#26282D] bg-[#26282D] font-medium text-white' : 'border-[#DFE0E3] bg-white text-[#44464B] hover:bg-[#F4F4F5]'
       }`}
     >
       {children}
@@ -56,7 +56,7 @@ export function FilterChip({ activ, onClick, children }) {
 }
 
 export function Card({ className = '', children }) {
-  return <div className={`rounded-2xl bg-white p-5 shadow-sm ${className}`}>{children}</div>
+  return <div className={`rounded-[10px] border border-[#E5E6E8] bg-white p-4 ${className}`}>{children}</div>
 }
 
 // Bară de locuri: confirmați (albastru închis) + aprobați (albastru deschis) + în așteptare (galben)

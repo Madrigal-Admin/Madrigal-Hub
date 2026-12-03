@@ -30,8 +30,8 @@ const MENIU = [
 ]
 
 const pill = (activ) =>
-  `rounded-full px-3.5 py-1.5 text-sm font-medium transition focus-ring ${
-    activ ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+  `-mb-px border-b-2 px-0.5 pb-2.5 text-[13px] transition focus-ring ${
+    activ ? 'border-[#876B44] font-medium text-[#26282D]' : 'border-transparent text-[#6B6E75] hover:text-[#26282D]'
   }`
 
 export default function AdminDashboard({ role }) {
@@ -57,9 +57,9 @@ export default function AdminDashboard({ role }) {
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-semibold text-ink">Panou Admin</h1>
+      <h1 className="font-display text-[20px] font-semibold tracking-tight text-ink">Panou Admin</h1>
 
-      <div ref={zona} className="mt-5 flex flex-wrap gap-1.5 border-b border-slate-200 pb-3">
+      <div ref={zona} className="mt-5 flex flex-wrap gap-[22px] border-b border-[#E8E9EB]">
         {meniu.map((m) => {
           if (!m.grup) {
             return (
