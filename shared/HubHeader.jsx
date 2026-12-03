@@ -84,9 +84,9 @@ function Meniu({ tooluri, activ, onNavigate, onGhid }) {
   }
   return (
     <aside aria-label="Meniul Hub-ului" className="fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col gap-0.5 overflow-y-auto bg-[#26282D] px-3 py-4 text-[#CFCBC1] md:flex">
-      <a href="/" onClick={onNavigate ? (e) => { e.preventDefault(); onNavigate('dashboard') } : undefined} className={`mb-5 flex items-center gap-2.5 px-2 pt-1 no-underline ${FOCUS}`}>
-        <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#876B44] text-sm font-semibold text-white">M</span>
-        <span className="text-[15px] font-medium text-white">Hub Madrigal</span>
+      <a href="/" onClick={onNavigate ? (e) => { e.preventDefault(); onNavigate('dashboard') } : undefined} className={`mb-5 block rounded-[7px] px-2 pb-1 pt-1 no-underline ${FOCUS}`}>
+        {/* logo negru pe fundal transparent → alb pe meniul antracit */}
+        <img src="/assets/logo-madrigal.png" alt="Corul Madrigal — Hub, acasă" className="h-auto w-[178px] [filter:brightness(0)_invert(1)]" />
       </a>
       <Legatura item={acasa} onNavigate={onNavigate} className={`${ITEM} ${FOCUS} ${activ === 'acasa' ? 'bg-[#3A3D44] font-medium text-white' : 'text-[#CFCBC1] hover:bg-[#33363C]'}`}>
         <Icon name="home" size={16} strokeWidth={1.8} /><span>Acasă</span>
@@ -171,8 +171,7 @@ export default function HubHeader({ nume, tooluri, activ, onNavigate, onGhid, on
       <Meniu tooluri={tooluri} activ={activ} onNavigate={onNavigate} onGhid={onGhid} />
       <header className="flex h-14 items-center justify-between gap-3 border-b border-[#E8E9EB] bg-white px-4 md:justify-end md:px-8">
         <a href="/" onClick={onNavigate ? (e) => { e.preventDefault(); onNavigate('dashboard') } : undefined} className="flex items-center gap-2 no-underline md:hidden">
-          <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#876B44] text-sm font-semibold text-white">M</span>
-          <span className="text-[15px] font-medium text-[#26282D]">Hub Madrigal</span>
+          <img src="/assets/logo-madrigal.png" alt="Corul Madrigal — Hub, acasă" className="h-8 w-auto" />
         </a>
         <div className="flex items-center gap-2.5">
           {clopot}
