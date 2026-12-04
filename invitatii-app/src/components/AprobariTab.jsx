@@ -212,8 +212,8 @@ export default function AprobariTab({ onChanged }) {
             </div>
           )}
           <p className="mt-3 text-[13px] leading-relaxed text-slate-500">
-            „Limită” arată câți invitați are solicitantul față de limita lui (cea standard sau cea din lista de
-            excepții). Dacă aprobarea ar depăși plafonul evenimentului, apare o confirmare.
+            „Limită” arată câți invitați are solicitantul față de limita lui la acest eveniment (cea
+            a evenimentului, dacă are una, altfel cea standard sau excepția personală). Dacă aprobarea ar depăși plafonul evenimentului, apare o confirmare.
           </p>
         </>
       )}

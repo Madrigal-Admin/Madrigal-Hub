@@ -29,6 +29,8 @@ function Chip({ c, children, taiat }) {
   )
 }
 
+const FARA_PM = '__fara_pm'
+
 export default function CalendarView({ canManageCalendar, canSeeStatistici, meId }) {
   const [date, setDate] = useState({ evenimente: [], tipuri: [], statusuri: [], angajati: [] })
   const [eroare, setEroare] = useState('')
@@ -38,6 +40,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
   const [statusFilter, setStatusFilter] = useState(() => new Set())
   const [localitateFilter, setLocalitateFilter] = useState(() => new Set())
   const [calitateFilter, setCalitateFilter] = useState(() => new Set())
+  const [pmFilter, setPmFilter] = useState(() => new Set())
   const ctxTaskuri = useTaskuri()?.ctx
   const [decalare, setDecalare] = useState(null)
   const [formDeschis, setFormDeschis] = useState(null) // null | 'nou' | eveniment
@@ -79,6 +82,12 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
   const statusDupaCod = useMemo(() => Object.fromEntries(statusuri.map((s) => [s.cod, s])), [statusuri])
   const numeAngajat = useMemo(() => Object.fromEntries(angajati.map((a) => [a.id, a.nume_complet])), [angajati])
 
+  // PM-ii care apar la cel puțin un eveniment, în ordine alfabetică; „Fără PM" primul
+  const optiuniPm = useMemo(() => {
+    const ids = [...new Set(evenimente.flatMap((e) => e.pm))].filter((id) => numeAngajat[id])
+    ids.sort((a, b) => numeAngajat[a].localeCompare(numeAngajat[b], 'ro'))
+    return [{ valoare: FARA_PM, eticheta: 'Fără PM' }, ...ids.map((id) => ({ valoare: id, eticheta: numeAngajat[id] }))]
+  }, [evenimente, numeAngajat])
   const localitati = useMemo(
     () => [...new Set(evenimente.map((e) => (e.localitate || '').trim()).filter(Boolean))].sort(),
     [evenimente]
@@ -96,9 +105,10 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
           (tipFilter.size === 0 || e.tipuri.some((c) => tipFilter.has(c))) &&
           (statusFilter.size === 0 || statusFilter.has(e.status)) &&
           (localitateFilter.size === 0 || localitateFilter.has((e.localitate || '').trim())) &&
-          (calitateFilter.size === 0 || calitateFilter.has(e.implicare))
+          (calitateFilter.size === 0 || calitateFilter.has(e.implicare)) &&
+          (pmFilter.size === 0 || (e.pm.length === 0 ? pmFilter.has(FARA_PM) : e.pm.some((id) => pmFilter.has(id))))
       ),
-    [evenimente, tipFilter, statusFilter, localitateFilter, calitateFilter]
+    [evenimente, tipFilter, statusFilter, localitateFilter, calitateFilter, pmFilter]
   )
 
   const evenimenteByDate = useMemo(() => {
@@ -332,10 +342,14 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
             eticheta="Calitate" toate="Toate calitățile" selectat={calitateFilter} onChange={setCalitateFilter}
             optiuni={Object.entries(IMPLICARE_CULORI).map(([k, c]) => ({ valoare: k, eticheta: k, culoare: c }))}
           />
-          {(tipFilter.size > 0 || statusFilter.size > 0 || localitateFilter.size > 0 || calitateFilter.size > 0) && (
+          <FiltruMulti
+            eticheta="PM" toate="Toți PM-ii" selectat={pmFilter} onChange={setPmFilter}
+            optiuni={optiuniPm}
+          />
+          {(tipFilter.size > 0 || statusFilter.size > 0 || localitateFilter.size > 0 || calitateFilter.size > 0 || pmFilter.size > 0) && (
             <button
               type="button"
-              onClick={() => { setTipFilter(new Set()); setStatusFilter(new Set()); setLocalitateFilter(new Set()); setCalitateFilter(new Set()) }}
+              onClick={() => { setTipFilter(new Set()); setStatusFilter(new Set()); setLocalitateFilter(new Set()); setCalitateFilter(new Set()); setPmFilter(new Set()) }}
               className="rounded-lg px-2 py-1.5 text-xs font-semibold text-[#26282D] hover:bg-slate-100"
             >
               Șterge toate filtrele

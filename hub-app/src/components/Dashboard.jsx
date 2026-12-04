@@ -131,7 +131,7 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
       ) : (
         <>
           <BandaKpi elemente={casete} activ={filtru} onClick={comutaFiltru} />
-          <TaburiAcasa activ="mele" onNavigate={onNavigate} arataEchipa={departamente.length > 0} />
+          <TaburiAcasa activ="mele" onNavigate={onNavigate} arataEchipa={departamente.length > 0} arataEvenimente={(ctx?.evenimenteMele?.length || 0) > 0} nrEvenimente={ctx?.evenimenteMele?.length || 0} />
           <div className="min-w-0">
             {ctx ? (
               <TaskuriMele taskuri={taskuri} filtru={filtru} setFiltru={setFiltru} vedere={vedere} setVedere={(v) => { setVedere(v); setFiltru('Toate') }} comutator={areVedereDeschise ? [nrDeschiseAtribuite, nrDeschiseDeMine] : null} ctx={ctx} onOpen={(t) => acte.deschideTask(t.id)} />

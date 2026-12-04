@@ -22,8 +22,8 @@ export default function BandaKpi({ elemente, activ = null, onClick }) {
 }
 
 // Taburile de sub banda de cifre: „Taskurile mele" | „Echipa mea" (a doua apare doar pentru cine coordonează un departament).
-export function TaburiAcasa({ activ, onNavigate, arataEchipa }) {
-  if (!arataEchipa) return null
+export function TaburiAcasa({ activ, onNavigate, arataEchipa, arataEvenimente = false, nrEvenimente = 0 }) {
+  if (!arataEchipa && !arataEvenimente) return null
   const tab = (cheie, eticheta, view) => (
     <button
       key={cheie}
@@ -38,7 +38,8 @@ export function TaburiAcasa({ activ, onNavigate, arataEchipa }) {
   return (
     <div className="flex flex-wrap gap-[22px] border-b border-[#E8E9EB]" role="navigation" aria-label="Taskuri">
       {tab('mele', 'Taskurile mele', 'dashboard')}
-      {tab('echipa', 'Echipa mea', 'departament')}
+      {arataEchipa && tab('echipa', 'Echipa mea', 'departament')}
+      {arataEvenimente && tab('evenimente', nrEvenimente > 0 ? `Evenimentele mele · ${nrEvenimente}` : 'Evenimentele mele', 'evenimente')}
     </div>
   )
 }

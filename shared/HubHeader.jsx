@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icons'
 import { GHID } from './tooluri'
-import { prefetchTool } from './prefetch'
 
 // Antetul comun al întregului Hub (același în Hub și în toate tool-urile).
 //  • md și peste: meniu lateral antracit, fix în stânga. Tool-ul activ se extinde (accordion) și își arată
@@ -27,8 +26,7 @@ function Legatura({ item, titlu, className, children, onNavigate, onDone }) {
     )
   }
   return (
-    <a href={item.href} title={titlu} aria-label={titlu} className={className} aria-current={item.curent ? 'page' : undefined} onClick={() => onDone?.()}
-      onMouseEnter={() => prefetchTool(item.href)} onFocus={() => prefetchTool(item.href)} onTouchStart={() => prefetchTool(item.href)}>
+    <a href={item.href} title={titlu} aria-label={titlu} className={className} aria-current={item.curent ? 'page' : undefined} onClick={() => onDone?.()}>
       {children}
     </a>
   )
@@ -74,12 +72,11 @@ function Meniu({ tooluri, activ, onNavigate, onGhid }) {
   const link = (t) => {
     const aprins = t.key === activ
     return (
-      <div key={t.key} className="group flex flex-col [&:has(#hub-subnav-slot:not(:empty))>a]:!bg-transparent [&:has(#hub-subnav-slot:not(:empty))>button]:!bg-transparent">
+      <div key={t.key} className="flex flex-col [&:has(#hub-subnav-slot:not(:empty))>a]:!bg-transparent [&:has(#hub-subnav-slot:not(:empty))>button]:!bg-transparent">
         <Legatura item={{ ...t, curent: aprins }} onNavigate={onNavigate} titlu={t.label} className={`${ITEM} ${FOCUS} ${aprins ? 'bg-[#3A3D44] font-medium text-white' : 'text-[#CFCBC1] hover:bg-[#33363C]'}`}>
           <Icon name={t.icon} size={16} strokeWidth={1.8} />
           <span>{t.label}</span>
-          {/* săgeata apare doar dacă tool-ul chiar are sub-meniu (slotul nu e gol) */}
-          {aprins && <span className="ml-auto hidden text-[#8F8C85] [.group:has(#hub-subnav-slot:not(:empty))_&]:inline"><Icon name="chevron" size={13} /></span>}
+          {aprins && <span className="ml-auto text-[#8F8C85]"><Icon name="chevron" size={13} /></span>}
         </Legatura>
         {aprins && <div id="hub-subnav-slot" className="mb-1 ml-[18px] mt-0.5 border-l border-[#4E5053] pl-2.5 empty:hidden" />}
       </div>

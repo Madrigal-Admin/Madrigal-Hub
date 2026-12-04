@@ -58,53 +58,53 @@ export default function Evenimente({ ctx, evenimente, onOpen, onTaskNou, onCheck
     const procent = valide.length ? Math.round((gata / valide.length) * 100) : 0
     const strans = inchise.has(e.id)
     const poate = ctx.pmLaEveniment(e.id)
-    const btn = 'inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-bold text-slate-700 hover:bg-slate-50'
+    const btn = 'inline-flex min-h-[30px] items-center gap-1.5 rounded-[7px] border border-[#DFE0E3] bg-white px-2.5 text-[13px] font-medium text-[#44464B] hover:bg-[#F8F8F9]'
     return (
       <div key={e.id} className="mb-3 overflow-hidden rounded-[10px] border border-[#E5E6E8] bg-white">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
-          <button type="button" onClick={() => comuta(e.id)} aria-expanded={!strans} className="flex min-w-[220px] flex-1 items-center gap-2 text-left">
-            {strans ? <ChevronRight size={16} className="text-slate-400" /> : <ChevronDown size={16} className="text-slate-400" />}
-            <span>
-              <span className="block text-base font-extrabold text-[#26282D]">{e.nume}</span>
-              <span className="block text-[13px] text-[#6B6E75]">{formatData(e.data)}{e.localitate ? ` · ${e.localitate}` : ''}</span>
-            </span>
+        {/* Rând compact: săgeată + nume, stare, butoane de acțiune (stânga); progres și dată/oraș (dreapta) */}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-4 py-2.5">
+          <button type="button" onClick={() => comuta(e.id)} aria-expanded={!strans} className="flex min-w-0 items-center gap-1.5 text-left">
+            {strans ? <ChevronRight size={16} className="shrink-0 text-slate-400" /> : <ChevronDown size={16} className="shrink-0 text-slate-400" />}
+            <span className="text-[14px] font-semibold text-[#26282D]">{e.nume}</span>
           </button>
-          <span className="rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: `${st?.culoare}26`, color: culoareText(st?.culoare) }}>{st?.nume || e.status}</span>
+          <span className="rounded-[5px] px-2 py-0.5 text-xs font-medium" style={{ backgroundColor: `${st?.culoare}26`, color: culoareText(st?.culoare) }}>{st?.nume || e.status}</span>
+          {poate && comp !== 'anulat' && (
+            <>
+              {comp === 'deschis' && (
+                <button type="button" onClick={() => onChecklist('start', e)} className="inline-flex min-h-[30px] items-center gap-1.5 rounded-[7px] bg-accent px-2.5 text-[13px] font-medium text-white hover:bg-accent-hover">
+                  <PlayCircle size={14} /> Trece în „În organizare”
+                </button>
+              )}
+              <button type="button" onClick={() => onTaskNou(e.id)} className={btn}><Plus size={14} /> Task nou</button>
+              {comp === 'organizare' && <button type="button" onClick={() => onChecklist('adauga', e)} className={btn}><ListChecks size={14} /> Adaugă din checklist</button>}
+              {comp === 'organizare' && codFinalizat && (
+                <button type="button" onClick={() => status(e, codFinalizat)} title={deschiseNr > 0 ? `Mai ai ${deschiseNr} taskuri deschise` : 'Marchează evenimentul ca finalizat'} className="inline-flex min-h-[30px] items-center gap-1.5 rounded-[7px] border border-emerald-200 bg-white px-2.5 text-[13px] font-medium text-emerald-700 hover:bg-emerald-50">
+                  <CheckCircle2 size={14} /> Marchează finalizat
+                </button>
+              )}
+              {comp === 'finalizat' && codOrganizare && (
+                <button type="button" onClick={() => status(e, codOrganizare)} className={btn}><RotateCcw size={14} /> Redeschide în organizare</button>
+              )}
+            </>
+          )}
           {raportLipsa(e, ctx, raportate) && (
-            <a href={linkRaport(e)} className="inline-flex items-center gap-1 rounded-full bg-[#FFF1D6] px-3 py-1 text-xs font-bold text-[#8A4B12] hover:bg-[#FCE5B8]" title="Deschide formularul de raport pentru acest eveniment">Raport lipsă · Completează →</a>
+            <a href={linkRaport(e)} className="inline-flex items-center gap-1 rounded-[5px] bg-[#FFF1D6] px-2 py-0.5 text-xs font-medium text-[#8A4B12] hover:bg-[#FCE5B8]" title="Deschide formularul de raport pentru acest eveniment">Raport lipsă · Completează →</a>
           )}
-          {valide.length > 0 && (
-            <div className="w-48">
-              <div className="h-2 rounded-full bg-[#EEEFF1]"><div className="h-2 rounded-full bg-[#2E9E6B]" style={{ width: `${procent}%` }} /></div>
-              <p className="mt-1 text-xs text-[#6B6E75]">{gata}/{valide.length} terminate{intarziate > 0 && <span className="font-bold text-[#C4352B]"> · {intarziate} întârziate</span>}</p>
-            </div>
-          )}
-        </div>
-
-        {poate && comp !== 'anulat' && (
-          <div className="flex flex-wrap gap-2 px-4 pb-3 sm:pl-[46px] sm:pr-5">
-            {comp === 'deschis' && (
-              <button type="button" onClick={() => onChecklist('start', e)} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-accent px-3 text-[13px] font-bold text-white hover:bg-accent-hover">
-                <PlayCircle size={14} /> Trece în „În organizare”
-              </button>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+            {valide.length > 0 && (
+              <div className="w-36">
+                <div className="h-1.5 rounded-full bg-[#EEEFF1]"><div className="h-1.5 rounded-full bg-[#2E9E6B]" style={{ width: `${procent}%` }} /></div>
+                <p className="mt-0.5 text-[11px] text-[#6B6E75]">{gata}/{valide.length} terminate{intarziate > 0 && <span className="font-medium text-[#C4352B]"> · {intarziate} întârziate</span>}</p>
+              </div>
             )}
-            <button type="button" onClick={() => onTaskNou(e.id)} className={btn}><Plus size={14} /> Task nou</button>
-            {comp === 'organizare' && <button type="button" onClick={() => onChecklist('adauga', e)} className={btn}><ListChecks size={14} /> Adaugă din checklist</button>}
-            {comp === 'organizare' && codFinalizat && (
-              <button type="button" onClick={() => status(e, codFinalizat)} title={deschiseNr > 0 ? `Mai ai ${deschiseNr} taskuri deschise` : 'Marchează evenimentul ca finalizat'} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 text-[13px] font-bold text-emerald-700 hover:bg-emerald-50">
-                <CheckCircle2 size={14} /> Marchează finalizat
-              </button>
-            )}
-            {comp === 'finalizat' && codOrganizare && (
-              <button type="button" onClick={() => status(e, codOrganizare)} className={btn}><RotateCcw size={14} /> Redeschide în organizare</button>
-            )}
+            <span className="whitespace-nowrap text-xs text-[#6B6E75]">{formatData(e.data)}{e.localitate ? ` · ${e.localitate}` : ''}</span>
           </div>
-        )}
-        {comp === 'anulat' && <p className="px-5 pb-3 text-xs text-rose-600">Eveniment anulat — taskurile lui sunt înghețate.</p>}
+        </div>
+        {comp === 'anulat' && <p className="px-4 pb-3 text-xs text-rose-600">Eveniment anulat — taskurile lui sunt înghețate.</p>}
 
         {!strans && toateTaskurile.length > 0 && <TabelTaskuri taskuri={toateTaskurile} ctx={ctx} onOpen={onOpen} onEroare={setEroare} bara={false} />}
         {!strans && toateTaskurile.length === 0 && (
-          <p className="border-t border-[#F0F0F2] px-5 py-3 text-[13px] text-[#6B6E75] sm:pl-[46px]">
+          <p className="border-t border-[#F0F0F2] px-5 py-3 text-[13px] text-[#6B6E75] sm:pl-[44px]">
             {comp === 'deschis' ? 'Niciun task încă. Vei alege din checklist taskurile necesare când pornești organizarea.' : 'Niciun task la acest eveniment.'}
           </p>
         )}

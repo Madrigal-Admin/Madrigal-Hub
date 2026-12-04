@@ -43,7 +43,7 @@ export default function SolicitaTab() {
         <h2 className="text-[22px] font-extrabold text-slate-900">Solicită invitații</h2>
         <p className="mt-1 text-[13px] leading-relaxed text-slate-500">
           Aici apar doar evenimentele pentru care se pot cere invitații.
-          {limita != null ? ` Poți invita până la ${limita} persoane la fiecare eveniment.` : ''} Un administrator
+          {limita != null ? ' Limita de invitați este afișată la fiecare eveniment.' : ''} Un administrator
           aprobă cererea, iar apoi primești invitația de trimis mai departe.
         </p>
       </div>

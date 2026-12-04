@@ -9,6 +9,7 @@ import { PageHeader } from './ui'
 const EMPTY_FORM = {
   nume: '',
   prenume: '',
+  titlu: '',
   email: '',
   institutie: '',
   functie: '',
@@ -59,6 +60,7 @@ export default function PersoaneTab() {
     setForm({
       nume: p.nume || '',
       prenume: p.prenume || '',
+      titlu: p.titlu || '',
       email: p.email || '',
       institutie: p.institutie || '',
       functie: p.functie || '',
@@ -81,6 +83,7 @@ export default function PersoaneTab() {
     const payload = {
       nume: form.nume.trim(),
       prenume: form.prenume.trim(),
+      titlu: form.titlu || null,
       email: form.email.trim(),
       institutie: form.institutie.trim() || null,
       functie: form.functie.trim() || null,
@@ -155,6 +158,18 @@ export default function PersoaneTab() {
             onChange={(e) => setForm({ ...form, prenume: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
           />
+        </div>
+        <div>
+          <label className="block text-sm text-slate-600 mb-1">Domnul / Doamna</label>
+          <select
+            value={form.titlu}
+            onChange={(e) => setForm({ ...form, titlu: e.target.value })}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent bg-white"
+          >
+            <option value="">— Alege —</option>
+            <option value="domnul">Domnul</option>
+            <option value="doamna">Doamna</option>
+          </select>
         </div>
         <div>
           <label className="block text-sm text-slate-600 mb-1">Email</label>
@@ -259,10 +274,11 @@ export default function PersoaneTab() {
         <p className="text-sm text-slate-500">Se încarcă...</p>
       ) : (
         <div className="bg-white rounded-xl overflow-x-auto">
-          <table className="w-full text-sm min-w-[720px]">
+          <table className="w-full text-sm min-w-[800px]">
             <thead className="bg-slate-50 text-slate-500 text-left">
               <tr>
                 <th className="px-4 py-3 font-medium">Nume</th>
+                <th className="px-4 py-3 font-medium">Domnul / Doamna</th>
                 <th className="px-4 py-3 font-medium">Instituție</th>
                 <th className="px-4 py-3 font-medium">Funcție</th>
                 <th className="px-4 py-3 font-medium">Categorie</th>
@@ -278,6 +294,7 @@ export default function PersoaneTab() {
                     <p className="text-slate-800">{p.prenume} {p.nume}</p>
                     <p className="text-xs text-slate-400">{p.email}</p>
                   </td>
+                  <td className="px-4 py-3 text-slate-500">{TITLURI[p.titlu] || '—'}</td>
                   <td className="px-4 py-3 text-slate-500">{p.institutie || '—'}</td>
                   <td className="px-4 py-3 text-slate-500">{p.functie || '—'}</td>
                   <td className="px-4 py-3">
@@ -315,7 +332,7 @@ export default function PersoaneTab() {
               ))}
               {filtrate.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-6 text-center text-sm text-slate-400">
+                  <td colSpan={8} className="px-4 py-6 text-center text-sm text-slate-400">
                     Nicio persoană găsită.
                   </td>
                 </tr>
@@ -419,6 +436,21 @@ const RSVP_LABELS = {
 
 const CSV_COLOANE = ['nume', 'prenume', 'email', 'institutie', 'functie', 'categorie']
 
+const TITLURI = { domnul: 'Domnul', doamna: 'Doamna' }
+
+// Acceptă „domnul", „dl", „doamna", „dna" etc. (cu sau fără diacritice, cu sau fără punct). Gol = necompletat; altceva = nerecunoscut.
+function titluDinText(valoare) {
+  const t = String(valoare ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[.\-\s]/g, '')
+  if (!t) return { ok: true, valoare: null }
+  if (['domnul', 'domn', 'dl', 'dlui', 'mr'].includes(t)) return { ok: true, valoare: 'domnul' }
+  if (['doamna', 'doamne', 'dna', 'dnei', 'mrs', 'ms'].includes(t)) return { ok: true, valoare: 'doamna' }
+  return { ok: false }
+}
+
 function ImportCsvModal({ categoriiActive, onClose, onImported }) {
   const [rows, setRows] = useState([])
   const [fileName, setFileName] = useState('')
@@ -461,9 +493,21 @@ function ImportCsvModal({ categoriiActive, onClose, onImported }) {
       )
       return
     }
+    // Coloana „titlu" (opțională): dacă există în fișier, valorile trebuie să fie Domnul / Doamna (sau goale)
+    const areTitlu = rows.some((r) => 'titlu' in r)
+    const titluNeinteles = areTitlu
+      ? [...new Set(rows.filter((r) => !titluDinText(r.titlu).ok).map((r) => String(r.titlu).trim()))]
+      : []
+    if (titluNeinteles.length > 0) {
+      setParseError(
+        `Valori necunoscute în coloana „titlu": ${titluNeinteles.join(', ')}. Folosește „Domnul" sau „Doamna" (ori lasă gol). Nu s-a importat nimic.`
+      )
+      return
+    }
     setParseError('')
     setImporting(true)
     const payload = rows.map((r) => ({
+      ...(areTitlu ? { titlu: titluDinText(r.titlu).valoare } : {}),
       nume: r.nume?.trim(),
       prenume: r.prenume?.trim(),
       email: r.email?.trim(),
@@ -499,7 +543,7 @@ function ImportCsvModal({ categoriiActive, onClose, onImported }) {
 
         <p className="text-xs text-slate-500 mb-3">
           Coloane necesare: <code>nume, prenume, email</code> (obligatorii), plus opțional{' '}
-          <code>institutie, functie, categorie</code> (categoria trebuie să existe în Setări). Persoanele cu email deja existent se actualizează, nu se
+          <code>institutie, functie, categorie, titlu</code> (categoria trebuie să existe în Setări; titlu = Domnul sau Doamna; dacă fișierul are coloana „titlu", ea înlocuiește valoarea existentă). Persoanele cu email deja existent se actualizează, nu se
           duplică.
         </p>
 

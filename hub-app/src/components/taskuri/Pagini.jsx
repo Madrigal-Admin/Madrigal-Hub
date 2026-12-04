@@ -28,9 +28,9 @@ const Cadru = ({ titlu, descriere, actiune, children }) => (
 
 const Incarca = () => <p className="px-8 py-6 text-sm text-slate-500">Se încarcă…</p>
 
-export function PaginaEvenimente() {
+export function PaginaEvenimente({ onNavigate }) {
   const { ctx, acte } = useTaskuri()
-  const [tab, setTab] = useState('dashboard')
+  const [tab, setTab] = useState('lista') // se deschide pe lista de evenimente, nu pe dashboard
   const [selectate, setSelectate] = useState(() => new Set()) // gol = toate
   if (!ctx) return <Incarca />
 
@@ -43,13 +43,18 @@ export function PaginaEvenimente() {
   const idsDashboard = new Set(pentruDashboard.map((e) => e.id))
   const taskuriDashboard = ctx.taskuri.filter((t) => t.tip !== 'solicitare' && idsDashboard.has(t.eveniment_id))
 
-  const taburi = [['dashboard', 'Dashboard'], ['lista', `Evenimentele mele · ${pentruLista.length}`]]
+  const taburi = [['lista', `Evenimente · ${pentruLista.length}`], ['dashboard', 'Dashboard']]
   return (
     <Cadru titlu="Evenimentele mele" descriere="Evenimentele la care ești PM: progresul, checklistul și taskurile lor.">
       {mele.length === 0 ? (
         <Gol>Nu ești PM la niciun eveniment.</Gol>
       ) : (
         <>
+          {onNavigate && (
+            <div className="mb-4">
+              <TaburiAcasa activ="evenimente" onNavigate={onNavigate} arataEchipa={(ctx.grupuri || []).some((g) => g.activ && (ctx.admin || ctx.grupuriCoordonate.has(g.id)))} arataEvenimente nrEvenimente={mele.length} />
+            </div>
+          )}
           <div role="tablist" aria-label="Evenimentele mele" className="mb-5 flex gap-1 border-b border-[#E5E6E8]">
             {taburi.map(([k, l]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px min-h-[36px] border-b-2 px-5 text-[13px] font-extrabold ${tab === k ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-[#6B6E75] hover:text-[#26282D]'}`}>
@@ -86,7 +91,7 @@ export function PaginaDepartament({ onNavigate }) {
 
   const dupaKpi = (
     <>
-      <TaburiAcasa activ="echipa" onNavigate={onNavigate || (() => {})} arataEchipa={!!onNavigate} />
+      <TaburiAcasa activ="echipa" onNavigate={onNavigate || (() => {})} arataEchipa={!!onNavigate} arataEvenimente={!!onNavigate && (ctx.evenimenteMele?.length || 0) > 0} nrEvenimente={ctx.evenimenteMele?.length || 0} />
       {grupuri.length > 1 && (
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Departament">
           {[['', 'Toate departamentele'], ...grupuri.map((g) => [g.id, g.nume])].map(([id, nume]) => (
