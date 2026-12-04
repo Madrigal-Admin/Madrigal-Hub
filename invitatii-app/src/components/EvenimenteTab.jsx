@@ -4,6 +4,8 @@ import { azi, formatData, formatOra, mesajEroare, profilul, randMeta } from '../
 import { BaraLocuri, Btn, FilterChip, PageHeader, Pill, totalLocuri } from './ui'
 import EvenimentModal from './EvenimentModal'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const FILTRE = [
   { cod: 'toate', label: 'Toate' },
   { cod: 'viitoare', label: 'Viitoare' },
@@ -74,7 +76,7 @@ export default function EvenimenteTab({ session, onNavigate }) {
           (filtru === 'viitoare' && stare === 'viitor') ||
           (filtru === 'desfasurare' && stare === 'desfasurare') ||
           (filtru === 'inchise' && stare === 'inchis')
-        const potrivireText = !q || e.nume?.toLowerCase().includes(q) || e.locatie?.toLowerCase().includes(q)
+        const potrivireText = !q || norm(e.nume).includes(norm(q)) || norm(e.locatie).includes(norm(q))
         return potrivireFiltru && potrivireText
       })
       // cele deschise întâi (după dată), cele închise la urmă

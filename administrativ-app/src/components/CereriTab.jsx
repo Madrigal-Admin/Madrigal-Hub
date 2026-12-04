@@ -3,6 +3,8 @@ import { Plus, Trash2, Send, Download } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { downloadReferatDocx } from '../lib/generateReferatDocx'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const STATUS_BADGE = {
   in_asteptare: { label: 'În așteptare', className: 'bg-amber-50 text-amber-700' },
   aprobata: { label: 'Aprobată', className: 'bg-green-50 text-green-700' },
@@ -109,7 +111,7 @@ function CerereForm({ angajat, onClose, onSaved }) {
     supabase.from('stoc_obiecte').select('*').order('denumire').then(({ data }) => setCatalog(data || []))
   }, [])
 
-  const sugestii = cautare.length < 2 ? [] : catalog.filter((o) => o.denumire.toLowerCase().includes(cautare.toLowerCase())).slice(0, 8)
+  const sugestii = cautare.length < 2 ? [] : catalog.filter((o) => norm(o.denumire).includes(norm(cautare.toLowerCase()))).slice(0, 8)
 
   function adaugaLinie(obiect) {
     if (linii.some((l) => l.obiect_id === obiect.id)) return

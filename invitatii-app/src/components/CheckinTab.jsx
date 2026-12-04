@@ -4,6 +4,8 @@ import { supabase } from '../supabaseClient'
 import { azi, formatData, mesajEroare, profilul } from '../lib/format'
 import { Pill, PageHeader } from './ui'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const RSVP_BADGE = {
   confirmat: { label: 'Confirmat', culoare: 'verde' },
   refuzat: { label: 'Refuzat', culoare: 'rosu' },
@@ -68,7 +70,7 @@ export default function CheckinTab() {
 
   const filtrate = useMemo(() => {
     const q = cautare.trim().toLowerCase()
-    const lista = invitatii.filter((i) => !q || (i.nume || '').toLowerCase().includes(q))
+    const lista = invitatii.filter((i) => !q || norm((i.nume || '')).includes(norm(q)))
     return [...lista].sort((a, b) =>
       sortare === 'categorie'
         ? (a.categorie || '').localeCompare(b.categorie || '', 'ro') || (a.nume || '').localeCompare(b.nume || '', 'ro')

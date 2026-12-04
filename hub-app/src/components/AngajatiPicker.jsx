@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { X as XIcon } from 'lucide-react'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 // Alegere de angajați (unul sau mai mulți): scrii și apar sugestii, sau dai click
 // direct pe o persoană din listă. Lista vine mereu din tabelul de angajați.
 export default function AngajatiPicker({ angajati, valoare, onChange, placeholder = 'Caută un angajat…' }) {
@@ -17,7 +19,7 @@ export default function AngajatiPicker({ angajati, valoare, onChange, placeholde
     const q = text.trim().toLowerCase()
     return angajati
       .filter((a) => a.activ && !valoare.includes(a.id))
-      .filter((a) => !q || (a.nume_complet || '').toLowerCase().includes(q))
+      .filter((a) => !q || norm((a.nume_complet || '')).includes(norm(q)))
   }, [angajati, valoare, text])
 
   function adauga(id) {

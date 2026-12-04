@@ -2,6 +2,8 @@ import { useMemo, useRef, useState, useEffect } from 'react'
 import { Plus } from 'lucide-react'
 import { inputCls } from '../../lib/taskuri/ui'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 // Tagurile cunoscute: secțiunile din checklist + tagurile deja folosite pe taskuri (fără dubluri).
 export function tagurileCunoscute(ctx) {
   const mapa = new Map()
@@ -24,7 +26,7 @@ export default function TagPicker({ ctx, valoare, onChange, plutitor = false, au
   const camp = useRef(null)
   const toate = useMemo(() => tagurileCunoscute(ctx), [ctx])
   const q = valoare.trim().toLowerCase()
-  const potrivite = toate.filter((t) => !q || t.toLowerCase().includes(q))
+  const potrivite = toate.filter((t) => !q || norm(t).includes(norm(q)))
   const exact = toate.some((t) => t.toLowerCase() === q)
 
   useEffect(() => {

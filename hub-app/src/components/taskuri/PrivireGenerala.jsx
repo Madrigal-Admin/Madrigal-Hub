@@ -7,6 +7,8 @@ import ButonExport from './ButonExport'
 import { GRUPE, esteDeschis, grupa } from '../home/date'
 import { esteIntarziat, formatData, inputCls } from '../../lib/taskuri/ui'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const ORDINE = [...GRUPE, 'Terminate recent']
 const GRUPARE = { ordine: ORDINE, fn: (t) => (t.status === 'terminat' ? 'Terminate recent' : grupa(t)) }
 const COLOANE = ['deadline', 'responsabil', 'grup', 'prioritate']
@@ -84,7 +86,7 @@ export default function PrivireGenerala({ ctx, onClose }) {
     (!fGrup || numeGrup(t, ctx) === fGrup) &&
     (!fEv || (ctx.evMap[t.eveniment_id]?.nume || (t.tip === 'operational' ? 'Operațional' : '')) === fEv) &&
     (!fResp || (t.responsabil_id && ctx.nume(t.responsabil_id) === fResp)) &&
-    (!text.trim() || t.titlu.toLowerCase().includes(text.trim().toLowerCase()))
+    (!text.trim() || norm(t.titlu).includes(norm(text.trim().toLowerCase())))
   const filtrate = taskuri.filter(dupaFiltre)
   const vizibile = filtrate.filter((t) => potrivitTab(t, tab))
 

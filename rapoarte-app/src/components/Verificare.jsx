@@ -8,6 +8,8 @@ import { inputCls, labelCls, btnGhost, btnPrimary, btnDanger } from '../lib/ui'
 import RaportCard from './RaportCard'
 import RaportForm from './RaportForm'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const LIMITA = 300
 
 export default function Verificare() {
@@ -104,7 +106,7 @@ export default function Verificare() {
     if (filtruStare && r.stare !== filtruStare) return false
     if (filtruAn && String(r.an) !== filtruAn) return false
     if (filtruLuna && String(r.luna) !== filtruLuna) return false
-    if (cauta && !(r.contract?.persoana?.nume || '').toLowerCase().includes(cauta.toLowerCase())) return false
+    if (cauta && !norm((r.contract?.persoana?.nume || '')).includes(norm(cauta.toLowerCase()))) return false
     return true
   })
 

@@ -72,11 +72,12 @@ function Meniu({ tooluri, activ, onNavigate, onGhid }) {
   const link = (t) => {
     const aprins = t.key === activ
     return (
-      <div key={t.key} className="flex flex-col [&:has(#hub-subnav-slot:not(:empty))>a]:!bg-transparent [&:has(#hub-subnav-slot:not(:empty))>button]:!bg-transparent">
+      <div key={t.key} className="flex flex-col [&:has(#hub-subnav-slot:not(:empty))>a]:!bg-transparent [&:has(#hub-subnav-slot:not(:empty))>button]:!bg-transparent [&:has(#hub-subnav-slot:not(:empty))_.chev-sub]:!inline-flex">
         <Legatura item={{ ...t, curent: aprins }} onNavigate={onNavigate} titlu={t.label} className={`${ITEM} ${FOCUS} ${aprins ? 'bg-[#3A3D44] font-medium text-white' : 'text-[#CFCBC1] hover:bg-[#33363C]'}`}>
           <Icon name={t.icon} size={16} strokeWidth={1.8} />
           <span>{t.label}</span>
-          {aprins && <span className="ml-auto text-[#8F8C85]"><Icon name="chevron" size={13} /></span>}
+          {/* săgeata apare doar dacă tool-ul chiar are sub-pagini în meniu (slot-ul nu e gol) */}
+          {aprins && <span className="chev-sub ml-auto hidden text-[#8F8C85]"><Icon name="chevron" size={13} /></span>}
         </Legatura>
         {aprins && <div id="hub-subnav-slot" className="mb-1 ml-[18px] mt-0.5 border-l border-[#4E5053] pl-2.5 empty:hidden" />}
       </div>

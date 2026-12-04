@@ -5,6 +5,8 @@ import { Gol } from './Mici'
 import TabelTaskuri from './TabelTaskuri'
 import ButonExport from './ButonExport'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 // Lista de taskuri cu filtre. Statusul se schimbă direct din listă (prin funcția din baza de date).
 export default function TaskLista({ taskuri, ctx, onOpen, arataEveniment = true, arataResponsabil = true, doarCitire = false, numeFisier = 'taskuri', status, onStatus, resp: respExtern, onResp, extraFiltre = null }) {
   // Filtrele pot fi controlate din exterior (dashboardul „Echipa mea"); altfel își țin singure starea.
@@ -32,7 +34,7 @@ export default function TaskLista({ taskuri, ctx, onOpen, arataEveniment = true,
         if (filtruStatus === 'in_lucru_curent' && !(t.status === 'in_lucru' && !esteIntarziat(t))) return false
         if (!['deschise', 'toate', 'intarziate', 'de_facut_curent', 'in_lucru_curent'].includes(filtruStatus) && t.status !== filtruStatus) return false
         if (resp === '__nimeni' ? t.responsabil_id : resp && t.responsabil_id !== resp) return false
-        if (q && !t.titlu.toLowerCase().includes(q) && !(ctx.evMap[t.eveniment_id]?.nume || '').toLowerCase().includes(q)) return false
+        if (q && !norm(t.titlu).includes(norm(q)) && !norm((ctx.evMap[t.eveniment_id]?.nume || '')).includes(norm(q))) return false
         return true
       })
     )

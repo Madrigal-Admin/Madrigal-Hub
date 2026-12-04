@@ -4,6 +4,8 @@ import { supabase } from '../supabaseClient'
 import { formatData } from '../lib/luni'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const EMPTY_CONTRACT = {
   numar_contract: '', tip: 'colaborare', calitate: '', departament: '', obiect: '',
   valabil_de_la: '', valabil_pana: '', hr_contract_id: null, activ: true,
@@ -171,7 +173,7 @@ export default function PersoaneContracte() {
     )
   }
 
-  const vizibile = persoane.filter((p) => !cauta || p.nume.toLowerCase().includes(cauta.toLowerCase()))
+  const vizibile = persoane.filter((p) => !cauta || norm(p.nume).includes(norm(cauta.toLowerCase())))
 
   return (
     <div className="space-y-4">

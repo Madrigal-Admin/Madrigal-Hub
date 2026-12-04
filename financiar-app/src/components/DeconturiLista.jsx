@@ -9,6 +9,8 @@ import { StareBadge, Titlu } from './comun'
 import DecontForm from './DecontForm'
 import DecontDetaliu from './DecontDetaliu'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 export default function DeconturiLista({ role, angajat, comune, go, params }) {
   const [mode, setMode] = useState(() => {
     if (params?.referatNou) return { m: 'nou', referatId: params.referatNou }
@@ -62,7 +64,7 @@ function Lista({ admin, onNou, onDeschide }) {
     if (stare && r.stare !== stare) return false
     if (cauta) {
       const q = cauta.toLowerCase()
-      if (![r.cod, r.autor_nume, r.fin_referate?.cod, r.nr_inregistrare].some((t) => (t || '').toLowerCase().includes(q))) return false
+      if (![r.cod, r.autor_nume, r.fin_referate?.cod, r.nr_inregistrare].some((t) => norm((t || '')).includes(norm(q)))) return false
     }
     return true
   })

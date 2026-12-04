@@ -6,6 +6,8 @@ import { fetchAll } from '../lib/fetchAll'
 import { useCategorii } from '../lib/useCategorii'
 import { PageHeader } from './ui'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const EMPTY_FORM = {
   nume: '',
   prenume: '',
@@ -114,11 +116,11 @@ export default function PersoaneTab() {
     const q = cautare.toLowerCase()
     const matchQ =
       !q ||
-      p.nume?.toLowerCase().includes(q) ||
-      p.prenume?.toLowerCase().includes(q) ||
-      p.email?.toLowerCase().includes(q) ||
-      p.institutie?.toLowerCase().includes(q) ||
-      p.categorie?.toLowerCase().includes(q)
+      norm(p.nume).includes(norm(q)) ||
+      norm(p.prenume).includes(norm(q)) ||
+      norm(p.email).includes(norm(q)) ||
+      norm(p.institutie).includes(norm(q)) ||
+      norm(p.categorie).includes(norm(q))
     const matchCategorie = !filtruCategorie || p.categorie === filtruCategorie
     return matchQ && matchCategorie
   })

@@ -4,6 +4,8 @@ import * as XLSX from 'xlsx'
 import { supabase } from '../../supabaseClient'
 import { formatDate, calculateBalance } from '../../lib/leaveCalculations'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 export default function RecoveriesTab() {
   const [employees, setEmployees] = useState([])
   const [recoveryEntries, setRecoveryEntries] = useState([])
@@ -70,7 +72,7 @@ export default function RecoveriesTab() {
         const balance = calculateBalance(emp, empRequests, empRecoveries)
         return { emp, recoveries: balance.recoveries }
       })
-      .filter(({ emp }) => emp.nume_complet.toLowerCase().includes(search.trim().toLowerCase()))
+      .filter(({ emp }) => norm(emp.nume_complet).includes(norm(search.trim().toLowerCase())))
   }, [employees, approvedRequests, recoveryEntries, search])
 
   function handleExportExcel() {

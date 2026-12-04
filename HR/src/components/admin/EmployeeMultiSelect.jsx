@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 export default function EmployeeMultiSelect({ employees, selectedIds, onToggle, onToggleAll }) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -17,7 +19,7 @@ export default function EmployeeMultiSelect({ employees, selectedIds, onToggle, 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return employees
-    return employees.filter((e) => e.nume_complet.toLowerCase().includes(q))
+    return employees.filter((e) => norm(e.nume_complet).includes(norm(q)))
   }, [employees, search])
 
   const label =

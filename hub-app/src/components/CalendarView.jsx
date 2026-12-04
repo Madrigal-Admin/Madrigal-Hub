@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BarChart3, ChevronLeft, ChevronRight, Settings, Plus, Pencil, X } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import EvenimentForm from './EvenimentForm'
@@ -70,6 +70,43 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
   useEffect(() => {
     load()
   }, [])
+
+  // Venind dintr-o notificare (sau dintr-un link cu &ev=<id>), calendarul se mută pe luna evenimentului, îi alege ziua și îl evidențiază.
+  const tintaRef = useRef(null)
+  if (tintaRef.current === null) {
+    const dinUrl = new URLSearchParams(window.location.search).get('ev')
+    tintaRef.current = window.__hubEvTinta || dinUrl || ''
+    window.__hubEvTinta = undefined
+    if (dinUrl) {
+      const u = new URL(window.location.href)
+      u.searchParams.delete('ev')
+      window.history.replaceState(window.history.state, '', u.pathname + u.search)
+    }
+  }
+  function ajungeLaEveniment(id) {
+    const e = evenimente.find((x) => x.id === id)
+    if (!e || !e.data) return false
+    setTipFilter(new Set()); setStatusFilter(new Set()); setLocalitateFilter(new Set()); setCalitateFilter(new Set()); setPmFilter(new Set())
+    setCardFiltru(null)
+    setVedere('luna')
+    const [a, m] = e.data.split('-').map(Number)
+    setLunaCurenta(new Date(a, m - 1, 1))
+    setZiuaSelectata(e.data)
+    setEvidentiat(id)
+    setTimeout(() => document.getElementById(`ev-card-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80)
+    return true
+  }
+  useEffect(() => {
+    if (loading || !tintaRef.current) return
+    ajungeLaEveniment(tintaRef.current)
+    tintaRef.current = ''
+  }, [loading]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    // calendarul era deja deschis când s-a apăsat pe notificare
+    const la = (ev) => { if (!loading && ajungeLaEveniment(ev.detail)) window.__hubEvTinta = undefined }
+    window.addEventListener('hub-eveniment-tinta', la)
+    return () => window.removeEventListener('hub-eveniment-tinta', la)
+  })
 
   async function load() {
     const r = await incarcaTot()

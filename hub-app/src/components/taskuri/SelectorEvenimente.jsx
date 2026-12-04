@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
 import { formatData } from '../../lib/taskuri/ui'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 // Alegi unul, mai multe sau toate evenimentele. `selectate` gol = toate.
 export default function SelectorEvenimente({ evenimente, selectate, onChange }) {
   const [deschis, setDeschis] = useState(false)
@@ -18,7 +20,7 @@ export default function SelectorEvenimente({ evenimente, selectate, onChange }) 
 
   const vizibile = useMemo(() => {
     const t = q.trim().toLowerCase()
-    return evenimente.filter((e) => !t || `${e.nume} ${e.localitate || ''}`.toLowerCase().includes(t))
+    return evenimente.filter((e) => !t || norm(`${e.nume} ${e.localitate || ''}`).includes(norm(t)))
   }, [evenimente, q])
 
   const nr = selectate.size

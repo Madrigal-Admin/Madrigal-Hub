@@ -3,6 +3,8 @@ import { supabase } from '../supabaseClient'
 import { formatData } from '../lib/luni'
 import { inputCls, btnGhost, cardCls } from '../lib/ui'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 // Alege evenimentul pentru care se face raportul: din calendar (încheiate, fără raport)
 // sau un eveniment care nu e în calendar.
 export default function EvenimentPicker({ angajatId, vedeTot, onAlege, onManual, onCancel }) {
@@ -36,7 +38,7 @@ export default function EvenimentPicker({ angajatId, vedeTot, onAlege, onManual,
     load()
   }, [angajatId, vedeTot])
 
-  const vizibile = lista.filter((e) => !cauta || (e.nume || '').toLowerCase().includes(cauta.toLowerCase()))
+  const vizibile = lista.filter((e) => !cauta || norm((e.nume || '')).includes(norm(cauta.toLowerCase())))
 
   return (
     <div className="space-y-3">

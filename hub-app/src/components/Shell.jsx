@@ -19,8 +19,14 @@ export default function Shell({ angajat, tooluri, view, onNavigate, onSignOut, c
   function deschideLink(link) {
     const m = /^\/\?task=([0-9a-f-]{36})$/i.exec(link || '')
     if (m && acte?.deschideTask) { acte.deschideTask(m[1]); return true }
-    const v = /^\/\?view=([a-z-]+)$/i.exec(link || '')
-    if (v) { onNavigate(v[1]); return true }
+    const v = /^\/\?view=([a-z-]+)(?:&ev=([0-9a-f-]{36}))?$/i.exec(link || '')
+    if (v) {
+      // ev=<id>: după ce deschidem calendarul, el sare la evenimentul respectiv (vezi CalendarView)
+      if (v[2]) window.__hubEvTinta = v[2]
+      onNavigate(v[1])
+      if (v[2]) window.dispatchEvent(new CustomEvent('hub-eveniment-tinta', { detail: v[2] }))
+      return true
+    }
     return false
   }
 

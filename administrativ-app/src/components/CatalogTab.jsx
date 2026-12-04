@@ -4,6 +4,8 @@ import { supabase } from '../supabaseClient'
 import ImportExcelModal from './ImportExcelModal'
 import ListEditorModal from './ListEditorModal'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const EMPTY_FORM = { gestiune_id: '', cod_inventar: '', denumire: '', cantitate: '', um: 'BUC' }
 
 export default function CatalogTab() {
@@ -103,7 +105,7 @@ export default function CatalogTab() {
 
   const filtrate = obiecte.filter((o) => {
     const q = cautare.toLowerCase()
-    const matchQ = !q || o.denumire.toLowerCase().includes(q) || o.cod_inventar?.toLowerCase().includes(q)
+    const matchQ = !q || norm(o.denumire).includes(norm(q)) || norm(o.cod_inventar).includes(norm(q))
     const matchGestiune = !filtruGestiune || o.gestiune_id === filtruGestiune
     return matchQ && matchGestiune
   })

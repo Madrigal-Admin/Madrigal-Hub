@@ -9,6 +9,8 @@ import { StareBadge, Titlu } from './comun'
 import ReferatForm from './ReferatForm'
 import ReferatDetaliu from './ReferatDetaliu'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 export default function ReferateLista({ role, angajat, comune, go, params }) {
   const [mode, setMode] = useState(() =>
     params?.deschide ? { m: 'detaliu', id: params.deschide } : { m: 'lista' }
@@ -78,7 +80,7 @@ function Lista({ admin, onNou, onDeschide }) {
     if (an && !r.data_intocmirii?.startsWith(an)) return false
     if (cauta) {
       const q = cauta.toLowerCase()
-      if (![r.cod, r.autor_nume, r.motiv, r.nr_inregistrare].some((t) => (t || '').toLowerCase().includes(q))) return false
+      if (![r.cod, r.autor_nume, r.motiv, r.nr_inregistrare].some((t) => norm((t || '')).includes(norm(q)))) return false
     }
     return true
   })

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Search, Download, FileText } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 function formateazaData(iso) {
   if (!iso) return null
   try {
@@ -52,7 +54,7 @@ export default function DocumenteHR() {
     if (!q) return documente
     return documente.filter(
       (d) =>
-        d.titlu.toLowerCase().includes(q) || (d.descriere || '').toLowerCase().includes(q)
+        norm(d.titlu).includes(norm(q)) || norm((d.descriere || '')).includes(norm(q))
     )
   }, [documente, cautare])
 

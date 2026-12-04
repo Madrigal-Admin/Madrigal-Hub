@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import { X as XIcon } from 'lucide-react'
 import { inputCls } from '../../lib/taskuri/ui'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 // Alegere de angajați cu căutare. `single` = o singură persoană (o nouă alegere o înlocuiește).
 export default function AngajatiPicker({ angajati, valoare, onChange, single = false, placeholder = 'Caută un angajat…' }) {
   const [text, setText] = useState('')
@@ -11,7 +13,7 @@ export default function AngajatiPicker({ angajati, valoare, onChange, single = f
   const selectati = useMemo(() => valoare.map((id) => angajati.find((a) => a.id === id)).filter(Boolean), [valoare, angajati])
   const sugestii = useMemo(() => {
     const q = text.trim().toLowerCase()
-    return angajati.filter((a) => !valoare.includes(a.id)).filter((a) => !q || (a.nume_complet || '').toLowerCase().includes(q))
+    return angajati.filter((a) => !valoare.includes(a.id)).filter((a) => !q || norm((a.nume_complet || '')).includes(norm(q)))
   }, [angajati, valoare, text])
 
   function alege(id) {

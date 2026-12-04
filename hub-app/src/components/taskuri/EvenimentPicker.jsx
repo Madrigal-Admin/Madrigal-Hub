@@ -3,6 +3,8 @@ import { Search, X as XIcon } from 'lucide-react'
 import { azi, formatData, inputCls } from '../../lib/taskuri/ui'
 import { culoareText } from '../../lib/evenimente'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const LUNI_SCURT = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
 function Insigna({ data }) {
@@ -52,7 +54,7 @@ export default function EvenimentPicker({ evenimente, ctx, valoare, onChange, de
     const astazi = azi()
     return evenimente
       .filter((e) => trecute || !e.data || (e.data_sfarsit || e.data) >= astazi)
-      .filter((e) => !q || e.nume.toLowerCase().includes(q) || (e.localitate || '').toLowerCase().includes(q))
+      .filter((e) => !q || norm(e.nume).includes(norm(q)) || norm((e.localitate || '')).includes(norm(q)))
       .sort((a, b) => (trecute ? (b.data || '').localeCompare(a.data || '') : (a.data || '').localeCompare(b.data || '')))
   }, [evenimente, text, trecute])
 

@@ -8,6 +8,8 @@ import { usePostevConfig } from '../lib/usePostevConfig'
 import PostevCard from './PostevCard'
 import PostevForm from './PostevForm'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const LIMITA = 300
 
 export default function PostevAdmin({ angajat, role }) {
@@ -79,7 +81,7 @@ export default function PostevAdmin({ angajat, role }) {
     if (filtruAn && r.data_inceput.slice(0, 4) !== filtruAn) return false
     if (filtruLuna && Number(r.data_inceput.slice(5, 7)) !== Number(filtruLuna)) return false
     if (filtruTip && !(r.tipuri || []).includes(filtruTip)) return false
-    if (cauta && !(r.denumire_oficiala || '').toLowerCase().includes(cauta.toLowerCase())) return false
+    if (cauta && !norm((r.denumire_oficiala || '')).includes(norm(cauta.toLowerCase()))) return false
     return true
   })
 

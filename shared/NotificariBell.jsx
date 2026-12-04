@@ -79,7 +79,7 @@ export default function NotificariBell({ supabase, onLink }) {
 
   const incarca = useCallback(async () => {
     const [l, n] = await Promise.all([
-      supabase.from('notificari').select('id, tip, titlu, mesaj, link, citit, created_at').order('created_at', { ascending: false }).limit(LIMITA),
+      supabase.from('notificari').select('id, tip, titlu, mesaj, link, cheie, citit, created_at').order('created_at', { ascending: false }).limit(LIMITA),
       supabase.from('notificari').select('id', { count: 'exact', head: true }).eq('citit', false),
     ])
     if (l.error) { setIndisponibil(true); return }
@@ -225,12 +225,23 @@ export default function NotificariBell({ supabase, onLink }) {
     await supabase.from('notificari').update({ citit: true }).eq('citit', false)
   }
 
+  // Notificările despre un eveniment (eveniment nou, PM alocat, reminder) duceau doar la „Calendar".
+  // Id-ul evenimentului e în `cheie` (ev:<id>, pm:<id>:<angajat>, rem:<id>:<zile>): îl adăugăm la link ca să se deschidă chiar evenimentul.
+  function linkulNotificarii(n) {
+    if (n.link === '/?view=calendar') {
+      const m = /^(?:ev|pm|rem):([0-9a-f-]{36})/i.exec(n.cheie || '')
+      if (m) return `/?view=calendar&ev=${m[1]}`
+    }
+    return n.link
+  }
+
   async function deschide(n) {
     marcheazaCitit(n)
     setDeschis(false)
-    if (!n.link) return
-    if (onLink && onLink(n.link)) return
-    window.location.href = n.link
+    const link = linkulNotificarii(n)
+    if (!link) return
+    if (onLink && onLink(link)) return
+    window.location.href = link
   }
 
   if (indisponibil) return null
