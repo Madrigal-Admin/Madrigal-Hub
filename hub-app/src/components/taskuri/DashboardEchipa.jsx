@@ -98,7 +98,7 @@ export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ct
   )
 
   return (
-    <div className="mb-6 space-y-4">
+    <div className="mb-6 space-y-5">
       <BandaKpi
         activ={cardActiv}
         onClick={clickCard}

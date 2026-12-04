@@ -11,7 +11,9 @@ import DashboardEvenimente from './DashboardTaskuri'
 import SelectorEvenimente from './SelectorEvenimente'
 import { Gol } from './Mici'
 import { Plus } from 'lucide-react'
-import { TaburiAcasa } from './BandaKpi'
+import BandaKpi, { TaburiAcasa } from './BandaKpi'
+import { esteIntarziat } from '../../lib/taskuri/ui'
+import { raportLipsa, useRaportate } from '../../lib/taskuri/raportLipsa'
 
 const Cadru = ({ titlu, descriere, actiune, children }) => (
   <main className="w-full flex-1 px-4 pb-10 pt-6 sm:px-8">
@@ -29,16 +31,38 @@ const Cadru = ({ titlu, descriere, actiune, children }) => (
 const Incarca = () => <p className="px-8 py-6 text-sm text-slate-500">Se încarcă…</p>
 
 export function PaginaEvenimente({ onNavigate }) {
-  const { ctx, acte } = useTaskuri()
+  const { ctx, acte, areRapoarte } = useTaskuri()
   const [tab, setTab] = useState('lista') // se deschide pe lista de evenimente, nu pe dashboard
   const [selectate, setSelectate] = useState(() => new Set()) // gol = toate
+  const [kpi, setKpi] = useState(null) // filtru din banda de cifre: deschis | organizare | intarziate | raport
+  const raportate = useRaportate(!!areRapoarte)
   if (!ctx) return <Incarca />
 
   // Doar evenimentele la care sunt PM (secțiune operativă), cele mai apropiate ca dată primele.
   const mele = [...ctx.evenimenteMele].sort((a, b) => (a.data || '').localeCompare(b.data || ''))
   const alese = mele.filter((e) => selectate.has(e.id))
   const filtrat = selectate.size > 0 && alese.length > 0
-  const pentruLista = filtrat ? alese : mele
+  // Banda de cifre (aceeași poziție și mărime ca la „Taskurile mele" și „Echipa mea"); fiecare cifră filtrează lista
+  const taskuriMele = ctx.taskuri.filter((t) => t.tip !== 'solicitare' && mele.some((e) => e.id === t.eveniment_id))
+  const cuIntarzieri = new Set(taskuriMele.filter(esteIntarziat).map((t) => t.eveniment_id))
+  const faraRaport = mele.filter((e) => raportLipsa(e, ctx, raportate))
+  const nrDeschise = mele.filter((e) => ctx.comportament(e.id) === 'deschis').length
+  const nrOrganizare = mele.filter((e) => ctx.comportament(e.id) === 'organizare').length
+  const nrIntarziate = taskuriMele.filter(esteIntarziat).length
+  const dupaKpi = {
+    deschis: (e) => ctx.comportament(e.id) === 'deschis',
+    organizare: (e) => ctx.comportament(e.id) === 'organizare',
+    intarziate: (e) => cuIntarzieri.has(e.id),
+    raport: (e) => faraRaport.some((x) => x.id === e.id),
+  }
+  const casete = [
+    { cod: 'deschis', eticheta: 'Deschise', n: nrDeschise, subtitlu: 'organizarea nu a început' },
+    { cod: 'organizare', eticheta: 'În organizare', n: nrOrganizare, subtitlu: 'cu checklist pornit' },
+    { cod: 'intarziate', eticheta: 'Taskuri întârziate', n: nrIntarziate, subtitlu: 'în evenimentele tale', culoare: nrIntarziate ? 'text-[#C4352B]' : '' },
+    { cod: 'raport', eticheta: 'Rapoarte lipsă', n: faraRaport.length, subtitlu: 'de completat', culoare: faraRaport.length ? 'text-[#C4352B]' : '' },
+  ]
+  const dinSelectie = filtrat ? alese : mele
+  const pentruLista = kpi ? dinSelectie.filter(dupaKpi[kpi]) : dinSelectie
   const pentruDashboard = filtrat ? alese : mele.filter((e) => ['deschis', 'organizare'].includes(ctx.comportament(e.id)))
   const idsDashboard = new Set(pentruDashboard.map((e) => e.id))
   const taskuriDashboard = ctx.taskuri.filter((t) => t.tip !== 'solicitare' && idsDashboard.has(t.eveniment_id))
@@ -50,11 +74,12 @@ export function PaginaEvenimente({ onNavigate }) {
         <Gol>Nu ești PM la niciun eveniment.</Gol>
       ) : (
         <>
-          {onNavigate && (
-            <div className="mb-4">
+          <div className="mb-5 space-y-5">
+            <BandaKpi elemente={casete} activ={kpi} onClick={(cod) => { setKpi((c) => (c === cod ? null : cod)); setTab('lista') }} />
+            {onNavigate && (
               <TaburiAcasa activ="evenimente" onNavigate={onNavigate} arataEchipa={(ctx.grupuri || []).some((g) => g.activ && (ctx.admin || ctx.grupuriCoordonate.has(g.id)))} arataEvenimente nrEvenimente={mele.length} />
-            </div>
-          )}
+            )}
+          </div>
           <div role="tablist" aria-label="Evenimentele mele" className="mb-5 flex gap-1 border-b border-[#E5E6E8]">
             {taburi.map(([k, l]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px min-h-[36px] border-b-2 px-5 text-[13px] font-extrabold ${tab === k ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-[#6B6E75] hover:text-[#26282D]'}`}>
