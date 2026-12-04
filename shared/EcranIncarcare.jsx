@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import HubHeaderAuto from './HubHeaderAuto'
+import { SubmeniuDinCache } from './SidebarNav'
 
 // Ecranul afișat cât timp un tool își verifică sesiunea și rolul.
 // În loc de un text „Se încarcă…" pe pagină goală, păstrăm meniul și antetul Hub-ului (apar instant, din ultima listă cunoscută)
@@ -30,9 +31,13 @@ export default function EcranIncarcare({ supabase, activ }) {
     <div className="flex min-h-screen flex-col bg-slate-50" aria-busy="true" aria-live="polite">
       <HubHeaderAuto supabase={supabase} activ={activ} displayName={numeDinCache()} onLogout={() => { window.location.href = '/' }} />
       {slot && createPortal(
-        <div className="flex flex-col gap-1.5 py-1" aria-hidden="true">
-          {[70, 55, 80, 60].map((w, i) => <div key={i} className="h-[26px] animate-pulse rounded-[7px] bg-[#33363C]" style={{ width: `${w}%` }} />)}
-        </div>,
+        <SubmeniuDinCache
+          rezerva={(
+            <div className="flex flex-col gap-1.5 py-1" aria-hidden="true">
+              {[70, 55, 80, 60].map((w, i) => <div key={i} className="h-[26px] animate-pulse rounded-[7px] bg-[#33363C]" style={{ width: `${w}%` }} />)}
+            </div>
+          )}
+        />,
         slot
       )}
       <main className="min-w-0 flex-1 p-6 md:p-8">

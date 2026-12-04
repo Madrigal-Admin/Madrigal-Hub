@@ -5,6 +5,7 @@ import Dashboard from './components/Dashboard'
 import AdminLayout from './components/AdminLayout'
 import CalendarView from './components/CalendarView'
 import Shell from './components/Shell'
+import EcranIncarcare from '@shared/EcranIncarcare'
 import { construiesteTooluri } from '@shared/tooluri'
 import { TaskuriProvider } from './components/taskuri/TaskuriContext'
 import { PaginaDepartament, PaginaEvenimente, PaginaSetari } from './components/taskuri/Pagini'
@@ -97,6 +98,14 @@ export default function App() {
     loadProfil()
   }, [userId, versiuneProfil])
 
+  // Pe ecranele fără meniu (autentificare, cont neconfigurat) scoatem banda antracit pusă din <head>.
+  const faraMeniu = inregistrare || session === null || (!!session && !loadingProfil && !angajat)
+  useEffect(() => {
+    if (!faraMeniu) return
+    try { sessionStorage.removeItem('hub-meniu') } catch { /* ignorăm */ }
+    document.documentElement.classList.remove('cu-meniu')
+  }, [faraMeniu])
+
   async function handleSignOut() {
     await supabase.auth.signOut()
     navigateTo('dashboard')
@@ -115,9 +124,16 @@ export default function App() {
   // Încă verificăm dacă există o sesiune salvată
   if (session === undefined) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p className="text-slate-400 text-sm">Se încarcă...</p>
-      </div>
+      (() => {
+        // dacă știm deja cine ești (revii din alt tool), păstrăm meniul și arătăm un schelet
+        let cunoscut = false
+        try { cunoscut = sessionStorage.getItem('hub-meniu') === '1' } catch { /* ignorăm */ }
+        return cunoscut ? <EcranIncarcare supabase={supabase} activ="acasa" /> : (
+          <div className="min-h-screen flex items-center justify-center bg-slate-50">
+            <p className="text-slate-400 text-sm">Se încarcă...</p>
+          </div>
+        )
+      })()
     )
   }
 
@@ -133,9 +149,7 @@ export default function App() {
 
   if (loadingProfil) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p className="text-slate-400 text-sm">Se încarcă...</p>
-      </div>
+      <EcranIncarcare supabase={supabase} activ="acasa" />
     )
   }
 

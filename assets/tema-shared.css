@@ -60,6 +60,13 @@ body {
   }
 }
 
+/* Meniul lateral desenat din prima clipă: html primește clasa „cu-meniu" (script în <head>, din sessionStorage),
+   deci banda antracit și marginea din stânga există înainte să se încarce codul — fără fundal alb care „clipește". */
+@media (min-width: 768px) {
+  html.cu-meniu body { padding-left: 232px; }
+  html.cu-meniu body::before { content: ''; position: fixed; inset: 0 auto 0 0; width: 232px; background: #26282d; z-index: 0; }
+}
+
 /* Bara de derulare discretă */
 * {
   scrollbar-width: thin;

@@ -4,7 +4,7 @@ import { useTaskuri } from '../taskuri/TaskuriContext'
 import { dataScurta } from './date'
 
 // „Evenimentele mele" pentru PM, în meniul lateral antracit (sub lista de tool-uri).
-// Se închide singur când un tool e extins (are sub-pagini); se poate deschide oricând din săgeată.
+// Mereu deschisă și vizibilă (fără săgeată de pliere).
 function useSlot(id) {
   const [slot, setSlot] = useState(() => document.getElementById(id))
   useEffect(() => {
@@ -20,7 +20,6 @@ function useSlot(id) {
 export default function MeniuEvenimenteleMele({ onNavigate }) {
   const t = useTaskuri()
   const slot = useSlot('hub-extra-slot')
-  const [deschis, setDeschis] = useState(false)
   const ctx = t?.ctx
 
   const evenimente = useMemo(
@@ -36,14 +35,11 @@ export default function MeniuEvenimenteleMele({ onNavigate }) {
 
   return createPortal(
     <section aria-label="Evenimentele mele" className="mt-3 border-t border-[#3A3D44] pt-2">
-      <button type="button" onClick={() => setDeschis((d) => !d)} aria-expanded={deschis} className="flex w-full items-center justify-between gap-2 rounded-[7px] px-2.5 py-2 text-left text-xs text-[#8F8C85] hover:bg-[#33363C]">
+      <div className="flex w-full items-center justify-between gap-2 px-2.5 py-2 text-xs text-[#8F8C85]">
         <span>Evenimentele mele</span>
-        <span className="flex items-center gap-2">
-          <span className="rounded-[4px] border border-[#4E5053] px-1.5 py-px text-[10px]">PM · {nr}</span>
-          <span aria-hidden="true">{deschis ? '▾' : '▸'}</span>
-        </span>
-      </button>
-      {deschis && (
+        <span className="rounded-[4px] border border-[#4E5053] px-1.5 py-px text-[10px]">PM · {nr}</span>
+      </div>
+      {(
         <div className="mt-1 px-1">
           {/* cel mult 3 evenimente vizibile (~54px fiecare), restul prin derulare */}
           <div className="flex max-h-[172px] flex-col gap-1.5 overflow-y-auto pr-0.5">

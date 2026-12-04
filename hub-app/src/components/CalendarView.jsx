@@ -102,6 +102,12 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
     tintaRef.current = ''
   }, [loading]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
+    // am fost desemnat (sau scos) ca PM: reîncărcăm evenimentele discret, fără refresh manual
+    const la = () => { load() }
+    window.addEventListener('hub-evenimente-actualizate', la)
+    return () => window.removeEventListener('hub-evenimente-actualizate', la)
+  }) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
     // calendarul era deja deschis când s-a apăsat pe notificare
     const la = (ev) => { if (!loading && ajungeLaEveniment(ev.detail)) window.__hubEvTinta = undefined }
     window.addEventListener('hub-eveniment-tinta', la)

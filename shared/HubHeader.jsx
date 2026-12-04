@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icons'
 import { GHID } from './tooluri'
+import { prefetchTool } from './prefetch'
 
 // Antetul comun al întregului Hub (același în Hub și în toate tool-urile).
 //  • md și peste: meniu lateral antracit, fix în stânga. Tool-ul activ se extinde (accordion) și își arată
@@ -20,13 +21,14 @@ function Legatura({ item, titlu, className, children, onNavigate, onDone }) {
   const intern = onNavigate && item.view
   if (intern) {
     return (
-      <button type="button" title={titlu} aria-label={titlu} className={className} onClick={() => { onDone?.(); onNavigate(item.view) }} aria-current={item.curent ? 'page' : undefined}>
+      <button type="button" aria-label={titlu} className={className} onClick={() => { onDone?.(); onNavigate(item.view) }} aria-current={item.curent ? 'page' : undefined}>
         {children}
       </button>
     )
   }
   return (
-    <a href={item.href} title={titlu} aria-label={titlu} className={className} aria-current={item.curent ? 'page' : undefined} onClick={() => onDone?.()}>
+    <a href={item.href} aria-label={titlu} className={className} aria-current={item.curent ? 'page' : undefined} onClick={() => onDone?.()}
+      onMouseEnter={() => prefetchTool(item.href)} onFocus={() => prefetchTool(item.href)} onTouchStart={() => prefetchTool(item.href)}>
       {children}
     </a>
   )
@@ -159,12 +161,14 @@ function BaraJos({ tooluri, activ, onNavigate, onGhid }) {
 
 export default function HubHeader({ nume, tooluri, activ, onNavigate, onGhid, onSignOut, clopot, inainteDeIesire }) {
   async function iesire() {
+    try { sessionStorage.removeItem('hub-meniu') } catch { /* ignorăm */ }
     try { if (inainteDeIesire) await inainteDeIesire() } catch { /* nu blocăm deconectarea */ }
     onSignOut()
   }
   // Pe ecrane late, conținutul paginii se mută la dreapta meniului fix.
   useEffect(() => {
     document.body.classList.add('hub-cu-meniu')
+    try { sessionStorage.setItem('hub-meniu', '1') } catch { /* ignorăm */ }
     return () => document.body.classList.remove('hub-cu-meniu')
   }, [])
   return (
