@@ -161,7 +161,7 @@ export function PaginaSetari() {
           </button>
         ))}
       </div>
-      {tab === 'toate' && <TaskLista taskuri={ctx.taskuri} ctx={ctx} onOpen={(t) => acte.deschideTask(t.id)} />}
+      {tab === 'toate' && <TaskLista taskuri={ctx.taskuri} ctx={ctx} onOpen={(t) => acte.deschideTask(t.id)} stareImplicita="toate" />}
       {tab === 'grupuri' && <GrupuriAdmin ctx={ctx} />}
       {tab === 'checklist' && <ChecklistAdmin ctx={ctx} />}
       {tab === 'structura' && <StructuraTask ctx={ctx} />}

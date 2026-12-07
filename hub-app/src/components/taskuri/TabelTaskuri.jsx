@@ -18,9 +18,11 @@ const CHEI_SORTARE = {
   grup: (t, ctx) => (ctx.grupMap?.[t.grup_id]?.nume || t.tag || '~').toLowerCase(),
   deschis: (t, ctx) => (t.creat_de ? ctx.nume(t.creat_de).toLowerCase() : '~'),
   prioritate: (t) => ORDINE_PRIORITATE[t.prioritate],
+  tip: (t) => (t.tip === 'eveniment' ? 'Task de eveniment' : t.tip === 'solicitare' ? 'Solicitare Media' : 'Task operațional').toLowerCase(),
+  creat: (t) => t.created_at || '',
 }
-const LATIMI = { deadline: '92px', responsabil: '120px', tag: '100px', grup: '120px', deschis: '80px', prioritate: '84px' }
-const ETICHETE = { status: 'Status', titlu: 'Titlu', deadline: 'Deadline', responsabil: 'Responsabil', tag: 'Tag', grup: 'Grup', deschis: 'Deschis de', prioritate: 'Prioritate' }
+const LATIMI = { deadline: '92px', responsabil: '120px', tag: '100px', grup: '120px', deschis: '80px', prioritate: '84px', tip: '124px', creat: '92px' }
+const ETICHETE = { status: 'Status', titlu: 'Titlu', deadline: 'Deadline', responsabil: 'Responsabil', tag: 'Tag', grup: 'Grup', deschis: 'Deschis de', prioritate: 'Prioritate', tip: 'Tip task', creat: 'Creat la' }
 
 function Eticheta({ t, ctx, arataEveniment, arataTag }) {
   return (
@@ -93,9 +95,12 @@ function SelectorColoane({ coloane, schimba }) {
 // Tabel de taskuri folosit peste tot: sortare pe coloane, coloane la alegere, selecție multiplă cu
 // editare în masă și editare directă (doar la taskurile deschise de tine).
 // `grupare` (opțional): { ordine: [eticheta...], fn: (task) => eticheta } pentru secțiuni.
-export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEveniment = false, bara = true, grupare = null, doarCitire = false, coloaneFixe = null }) {
+export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEveniment = false, bara = true, grupare = null, doarCitire = false, coloaneFixe = null, sortare: sortareExterna, onSortare }) {
   const [suprascrieri, setSuprascrieri] = useState({})
-  const [sortare, setSortare] = useState(null) // { cheie, dir }
+  const [sortareInt, setSortareInt] = useState(null) // { cheie, dir }
+  // sortarea poate fi comandată din dropdown-ul „Sortare” al listei (atunci o primim de-afară)
+  const sortare = onSortare ? sortareExterna : sortareInt
+  const setSortare = onSortare || setSortareInt
   const [selectate, setSelectate] = useState(() => new Set())
   const [coloane, schimbaColoana] = useColoane()
 
@@ -151,7 +156,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
 
   if (taskuri.length === 0) return null
 
-  const vizibile = coloaneFixe || ['deadline', 'responsabil', 'tag', 'deschis', 'prioritate'].filter((k) => coloane[k])
+  const vizibile = coloaneFixe || ['tip', 'deadline', 'responsabil', 'tag', 'deschis', 'creat', 'prioritate'].filter((k) => coloane[k])
   const areStergere = !doarCitire && lista.some((t) => poateSterge(ctx, t))
   const sablon = [...(doarCitire ? [] : ['20px']), '104px', 'minmax(0,1fr)', ...vizibile.map((k) => LATIMI[k]), ...(areStergere ? ['22px'] : [])].join(' ')
   const stilGrid = { gridTemplateColumns: sablon }
@@ -205,6 +210,8 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
               {k === 'tag' && celula('tag')}
               {k === 'grup' && <span title={ctx.grupMap?.[t.grup_id]?.nume || t.tag || ''}>{t.tip === 'solicitare' ? ctx.eticheta(t) : ctx.grupMap?.[t.grup_id]?.nume || t.tag || '—'}</span>}
               {k === 'prioritate' && <CelulaEditabila tip="prioritate" task={t} ctx={ctx} poate={editabil} onEroare={onEroare} scurt />}
+              {k === 'tip' && <span title={CHEI_SORTARE.tip(t)}>{t.tip === 'eveniment' ? 'Task de eveniment' : t.tip === 'solicitare' ? 'Solicitare Media' : 'Task operațional'}</span>}
+              {k === 'creat' && <span>{formatData(t.created_at)}</span>}
               {k === 'deschis' && (t.creat_de ? <Avatar nume={ctx.nume(t.creat_de)} /> : <span>—</span>)}
             </div>
           ))}

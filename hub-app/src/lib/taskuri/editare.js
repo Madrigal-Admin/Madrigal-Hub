@@ -45,13 +45,15 @@ export function optiuniResponsabil(ctx, t) {
 }
 
 export const COLOANE_OPTIONALE = [
+  ['tip', 'Tip task'],
   ['deadline', 'Deadline'],
   ['responsabil', 'Responsabil'],
   ['tag', 'Tag'],
   ['deschis', 'Deschis de'],
+  ['creat', 'Creat la'],
   ['prioritate', 'Prioritate'],
 ]
-const IMPLICIT = { deadline: true, responsabil: true, tag: false, deschis: true, prioritate: true }
+const IMPLICIT = { tip: false, deadline: true, responsabil: true, tag: false, deschis: true, creat: false, prioritate: true }
 const CHEIE = 'tsk-coloane'
 
 // Coloanele alese se țin minte în acest browser (aceeași alegere pentru toate listele).

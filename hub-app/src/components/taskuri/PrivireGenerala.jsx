@@ -4,28 +4,18 @@ import { useMemo, useState } from 'react'
 import { Modal } from './Mici'
 import TabelTaskuri from './TabelTaskuri'
 import ButonExport from './ButonExport'
+import BaraFiltre, { SubsolFiltre } from './BaraFiltre'
+import { aplicaFiltre, filtreExport, useFiltre } from '../../lib/taskuri/filtre'
 import { GRUPE, esteDeschis, grupa } from '../home/date'
 import { esteIntarziat, formatData, inputCls } from '../../lib/taskuri/ui'
 
-const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-const ORDINE = [...GRUPE, 'Terminate recent']
-const GRUPARE = { ordine: ORDINE, fn: (t) => (t.status === 'terminat' ? 'Terminate recent' : grupa(t)) }
+const INCHISE = 'Terminate și anulate'
+const GRUPARE = { ordine: [...GRUPE, INCHISE], fn: (t) => (esteDeschis(t) ? grupa(t) : INCHISE) }
 const COLOANE = ['deadline', 'responsabil', 'grup', 'prioritate']
-const TABURI = ['Toate', 'Întârziate', 'Azi', '7 zile', 'Terminate']
-const sapteZile = () => Date.now() - 7 * 24 * 3600 * 1000
 
 // „Grup" = departamentul taskului (taskuri operaționale) sau, la taskurile de eveniment, secțiunea din checklist (tagul).
 const numeGrup = (t, ctx) => ctx.grupMap?.[t.grup_id]?.nume || t.tag || ''
-
-function potrivitTab(t, tab) {
-  if (tab === 'Terminate') return t.status === 'terminat'
-  if (!esteDeschis(t)) return false
-  if (tab === 'Întârziate') return grupa(t) === 'Întârziate'
-  if (tab === 'Azi') return grupa(t) === 'Azi'
-  if (tab === '7 zile') return grupa(t) === 'Următoarele 7 zile'
-  return true
-}
 
 const Stat = ({ eticheta, n, sub, cls = '' }) => (
   <div className="rounded-[10px] border border-[#E5E6E8] bg-white px-5 py-4">
@@ -41,17 +31,14 @@ function Eticheta({ label, children }) {
 
 // „Privire Generală": imagine de ansamblu doar pentru vizualizare (nimic nu se poate modifica de aici).
 export default function PrivireGenerala({ ctx, onClose }) {
-  const [tab, setTab] = useState('Toate')
+  const f = useFiltre({ stareImplicita: 'active' })
   const [fGrup, setFGrup] = useState('')
   const [fEv, setFEv] = useState('')
   const [fResp, setFResp] = useState('')
-  const [text, setText] = useState('')
   const [arataToate, setArataToate] = useState(false)
 
-  const taskuri = useMemo(() => {
-    const limita = sapteZile()
-    return ctx.taskuri.filter((t) => esteDeschis(t) || (t.status === 'terminat' && t.terminat_la && new Date(t.terminat_la).getTime() >= limita))
-  }, [ctx])
+  // Toate taskurile din Hub, fără nicio ascundere: vederea (Active / Terminate / Toate…) se alege din dropdown-ul „Stare".
+  const taskuri = ctx.taskuri
   const deschise = taskuri.filter(esteDeschis)
   const nr = (f) => deschise.filter((t) => grupa(t) === f).length
   const terminate = taskuri.filter((t) => t.status === 'terminat').length
@@ -85,10 +72,9 @@ export default function PrivireGenerala({ ctx, onClose }) {
   const dupaFiltre = (t) =>
     (!fGrup || numeGrup(t, ctx) === fGrup) &&
     (!fEv || (ctx.evMap[t.eveniment_id]?.nume || (t.tip === 'operational' ? 'Operațional' : '')) === fEv) &&
-    (!fResp || (t.responsabil_id && ctx.nume(t.responsabil_id) === fResp)) &&
-    (!text.trim() || norm(t.titlu).includes(norm(text.trim().toLowerCase())))
-  const filtrate = taskuri.filter(dupaFiltre)
-  const vizibile = filtrate.filter((t) => potrivitTab(t, tab))
+    (!fResp || (t.responsabil_id && ctx.nume(t.responsabil_id) === fResp))
+  const filtrate = useMemo(() => taskuri.filter(dupaFiltre), [taskuri, fGrup, fEv, fResp, ctx]) // eslint-disable-line react-hooks/exhaustive-deps
+  const vizibile = useMemo(() => aplicaFiltre(filtrate, f, ctx), [filtrate, f.stare, f.tipuri, f.taguri, f.text, ctx]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const incarcare = useMemo(() => {
     const m = new Map()
@@ -114,7 +100,7 @@ export default function PrivireGenerala({ ctx, onClose }) {
           <Stat eticheta="Întârziate" n={nr('Întârziate')} sub="în toată organizația" cls={nr('Întârziate') ? 'text-[#C4352B]' : ''} />
           <Stat eticheta="Scadente azi" n={nr('Azi')} sub="de făcut sau în lucru" />
           <Stat eticheta="Următoarele 7 zile" n={nr('Următoarele 7 zile')} sub="încă deschise" />
-          <Stat eticheta="Terminate" n={terminate} sub="în ultimele 7 zile" cls="text-[#1E6B43]" />
+          <Stat eticheta="Terminate" n={terminate} sub="finalizate, toate" cls="text-[#1E6B43]" />
         </div>
 
         <section aria-label="Evenimente" className="rounded-[10px] border border-[#E5E6E8] bg-white px-5 py-[18px]">
@@ -166,19 +152,10 @@ export default function PrivireGenerala({ ctx, onClose }) {
           <section aria-label="Toate taskurile" className="min-w-0 flex-[999_1_640px] overflow-hidden rounded-[10px] border border-[#E5E6E8] bg-white">
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
               <h2 className="text-[15px] font-extrabold text-[#26282D]">Toate taskurile</h2>
-              <div className="flex flex-wrap items-center gap-2">
-                {TABURI.map((t) => (
-                  <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={`min-h-[40px] rounded-full border px-3.5 text-sm font-semibold ${tab === t ? 'border-accent bg-accent text-white' : 'border-[#DFE0E3] bg-white text-accent'}`}>
-                    {t} · {filtrate.filter((x) => potrivitTab(x, t)).length}
-                  </button>
-                ))}
-                <ButonExport taskuri={vizibile} ctx={ctx} numeFisier="privire-generala-taskuri" clasa="!rounded-full" filtre={[
-                  ['Filtru', tab], ['Grup', fGrup || 'Toate'], ['Eveniment', fEv || 'Toate'], ['Responsabil', fResp || 'Toți'], ['Căutare text', text.trim() || '—'],
-                ]} />
-              </div>
+              <ButonExport taskuri={vizibile} ctx={ctx} numeFisier="privire-generala-taskuri" clasa="!rounded-full" filtre={[...filtreExport(f, ctx), ['Grup', fGrup || 'Toate'], ['Eveniment', fEv || 'Toate'], ['Responsabil', fResp || 'Toți']]} />
             </div>
+            <div className="border-t border-[#E5E6E8] px-5 py-3"><BaraFiltre f={f} baza={filtrate} ctx={ctx} /></div>
             <div className="flex flex-wrap gap-2.5 border-t border-[#E5E6E8] bg-[#F8F8F9] px-5 py-3">
-              <Eticheta label="Căutare"><input className={inputCls} placeholder="Titlu…" value={text} onChange={(e) => setText(e.target.value)} /></Eticheta>
               <Eticheta label="Grup"><select className={inputCls} value={fGrup} onChange={(e) => setFGrup(e.target.value)}><option value="">Toate</option>{optiuni.grupuri.map((g) => <option key={g}>{g}</option>)}</select></Eticheta>
               <Eticheta label="Eveniment"><select className={inputCls} value={fEv} onChange={(e) => setFEv(e.target.value)}><option value="">Toate</option>{optiuni.evenimente.map((g) => <option key={g}>{g}</option>)}</select></Eticheta>
               <Eticheta label="Responsabil"><select className={inputCls} value={fResp} onChange={(e) => setFResp(e.target.value)}><option value="">Toți</option>{optiuni.responsabili.map((g) => <option key={g}>{g}</option>)}</select></Eticheta>
@@ -186,8 +163,9 @@ export default function PrivireGenerala({ ctx, onClose }) {
             {vizibile.length === 0 ? (
               <p className="border-t border-[#E5E6E8] px-5 py-7 text-center text-sm text-[#6B6E75]">Niciun task pentru filtrele alese.</p>
             ) : (
-              <TabelTaskuri taskuri={vizibile} ctx={ctx} doarCitire arataEveniment grupare={GRUPARE} coloaneFixe={COLOANE} />
+              <TabelTaskuri taskuri={vizibile} ctx={ctx} doarCitire arataEveniment grupare={f.sortare ? null : GRUPARE} coloaneFixe={COLOANE} sortare={f.sortare} onSortare={f.setSortare} />
             )}
+            <SubsolFiltre f={f} baza={filtrate} afisate={vizibile.length} ctx={ctx} />
           </section>
 
           <aside className="min-w-0 flex-[1_1_320px]">

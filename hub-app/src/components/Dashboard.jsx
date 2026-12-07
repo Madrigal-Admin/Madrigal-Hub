@@ -10,20 +10,17 @@ import PrivireGenerala from './taskuri/PrivireGenerala'
 // Homepage orientat pe taskuri. Task nou / detaliu task / checklist se deschid ca ferestre deasupra paginii.
 export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCalendar }) {
   const { ctx, acte, eroare: eroareIncarcare, areTaskuri } = useTaskuri()
-  const [filtru, setFiltru] = useState('Toate')
+  const [filtru, setFiltru] = useState('active') // starea listei (aceeași cu dropdown-ul „Stare")
   const [privire, setPrivire] = useState(false)
   const [vedere, setVedere] = useState('atribuite') // 'atribuite' = ale mele | 'deschise' = deschise de mine, atribuite altora
 
-  const sapteZile = Date.now() - 7 * 24 * 3600 * 1000
+  // Nu mai ascundem nimic aici: lista își alege singură vederea (implicit „Active"), iar „Terminate" arată TOATE taskurile terminate.
   const { taskuriAtribuite, taskuriDeschise } = useMemo(() => {
     if (!ctx) return { taskuriAtribuite: [], taskuriDeschise: [] }
-    const recent = (t) => esteDeschis(t) || (t.status === 'terminat' && t.terminat_la && new Date(t.terminat_la).getTime() >= sapteZile)
     return {
-      taskuriAtribuite: ctx.taskuri
-        .filter((t) => t.responsabil_id === angajat.id || (ctx.colabDupaTask[t.id] || []).includes(angajat.id))
-        .filter(recent),
+      taskuriAtribuite: ctx.taskuri.filter((t) => t.responsabil_id === angajat.id || (ctx.colabDupaTask[t.id] || []).includes(angajat.id)),
       // taskurile deschise de mine pentru altcineva (sau încă nealocate)
-      taskuriDeschise: ctx.taskuri.filter((t) => t.creat_de === angajat.id && t.responsabil_id !== angajat.id).filter(recent),
+      taskuriDeschise: ctx.taskuri.filter((t) => t.creat_de === angajat.id && t.responsabil_id !== angajat.id),
     }
   }, [ctx, angajat.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const taskuri = vedere === 'deschise' ? taskuriDeschise : taskuriAtribuite
@@ -78,12 +75,12 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
 
   // Banda de cifre e și filtru: click = filtrează lista de mai jos, click din nou = înapoi la „Toate"
   const casete = [
-    { cod: 'Întârziate', eticheta: 'Întârziate', n: ctx ? nrIntarziate : '–', subtitlu: vedere === 'deschise' ? 'taskuri date de tine, în întârziere' : 'au nevoie de atenție', culoare: nrIntarziate ? 'text-[#C4352B]' : '' },
-    { cod: 'Azi', eticheta: 'Scadente azi', n: ctx ? nrAzi : '–', subtitlu: 'de făcut sau în lucru' },
-    { cod: 'Următoarele 7 zile', eticheta: 'Următoarele 7 zile', n: ctx ? nr7 : '–', subtitlu: 'încă deschise' },
-    { cod: 'Terminate', eticheta: 'Terminate', n: ctx ? nrTerminate : '–', subtitlu: 'în ultimele 7 zile', culoare: 'text-[#1F8A5B]' },
+    { cod: 'intarziate', eticheta: 'Întârziate', n: ctx ? nrIntarziate : '–', subtitlu: vedere === 'deschise' ? 'taskuri date de tine, în întârziere' : 'au nevoie de atenție', culoare: nrIntarziate ? 'text-[#C4352B]' : '' },
+    { cod: 'azi', eticheta: 'Scadente azi', n: ctx ? nrAzi : '–', subtitlu: 'de făcut sau în lucru' },
+    { cod: 'sapte', eticheta: 'Următoarele 7 zile', n: ctx ? nr7 : '–', subtitlu: 'încă deschise' },
+    { cod: 'terminat', eticheta: 'Terminate', n: ctx ? nrTerminate : '–', subtitlu: 'finalizate, toate', culoare: 'text-[#1F8A5B]' },
   ]
-  const comutaFiltru = (f) => setFiltru((cur) => (cur === f ? 'Toate' : f))
+  const comutaFiltru = (f) => setFiltru((cur) => (cur === f ? 'active' : f))
 
   const butonTaskNou = (clase) => (
     <button type="button" onClick={() => acte.taskNou()} className={clase}>
@@ -134,7 +131,7 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
           <TaburiAcasa activ="mele" onNavigate={onNavigate} arataEchipa={departamente.length > 0} arataEvenimente={(ctx?.evenimenteMele?.length || 0) > 0} nrEvenimente={ctx?.evenimenteMele?.length || 0} />
           <div className="min-w-0">
             {ctx ? (
-              <TaskuriMele taskuri={taskuri} filtru={filtru} setFiltru={setFiltru} vedere={vedere} setVedere={(v) => { setVedere(v); setFiltru('Toate') }} comutator={areVedereDeschise ? [nrDeschiseAtribuite, nrDeschiseDeMine] : null} ctx={ctx} onOpen={(t) => acte.deschideTask(t.id)} />
+              <TaskuriMele taskuri={taskuri} stare={filtru} setStare={setFiltru} vedere={vedere} setVedere={(v) => { setVedere(v); setFiltru('active') }} comutator={areVedereDeschise ? [nrDeschiseAtribuite, nrDeschiseDeMine] : null} ctx={ctx} onOpen={(t) => acte.deschideTask(t.id)} />
             ) : (
               <p className="text-sm text-[#6B6E75]">Se încarcă taskurile…</p>
             )}

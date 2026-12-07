@@ -36,7 +36,7 @@ const fmt = (s) => dinIso(s).toLocaleDateString('ro-RO', { day: 'numeric', month
 export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ctx, onOpen, dupaKpi = null }) {
   const [arataRestul, setArataRestul] = useState(true)
   const [perioada, setPerioada] = useState('toate')
-  const [status, setStatus] = useState('toate') // filtrul listei (setat și din carduri / grafice)
+  const [status, setStatus] = useState('active') // filtrul listei (setat și din carduri / grafice)
   const [resp, setResp] = useState('')
   const lat = useEcranLat()
   const existaAfara = Object.values(afara).some((n) => n > 0)
@@ -83,12 +83,12 @@ export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ct
   // ce card e „aprins" acum, după filtrele listei
   const cardActiv = resp === '__nimeni' && status === 'deschise' ? 'fara' : resp ? null : { deschise: 'deschise', intarziate: 'intarziate', terminat: 'terminat' }[status] || null
   const clickCard = (cod) => {
-    if (cardActiv === cod) { setStatus('toate'); setResp(''); return }
+    if (cardActiv === cod) { setStatus('active'); setResp(''); return }
     if (cod === 'fara') { setStatus('deschise'); setResp('__nimeni'); return }
     setStatus(cod); setResp('')
   }
   const alege = (st, r = '') => { // click pe un status / segment: același element de două ori = scoate filtrul
-    if (status === st && resp === r) { setStatus('toate'); setResp('') } else { setStatus(st); setResp(r) }
+    if (status === st && resp === r) { setStatus('active'); setResp('') } else { setStatus(st); setResp(r) }
   }
 
   const selectPerioada = (
@@ -133,7 +133,7 @@ export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ct
           gol="Nu sunt oameni sau taskuri în selecție."
           ingust={lat}
           activNume={resp}
-          onNume={(r) => { if (resp === r.id) { setResp(''); } else { setResp(r.id); setStatus('deschise') } }}
+          onNume={(r) => { if (resp === r.id) { setResp('') } else { setResp(r.id); setStatus('deschise') } }}
           onSegment={(r, x) => alege(x.cod, r.id)}
         />
         <BareStivuite titlu="Încărcare pe subiect (tag)" randuri={peTaguri} legenda={LEGENDA} gol="Nu sunt taskuri deschise." ingust={lat} />
