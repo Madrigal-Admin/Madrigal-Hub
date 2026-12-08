@@ -1,0 +1,359 @@
+/* Platforma Cantus Mundi: tema vizuală (macheta B, aprobată 7 dec 2026).
+   Regulile temei sunt în docs/TEMA-VIZUALA.md. Tot ce e aici se aplică doar în interiorul .plx, ca să nu schimbe site-ul public.
+   Culoarea brandului (#f03511) apare doar în siglă și în elemente grafice; orice text pe roșu folosește --accent (mai închis), pentru contrast. */
+.plx {
+  --bg: #f6f4f2; --card: #fff; --ink: #231f1e; --muted: #6b6360; --line: #eae6e3; --line-2: #dad5d1; --sand: #f0edea; --soft: #faf8f6;
+  --brand: #f03511; --accent: #c92e0d; --accent-h: #a92808; --deep: #a32508; --tint: #fdede8; --peach: #fdede8;
+  --ok: #e3f1e9; --ok-ink: #1f5a3e; --warn: #fdf0d2; --warn-ink: #7a4a00;
+  --sh: 0 1px 2px rgba(35, 31, 30, .06), 0 8px 24px rgba(35, 31, 30, .04);
+  font-family: 'Figtree', 'Inter', system-ui, sans-serif; font-size: 13px; line-height: 1.45;
+  background: var(--bg); min-height: 100vh; display: flex; flex-wrap: wrap; color: var(--ink);
+}
+.plx h1, .plx h2, .plx h3 { font-family: inherit; }
+.plx h1 { font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
+.plx h2 { font-size: 15px; line-height: 1.3; font-weight: 600; }
+.plx strong { font-weight: 600; }
+.plx .card { background: var(--card); border-radius: 14px; box-shadow: var(--sh); padding: 20px; }
+.plx .th { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.plx .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.plx .lk { color: var(--accent); font-weight: 500; text-decoration: none; }
+.plx .lk:hover { text-decoration: underline; opacity: 1; }
+.plx .link-btn { color: var(--accent); font-size: 13px; font-weight: 500; text-decoration: none; }
+.plx .link-btn:hover { text-decoration: underline; }
+.plx .muted { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.plx .meta { font-size: 12px; color: var(--muted); }
+.plx .note { margin-top: 12px; font-size: 12px; color: var(--muted); }
+.plx .sub { font-size: 13px; font-weight: 400; margin: 4px 0 0; color: var(--muted); }
+.plx .nowrap-ell, .plx .pl-lbl { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Butoane */
+.plx .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border: 1px solid transparent; border-radius: 9px; font-family: inherit; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; text-align: center; white-space: nowrap; cursor: pointer; }
+.plx .btn-small { height: 30px; padding: 0 12px; font-size: 12.5px; }
+.plx .btn-lat { display: flex; width: 100%; margin-top: 8px; }
+.plx .btn-primary { background: var(--accent); color: #fff; }
+.plx .btn-primary:hover { background: var(--accent-h); opacity: 1; }
+.plx .btn-outline { border-color: var(--line-2); background: #fff; color: var(--ink); }
+.plx .btn-outline:hover { background: var(--soft); opacity: 1; }
+.plx .btn[disabled] { opacity: .55; cursor: not-allowed; }
+.plx .danger { color: #8a1f06; border-color: #e9b4a6; }
+.plx .chip { height: 30px; padding: 0 12px; border: 1px solid var(--line-2); background: #fff; border-radius: 99px; font-family: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+.plx .chip.on { background: var(--tint); border-color: #f4c2b3; color: var(--deep); font-weight: 500; }
+
+/* Formulare */
+.plx .camp { display: grid; gap: 6px; margin-bottom: 16px; position: relative; align-content: start; }
+.plx .camp label, .plx .card-form .field { font-size: 13px; font-weight: 500; }
+.plx .camp input, .plx .camp select, .plx .card-form input, .plx .card-form select { margin: 0; width: 100%; height: 38px; font: inherit; font-size: 14px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; color: var(--ink); }
+.plx .camp input:focus, .plx .camp select:focus, .plx textarea:focus, .plx .coristi input:focus { border-color: var(--accent); outline: 2px solid var(--tint); outline-offset: 0; }
+.plx .camp input:disabled, .plx .camp select:disabled { background: var(--sand); color: var(--muted); }
+.plx textarea { width: 100%; margin: 0; font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; color: var(--ink); resize: vertical; }
+.plx .req { color: var(--accent); }
+.plx .opt { font-weight: 400; color: var(--muted); }
+.plx .hint { font-size: 12px; color: var(--muted); }
+.plx .rand { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 20px; }
+.plx .cutie { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 0; margin-bottom: 16px; }
+.plx .bifa { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; margin-bottom: 14px; cursor: pointer; }
+.plx .bifa input, .plx .check input { width: 16px; height: 16px; margin: 2px 0 0; flex: 0 0 16px; accent-color: var(--accent); }
+.plx .form-links { margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center; }
+.plx .form-links a { color: var(--accent); font-weight: 500; }
+.plx .alert { margin: 0 0 16px; border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+.plx .alert p { margin-top: 6px; color: var(--ink); }
+.plx .alert-err { background: var(--tint); border: 1px solid #f4c2b3; color: #8a1f06; }
+.plx .alert-ok { background: var(--ok); border: 1px solid #b9dcc8; color: var(--ok-ink); }
+.plx .alert-info { background: var(--sand); border: 1px solid var(--line); color: var(--ink); }
+.plx fieldset.bife { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+.plx fieldset.bife legend { font-size: 13px; font-weight: 500; padding: 0; margin-bottom: 8px; }
+.plx .bife-lista { display: flex; flex-wrap: wrap; gap: 8px; }
+.plx .bifa-chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line-2); background: #fff; border-radius: 99px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+.plx .bifa-chip.on { border-color: #f4c2b3; background: var(--tint); color: var(--deep); }
+.plx .bifa-chip input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+.plx .bifa-chip:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Listă cu căutare */
+.plx .cb-lista { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; margin: 4px 0 0; padding: 4px; list-style: none; background: #fff; border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 12px 28px rgba(35, 31, 30, .14); max-height: 280px; overflow-y: auto; }
+.plx .cb-opt { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+.plx .cb-opt[aria-selected="true"] { background: var(--tint); }
+.plx .cb-opt.ales { font-weight: 600; }
+.plx .cb-opt.extra { border-top: 1px solid var(--line); margin-top: 4px; font-weight: 600; color: var(--deep); }
+.plx .cb-sub { font-size: 12px; color: var(--muted); }
+.plx .cb-gol { padding: 10px 12px; color: var(--muted); font-size: 13px; }
+
+/* Pagini de cont (autentificare, creare cont, date proprii la primul acces) */
+.plx:has(.plx-bara) { display: block; }
+.plx-bara { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 32px; background: #fff; border-bottom: 1px solid var(--line); }
+.plx-bara img { height: 36px; width: auto; }
+.plx-bara-dr { font-size: 13px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.plx-cont { max-width: 1040px; margin: 0 auto; padding: 48px 24px 72px; display: flex; justify-content: center; }
+.plx-cont-rand { display: flex; flex-wrap: wrap; gap: 24px; width: 100%; align-items: flex-start; justify-content: center; }
+.plx-card { flex: 1 1 400px; max-width: 480px; padding: 28px; }
+.plx-cont > .plx-card { width: 100%; }
+.plx-card h1 { font-size: 24px; line-height: 1.15; letter-spacing: -.015em; margin: 6px 0 0; }
+.plx-card form { margin-top: 22px; }
+.plx-card > .rich { margin: 16px 0; }
+.plx-card > .rich p { font-size: 14px; line-height: 1.55; margin-bottom: 10px; }
+.plx-info { flex: 1 1 280px; max-width: 360px; display: grid; gap: 14px; }
+.plx-info p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+.plx .card-galben { background: var(--warn); }
+
+.plx-prima { max-width: 1120px; margin: 0 auto; padding: 32px 24px 72px; display: grid; gap: 20px; }
+.plx-prima h1 { font-size: 24px; letter-spacing: -.015em; margin-top: 6px; }
+.plx-prima-rand { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.plx-formular { flex: 2 1 560px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
+.plx-sectiune h2 { font-size: 15px; font-weight: 600; }
+.plx-sectiune > .sub { margin-bottom: 18px; }
+.plx-sectiune > h2 + .camp, .plx-sectiune > h2 + .bifa { margin-top: 14px; }
+.plx-urmeaza { flex: 1 1 280px; max-width: 360px; position: sticky; top: 24px; }
+.plx-urmeaza ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 12px; font-size: 13px; }
+.plx-urmeaza li { display: flex; gap: 10px; align-items: flex-start; }
+.plx-urmeaza .nota { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.plx-pasi { display: flex; flex-wrap: wrap; gap: 8px 28px; list-style: none; margin: 0; padding: 14px 20px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.plx-pasi li { display: flex; align-items: center; gap: 8px; }
+.plx-pasi .curent { color: var(--ink); font-weight: 600; }
+.plx .nr { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%; background: var(--sand); color: var(--muted); font-size: 11px; font-weight: 600; }
+.plx .nr.ok, .plx .gata .nr { background: var(--ink); color: #fff; }
+.plx .nr.cur, .plx .curent .nr { background: var(--tint); color: var(--deep); box-shadow: inset 0 0 0 1.5px var(--brand); }
+
+/* Cadrul platformei: meniul lateral */
+.plx .pl-side { flex: 0 0 232px; width: 232px; box-sizing: border-box; background: #fff url('/brand/porumbel-meniu.png') no-repeat right -96px bottom -60px / auto 440px; border-right: 1px solid var(--line); padding: 20px 12px 16px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.plx .pl-logo { display: block; padding: 2px 10px 0; }
+.plx .pl-logo img { width: 176px; height: auto; }
+.plx .pl-role { display: block; margin: 12px 10px 18px; width: fit-content; background: var(--tint); color: var(--deep); font-size: 11px; font-weight: 500; border-radius: 99px; padding: 3px 10px; }
+.plx .pl-side nav a, .plx .pl-user > a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 9px; font-size: 13px; font-weight: 400; color: #4a4240; }
+.plx .pl-side nav a:hover, .plx .pl-user > a:hover { background: var(--soft); opacity: 1; }
+.plx .pl-side nav a.on, .plx .pl-user > a.on { background: var(--tint); color: var(--deep); font-weight: 500; }
+.plx .pl-side nav a.soon { color: var(--muted); }
+.plx .pl-badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; }
+.plx .btn-tint { background: var(--tint); color: var(--deep); border-radius: 99px; }
+.plx .btn-tint:hover { background: #fbdcd3; opacity: 1; }
+.plx .pl-ic { width: 16px; height: 16px; flex: 0 0 16px; }
+.plx .pl-lbl { flex: 1; }
+.plx .pl-st { flex: 0 0 13px; width: 13px; height: 13px; color: var(--muted); }
+.plx .pl-grp { width: 100%; display: flex; justify-content: space-between; background: none; border: 0; cursor: pointer; font: inherit; padding: 16px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.plx .pl-user { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 2px; }
+.plx .pl-av { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 500; }
+.plx .pl-nume { display: grid; min-width: 0; line-height: 1.25; font-weight: 500; color: var(--ink); }
+.plx .pl-nume > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx .pl-nume small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.plx .pl-user > a { height: auto; min-height: 44px; padding: 6px 10px; }
+.plx .pl-viewas { display: block; padding: 4px 10px 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.plx .pl-viewas select { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 13px; padding: 7px 8px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; color: var(--ink); }
+.plx .pl-out { margin: 2px 10px 0; background: none; border: 0; padding: 8px 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; text-align: left; }
+.plx .pl-out:hover { color: var(--deep); }
+.plx .pl-toggle { display: none; width: 100%; background: #fff; color: var(--ink); border: 0; border-bottom: 1px solid var(--line); padding: 14px 20px; font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+.plx .pl-main { flex: 999 1 560px; min-width: 0; padding: 0 32px 40px; display: flex; flex-direction: column; gap: 18px; }
+.plx .pl-top { display: flex; align-items: center; justify-content: flex-end; min-height: 64px; margin-bottom: -18px; }
+.plx .pl-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
+.plx .pl-head p { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.plx .pl-preview { background: var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+.plx .pl-fir { font-size: 12px; color: var(--muted); margin-bottom: -10px; }
+.plx .pl-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.plx .pl-card { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 14px; box-shadow: var(--sh); padding: 14px 16px; color: var(--muted); font-size: 12px; min-width: 0; }
+.plx .pl-card > span:last-child { min-width: 0; }
+.plx .pl-card .n { display: block; font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.plx .pl-card .l { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx .pl-card-ic { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 10px; background: var(--tint); color: var(--deep); }
+.plx .pl-card-ic.warn { background: var(--warn); color: var(--warn-ink); }
+.plx .pl-card-ic.ok { background: var(--ok); color: var(--ok-ink); }
+.plx .pl-card-ic.gri { background: var(--sand); color: var(--muted); }
+.plx .pl-card-ic svg { width: 17px; height: 17px; }
+.plx .pl-help { background: #fff; border-radius: 12px; box-shadow: var(--sh); padding: 12px 16px; font-size: 13px; }
+.plx .pl-help summary { cursor: pointer; font-weight: 600; }
+.plx .pl-help p { margin-top: 8px; color: var(--muted); line-height: 1.5; }
+.plx .plx-formular { flex: none; max-width: 760px; }
+
+/* Clopoțel */
+.plx .clopotel { position: relative; }
+.plx .clopotel-btn { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: #fff; border-radius: 50%; box-shadow: 0 1px 2px rgba(35, 31, 30, .1); cursor: pointer; color: var(--ink); }
+.plx .clopotel-nr { position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center; }
+.plx .clopotel-panou { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: min(360px, 90vw); background: #fff; border-radius: 14px; box-shadow: 0 12px 32px rgba(35, 31, 30, .16); padding: 12px; }
+.plx .clopotel-cap { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.plx .clopotel-panou ul { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
+.plx .clopotel-panou li button { display: grid; gap: 2px; width: 100%; text-align: left; background: none; border: 0; border-radius: 9px; padding: 9px 10px; font: inherit; font-size: 13px; cursor: pointer; color: var(--ink); }
+.plx .clopotel-panou li button:hover { background: var(--soft); }
+.plx .clopotel-panou li button.noua { background: var(--tint); font-weight: 600; }
+
+/* Acasă dirijor */
+.plx-hero { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; background: var(--accent); color: #fff; border-radius: 14px; padding: 22px 24px; }
+.plx-hero > .plx-hero-dove { position: absolute; right: -12px; bottom: -26px; width: 250px; height: auto; opacity: .13; pointer-events: none; }
+.plx-hero-text { flex: 1 1 360px; min-width: 0; position: relative; }
+.plx-hero .eyebrow { color: #ffede8; }
+.plx-hero h2 { margin: 4px 0 6px; font-size: 18px; font-weight: 600; }
+.plx-hero p { margin: 0 0 16px; color: #ffede8; max-width: 520px; font-size: 14px; }
+.plx-hero .btn { background: #fff; color: var(--deep); }
+.plx-hero .btn:hover { background: #fff3f0; opacity: 1; }
+.plx-inel { position: relative; flex: 0 0 auto; width: 84px; height: 84px; margin-right: 24px; }
+.plx-inel b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 600; }
+.plx-segm { position: relative; flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.plx-segm li > span { display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .26); }
+.plx-segm li.gata > span { background: #fff; }
+.plx-segm li > div { margin-top: 6px; font-size: 12px; color: #ffede8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx-segm li.cur > div { color: #fff; font-weight: 500; }
+.plx-cols { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.plx-cols > :first-child { flex: 1.7 1 420px; min-width: 0; }
+.plx-cols > :last-child { flex: 1 1 280px; min-width: 0; display: grid; gap: 16px; }
+.plx-doua { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.plx-cor { display: flex; align-items: center; gap: 14px; margin: 4px 12px 12px; padding: 12px 8px; border-radius: 10px; background: var(--soft); color: inherit; }
+.plx-cor:hover { background: var(--sand); opacity: 1; }
+.plx-ic { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 10px; background: var(--tint); color: var(--deep); }
+.plx-ic svg { width: 18px; height: 18px; }
+.plx-cor-t { flex: 1; min-width: 0; }
+.plx-cor-t strong { display: block; font-size: 14px; font-weight: 500; }
+.plx-cor-t span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx-cor > svg { width: 16px; height: 16px; color: var(--muted); flex: 0 0 16px; }
+.plx-cor-gol { margin: 4px 12px 12px; padding: 20px 8px; color: var(--muted); }
+.plx-rz-rand { display: flex; gap: 12px; align-items: center; }
+.plx-rz-av { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 50%; background: var(--sand); color: var(--muted); }
+.plx-rz-av svg { width: 16px; height: 16px; }
+.plx-rz { display: grid; gap: 2px; margin-top: 10px; font-size: 13px; }
+.plx-disp { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.plx-disp li { display: flex; gap: 10px; align-items: center; }
+.plx-disp .b { display: grid; place-items: center; flex: 0 0 20px; height: 20px; border-radius: 50%; background: var(--tint); color: var(--deep); }
+.plx-disp .b svg { width: 11px; height: 11px; }
+.plx-disp .off { color: var(--muted); }
+.plx-disp .off .b { background: var(--sand); color: var(--muted); }
+.plx-primul { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; background: var(--tint); }
+.plx-primul h2 { font-size: 16px; }
+.plx-primul p { margin-top: 6px; max-width: 560px; color: var(--ink); font-size: 13px; }
+
+/* Cereri: segmente, filtre, tabele */
+.plx .tabs { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; margin: 0; padding: 3px; background: var(--line); border-radius: 99px; border: 0; }
+.plx .tabs button { height: 28px; padding: 0 14px; border: 0; border-radius: 99px; background: transparent; color: #4a4240; font: inherit; font-size: 13px; font-weight: 400; cursor: pointer; border-bottom: 0; }
+.plx .tabs button.on { background: #fff; color: var(--deep); font-weight: 500; box-shadow: 0 1px 2px rgba(35, 31, 30, .12); border-bottom: 0; }
+.plx .bara-filtre, .plx .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.plx .bara-filtre select, .plx .bara-filtre input { height: 36px; font: inherit; font-size: 13px; padding: 0 14px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgba(35, 31, 30, .1); margin: 0; color: var(--ink); }
+.plx .bara-filtre input { flex: 1 1 260px; max-width: 340px; width: auto; }
+.plx .table-wrap { overflow-x: auto; background: #fff; border-radius: 14px; box-shadow: var(--sh); }
+.plx .card .table-wrap { box-shadow: none; border-radius: 0; background: transparent; }
+.plx .table { width: 100%; border-collapse: collapse; background: transparent; border: 0; font-size: 13px; }
+.plx .table th { padding: 11px 16px; text-align: left; font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.plx .table td { padding: 11px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid #f2efec; }
+.plx .table tbody tr:last-child td { border-bottom: 0; }
+.plx .table tbody tr:hover { background: var(--soft); }
+.plx .table td strong { font-weight: 500; }
+.plx .table td .lk { color: var(--ink); font-weight: 500; }
+.plx .table td .lk:hover { color: var(--accent); }
+.plx .table select { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; }
+.plx div.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.plx td.row-actions .btn { margin: 0 8px 6px 0; }
+.plx .cor-cel { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.plx .cor-av { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--tint); color: var(--deep); font-size: 12px; font-weight: 600; }
+.plx .st, .plx .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.plx .st-gri, .plx .badge { background: var(--sand); color: var(--muted); }
+.plx .st-galben, .plx .badge-in_asteptare { background: var(--warn); color: var(--warn-ink); }
+.plx .st-portocaliu, .plx .badge-respins { background: var(--tint); color: var(--deep); }
+.plx .st-verde, .plx .badge-aprobat { background: var(--ok); color: var(--ok-ink); }
+.plx .badge-inactiv { background: var(--sand); color: var(--muted); }
+.plx .regions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 4px; }
+.plx .region { flex: 1 1 300px; background: #fff; border-radius: 14px; box-shadow: var(--sh); padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
+.plx .region h3 { font-size: 15px; font-weight: 600; }
+.plx .region select { font: inherit; font-size: 13px; padding: 7px 8px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; }
+.plx .plain { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+.plx .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 16px; margin-top: 10px; }
+.plx .checks .check, .plx .form .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; font-weight: 400; min-height: 30px; }
+.plx .checks small { color: var(--muted); }
+.plx .card-form { background: #fff; border-radius: 14px; box-shadow: var(--sh); padding: 22px; display: grid; gap: 18px; }
+.plx .card-form h2 { font-size: 16px; }
+.plx .card-form .field { display: grid; gap: 6px; max-width: 420px; }
+.plx .card-form fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.plx .card-form legend { font-size: 12px; font-weight: 600; padding: 0 8px; }
+.plx .card-form .search { max-width: 320px; margin: 0; }
+.plx .inline-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.plx .inline-form input { height: 36px; font: inherit; font-size: 13px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; min-width: 240px; }
+
+/* Coruri: formular, coriști, pagina corului */
+.plx .btn-x { width: 34px; height: 34px; border: 1px solid var(--line-2); background: #fff; border-radius: 9px; font-size: 18px; line-height: 1; color: var(--muted); cursor: pointer; }
+.plx .btn-x:hover { color: var(--accent); border-color: var(--accent); }
+.plx .butoane { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.plx .coristi-cap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.plx .coristi { display: grid; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.plx .coristi-rand { display: grid; grid-template-columns: 1.1fr 1.1fr 150px 1.7fr 1.3fr .7fr 34px; gap: 8px; align-items: center; min-width: 820px; }
+.plx .coristi-th { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.plx .coristi input { width: 100%; margin: 0; height: 34px; font: inherit; font-size: 13px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; min-width: 0; }
+.plx .coristi input.lipsa { border-color: var(--accent); background: var(--tint); }
+.plx .coristi-et { display: none; }
+.plx .coristi-act { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 14px 0 8px; }
+.plx .plx-sectiune > .alert { margin: 14px 0 0; }
+.plx .plx-stare { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 14px 20px; }
+.plx .plx-stare p { flex: 1 1 300px; font-size: 13px; }
+.plx .dl { margin: 12px 0 0; display: grid; gap: 10px; }
+.plx .dl-rand { display: grid; grid-template-columns: 150px 1fr; gap: 12px; font-size: 13px; }
+.plx .dl dt { color: var(--muted); }
+.plx .dl dd { margin: 0; }
+.plx .cronologie { list-style: none; margin: 12px 0 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); display: grid; gap: 14px; }
+.plx .cronologie li { display: grid; gap: 2px; font-size: 13px; }
+.plx .cronologie p { color: var(--ink); }
+.plx .cap-sectiune { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.plx .lista-coruri { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.plx .lista-coruri li { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.plx .plx-formular.formular-lat { flex: 3 1 700px; max-width: none; }
+.plx .plx-decizie { flex: 1 1 300px; max-width: 380px; position: sticky; top: 24px; box-shadow: var(--sh), inset 0 0 0 1.5px var(--brand); display: grid; gap: 12px; align-content: start; }
+.plx .plx-decizie .camp { margin: 0; }
+.plx .decizie-butoane { display: grid; gap: 10px; }
+.plx .citat { font-style: italic; color: var(--ink); }
+.plx .verificari { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.plx .verificari li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.plx .verificari .ic { flex: 0 0 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; font-size: 11px; font-weight: 600; }
+.plx .verificari .ok .ic { background: var(--ok); color: var(--ok-ink); }
+.plx .verificari .atentie .ic { background: var(--warn); color: var(--warn-ink); }
+
+/* Lotul 4: dirijori, coriști noi și scoși */
+.plx-stiva { display: grid; gap: 16px; align-content: start; }
+.plx-dirijori { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 8px; }
+.plx-dirijori li { display: flex; align-items: center; gap: 12px; background: var(--soft); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.plx-dirijor-nume { flex: 1; min-width: 0; display: grid; }
+.plx-dirijor-nume strong, .plx-dirijor-nume .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx-dirijori .st, .plx-dirijori .btn { flex: 0 0 auto; white-space: nowrap; }
+.plx-dirijor-nou { display: flex; align-items: flex-end; gap: 10px; margin-top: 12px; }
+.plx-dirijor-nou .camp { flex: 1; margin: 0; min-width: 0; }
+.plx .table-wrap { position: relative; } /* ține textele ascunse (sr-only) în cutia care derulează */
+.plx-act { white-space: nowrap; text-align: right; }
+.plx-act .btn + .btn { margin-left: 6px; }
+.plx .plx-scoate { box-shadow: var(--sh), inset 0 0 0 1.5px var(--brand); }
+.plx-noi { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 320px; overflow-y: auto; }
+.plx-noi li label { display: flex; justify-content: flex-start; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: var(--soft); cursor: pointer; text-align: left; font-weight: 400; margin: 0; }
+.plx-noi li input[type="checkbox"] { flex: 0 0 16px; width: 16px; height: 16px; margin: 2px 0 0; padding: 0; accent-color: var(--accent); }
+.plx-noi li label > span { flex: 1; min-width: 0; }
+.plx-noi li .meta { display: block; }
+.plx-sectiune > .butoane { margin-top: 16px; }
+.plx-scoate .camp { margin-top: 12px; }
+
+@media (max-width: 900px) {
+  .plx .pl-toggle { display: block; }
+  .plx .pl-side { display: none; flex-basis: 100%; width: 100%; position: static; height: auto; border-right: 0; }
+  .plx .pl-side.open { display: flex; }
+  .plx .pl-main { padding: 0 20px 40px; }
+  .plx .pl-top { min-height: 56px; }
+  .plx-bara { padding: 12px 18px; }
+  .plx-card { padding: 22px; }
+  .plx-urmeaza, .plx .plx-decizie { position: static; max-width: none; }
+  .plx-segm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plx .coristi-th { display: none; }
+  .plx .coristi-rand { grid-template-columns: 1fr 1fr; min-width: 0; background: var(--soft); padding: 12px; border-radius: 12px; }
+  .plx .coristi-et { display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+  .plx .dl-rand { grid-template-columns: 1fr; gap: 2px; }
+}
+/* Pe telefon, câmpurile au 16px: altfel iPhone-ul mărește pagina la atingere. */
+@media (max-width: 767px) {
+  .plx-doua { grid-template-columns: minmax(0, 1fr); }
+  .plx-prima-rand > * { min-width: 0; }
+  .plx .camp input, .plx .camp select, .plx textarea, .plx .coristi input, .plx .bara-filtre select, .plx .bara-filtre input, .plx .inline-form input { font-size: 16px; }
+}
+
+/* ===== Invitații admini ===== */
+.plx .plx-invitatie { background: #fff; border: 1px solid var(--line, #e7e2de); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+.plx .plx-invitatie h3, .plx .plx-invitatie-titlu { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.plx .plx-invitatie-titlu { margin: 18px 0 8px; }
+.plx .plx-invitatie-camp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.plx .plx-invitatie-camp input, .plx .plx-invitatie-camp select { min-width: 0; }
+.plx .plx-invitatie-reg { margin-bottom: 10px; }
+.plx .plx-cod { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fdf1ee; border: 1px solid #f3cdc4; }
+.plx .plx-cod-sus { font-size: 12.5px; margin-bottom: 6px; }
+.plx .plx-cod-val { font-size: 22px; font-weight: 600; letter-spacing: .12em; color: var(--accent, #c92e0d); margin-bottom: 6px; user-select: all; }
+.plx .plx-cod-mesaj { font-size: 12.5px; margin: 0 0 10px; color: #4a4541; overflow-wrap: anywhere; }
+.plx .plx-stare { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.plx .plx-stare-ok { background: #e6f4ea; color: #1e6b34; }
+.plx .plx-stare-wait { background: #fff3d6; color: #8a5a00; }
+.plx .plx-stare-off { background: #efebe8; color: #6b645e; }
+@media (max-width: 760px) { .plx .plx-invitatie-camp { grid-template-columns: minmax(0, 1fr); } }
+.plx .plx-invitatie-camp input, .plx .plx-invitatie-camp select { height: 36px; border: 1px solid var(--line-2); border-radius: 9px; padding: 0 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; }
+.plx .plx-invitatie-reg { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.plx .plx-invitatie .table th, .plx .plx-invitatie .table td { white-space: nowrap; }
