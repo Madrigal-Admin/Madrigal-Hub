@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { fetchAll } from '../lib/fetchAll'
-import { mesajEroare, profilul } from '../lib/format'
+import { mesajEroare, numeComplet, profilul } from '../lib/format'
 import { Btn, Pill } from './ui'
 
 const INPUT = 'w-full rounded-[7px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent'
@@ -40,7 +40,7 @@ export default function TabContinut({ eveniment, inchis, session, onChanged }) {
     )
     const randuri = data || []
     const cuPersoana = randuri.filter((i) => i.persoane)
-    const nume = (i) => `${i.persoane.prenume} ${i.persoane.nume}`
+    const nume = (i) => numeComplet(i.persoane)
     setStare({
       total: randuri.length,
       deTrimis: cuPersoana.filter((i) => !i.trimis_la && !i.eroare_trimitere && i.persoane.abonat_invitatii && i.status_rsvp === 'in_asteptare').length,

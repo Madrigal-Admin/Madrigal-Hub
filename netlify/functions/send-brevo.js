@@ -234,7 +234,7 @@ export async function handler(event) {
   async function trimiteUna(inv) {
     const p = inv.persoane
     if (!p.email?.trim()) return { ok: false, eroare: 'Persoana nu are adresă de email.' }
-    const nume = `${p.prenume} ${p.nume}`
+    const nume = [p.prenume, p.nume].map((x) => String(x ?? '').trim()).filter(Boolean).join(' ')
     const rsvpLink = `${SITE_URL}/invitatii/?rsvp=${inv.token}`
     const dezabonareLink = `${SITE_URL}/invitatii/?dezabonare=${inv.token}`
     const valori = {

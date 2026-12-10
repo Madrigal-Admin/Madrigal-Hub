@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { fetchAll } from '../lib/fetchAll'
 import { useCategorii } from '../lib/useCategorii'
-import { mesajEroare } from '../lib/format'
+import { mesajEroare, numeComplet } from '../lib/format'
 import { Btn, FilterChip, Pill } from './ui'
 
 const AFISARE_INITIALA = 50
@@ -179,7 +179,7 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
                     }`}
                   >
                     <input type="checkbox" checked={!debifati.has(p.id)} onChange={() => toggleDebifat(p.id)} />
-                    <span className="truncate">{p.prenume} {p.nume}</span>
+                    <span className="truncate">{numeComplet(p)}</span>
                     <span className="truncate">{p.categorie}</span>
                     <span className="truncate">{p.email}</span>
                   </label>
@@ -242,7 +242,7 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
           <>
             {filtrati.slice(0, afisate).map((i) => {
               const stare = stareInvitat(i)
-              const nume = i.persoane ? `${i.persoane.prenume} ${i.persoane.nume}` : i.nume_complet_invitat
+              const nume = i.persoane ? numeComplet(i.persoane) : i.nume_complet_invitat
               const email = i.persoane?.email || i.email_invitat
               const detaliu =
                 i.sursa === 'solicitare'

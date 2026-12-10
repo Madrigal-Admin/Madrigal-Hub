@@ -62,3 +62,8 @@ export function randMeta(e, tipuri, angajati) {
   const tipNume = (e.eveniment_tipuri || []).map((x) => tipuri[x.tip_cod] || x.tip_cod)
   return { pm, tipNume }
 }
+
+// „Prenume Nume" — prenumele poate lipsi (de ex. o titulatură scrisă întreagă în câmpul Nume)
+export function numeComplet(p) {
+  return [p?.prenume, p?.nume].map((x) => String(x ?? '').trim()).filter(Boolean).join(' ')
+}

@@ -7,7 +7,7 @@ import { formatData } from '../lib/format'
 // câmpurile necunoscute rămân neschimbate
 function personalizeaza(text, info) {
   const valori = {
-    nume: info.nume_invitat || '',
+    nume: (info.nume_invitat || '').trim(),
     prenume: info.prenume || '',
     nume_familie: info.nume_familie || '',
     institutie: info.institutie || '',
@@ -91,7 +91,7 @@ export default function RsvpPage({ token }) {
           <p className="mt-4 whitespace-pre-line text-sm text-slate-600">{personalizeaza(info.mesaj_intro, info)}</p>
         ) : (
           <p className="mt-4 text-sm text-slate-600">
-            Bună, <strong>{info.nume_invitat}</strong>!
+            Bună, <strong>{(info.nume_invitat || '').trim()}</strong>!
           </p>
         )}
 

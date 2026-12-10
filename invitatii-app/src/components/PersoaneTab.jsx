@@ -4,6 +4,7 @@ import { Pencil, Trash2, Save, X as XIcon, Upload, Plus } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { fetchAll } from '../lib/fetchAll'
 import { useCategorii } from '../lib/useCategorii'
+import { numeComplet } from '../lib/format'
 import { PageHeader } from './ui'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -99,7 +100,7 @@ export default function PersoaneTab() {
 
     setSaving(false)
     if (error) {
-      setError(error.message.includes('duplicate') ? 'Există deja o persoană cu acest email.' : error.message)
+      setError(error.message.includes('duplicate') ? 'Există deja o persoană cu același nume și același email.' : error.message)
       return
     }
     cancelEdit()
@@ -153,9 +154,8 @@ export default function PersoaneTab() {
           />
         </div>
         <div>
-          <label className="block text-sm text-slate-600 mb-1">Prenume</label>
+          <label className="block text-sm text-slate-600 mb-1">Prenume <span className="text-slate-400">(opțional)</span></label>
           <input
-            required
             value={form.prenume}
             onChange={(e) => setForm({ ...form, prenume: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
@@ -293,7 +293,7 @@ export default function PersoaneTab() {
               {filtrate.map((p) => (
                 <tr key={p.id} className="border-t border-slate-100">
                   <td className="px-4 py-3">
-                    <p className="text-slate-800">{p.prenume} {p.nume}</p>
+                    <p className="text-slate-800">{numeComplet(p)}</p>
                     <p className="text-xs text-slate-400">{p.email}</p>
                   </td>
                   <td className="px-4 py-3 text-slate-500">{TITLURI[p.titlu] || '—'}</td>
@@ -381,7 +381,7 @@ function IstoricModal({ persoana, onClose }) {
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <div className="mb-1 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-slate-800">
-            {persoana.prenume} {persoana.nume}
+            {numeComplet(persoana)}
           </h3>
           <button onClick={onClose} className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100">
             <XIcon size={16} />
@@ -472,7 +472,7 @@ function ImportCsvModal({ categoriiActive, onClose, onImported }) {
       skipEmptyLines: true,
       transformHeader: (h) => h.trim().toLowerCase(),
       complete: (res) => {
-        const lipsa = CSV_COLOANE.filter((c) => c !== 'institutie' && c !== 'functie' && c !== 'categorie').filter(
+        const lipsa = CSV_COLOANE.filter((c) => c !== 'prenume' && c !== 'institutie' && c !== 'functie' && c !== 'categorie').filter(
           (c) => !res.meta.fields?.includes(c)
         )
         if (lipsa.length > 0) {
@@ -511,7 +511,7 @@ function ImportCsvModal({ categoriiActive, onClose, onImported }) {
     const payload = rows.map((r) => ({
       ...(areTitlu ? { titlu: titluDinText(r.titlu).valoare } : {}),
       nume: r.nume?.trim(),
-      prenume: r.prenume?.trim(),
+      prenume: r.prenume?.trim() || '',
       email: r.email?.trim(),
       institutie: r.institutie?.trim() || null,
       functie: r.functie?.trim() || null,
@@ -519,9 +519,23 @@ function ImportCsvModal({ categoriiActive, onClose, onImported }) {
       abonat_invitatii: true,
     }))
 
-    let error = null
-    for (let i = 0; i < payload.length && !error; i += 500) {
-      ;({ error } = await supabase.from('persoane').upsert(payload.slice(i, i + 500), { onConflict: 'email' }))
+    // O persoană = e-mail + nume + prenume (același e-mail poate fi folosit de mai multe persoane).
+    // Cele deja existente se actualizează, cele noi se adaugă; dubluri în fișier se păstrează o singură dată.
+    const cheie = (x) => [x.email, x.nume, x.prenume].map((v) => String(v ?? '').trim().toLowerCase()).join('|')
+    const { data: existente, error: eroareCitire } = await fetchAll((a, b) => supabase.from('persoane').select('id, nume, prenume, email').range(a, b))
+    let error = eroareCitire
+    if (!error) {
+      const idDupaCheie = new Map((existente || []).map((x) => [cheie(x), x.id]))
+      const dinFisier = new Map(payload.map((x) => [cheie(x), x]))
+      const deActualizat = []
+      const deAdaugat = []
+      for (const [k, x] of dinFisier) (idDupaCheie.has(k) ? deActualizat.push({ ...x, id: idDupaCheie.get(k) }) : deAdaugat.push(x))
+      for (let i = 0; i < deActualizat.length && !error; i += 500) {
+        ;({ error } = await supabase.from('persoane').upsert(deActualizat.slice(i, i + 500), { onConflict: 'id' }))
+      }
+      for (let i = 0; i < deAdaugat.length && !error; i += 500) {
+        ;({ error } = await supabase.from('persoane').insert(deAdaugat.slice(i, i + 500)))
+      }
     }
     setImporting(false)
 
@@ -544,7 +558,7 @@ function ImportCsvModal({ categoriiActive, onClose, onImported }) {
         </div>
 
         <p className="text-xs text-slate-500 mb-3">
-          Coloane necesare: <code>nume, prenume, email</code> (obligatorii), plus opțional{' '}
+          Coloane necesare: <code>nume, email</code> (obligatorii; coloana <code>prenume</code> trebuie să existe în fișier, dar poate fi goală), plus opțional{' '}
           <code>institutie, functie, categorie, titlu</code> (categoria trebuie să existe în Setări; titlu = Domnul sau Doamna; dacă fișierul are coloana „titlu", ea înlocuiește valoarea existentă). Persoanele cu email deja existent se actualizează, nu se
           duplică.
         </p>
