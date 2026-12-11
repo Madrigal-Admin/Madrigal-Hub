@@ -33,6 +33,9 @@ export default function ApprovalsTab() {
   const [editError, setEditError] = useState('')
   const [docBusyId, setDocBusyId] = useState(null)
   const [docErrorId, setDocErrorId] = useState(null)
+  const [cancelId, setCancelId] = useState(null) // cererea pentru care se cere confirmarea anulării
+  const [cancelReason, setCancelReason] = useState('')
+  const [cancelError, setCancelError] = useState('')
 
   useEffect(() => {
     load()
@@ -97,6 +100,26 @@ export default function ApprovalsTab() {
       .update({ status: 'approved', reviewed_at: new Date().toISOString(), deduction })
       .eq('id', request.id)
 
+    await load()
+    setBusyId(null)
+  }
+
+  // Anulează o cerere deja aprobată: rămâne în istoric (cu motiv), dar nu mai scade din sold
+  // și nu mai apare în nicio listă de concedii aprobate. Zilele se întorc automat în sold.
+  async function anuleaza(r) {
+    setBusyId(r.id)
+    setCancelError('')
+    const { error } = await supabase
+      .from('leave_requests')
+      .update({ status: 'cancelled', cancelled_at: new Date().toISOString(), cancel_reason: cancelReason.trim() || null })
+      .eq('id', r.id)
+    if (error) {
+      setCancelError('Nu am putut anula cererea: ' + error.message)
+      setBusyId(null)
+      return
+    }
+    setCancelId(null)
+    setCancelReason('')
     await load()
     setBusyId(null)
   }
@@ -190,7 +213,7 @@ export default function ApprovalsTab() {
 
   const submitted = requests.filter((r) => r.status === 'submitted')
   const pending = requests.filter((r) => r.status === 'pending')
-  const history = requests.filter((r) => r.status === 'approved' || r.status === 'rejected')
+  const history = requests.filter((r) => r.status === 'approved' || r.status === 'rejected' || r.status === 'cancelled')
 
   function RequestMeta({ r }) {
     return (
@@ -338,9 +361,9 @@ export default function ApprovalsTab() {
                     {formatDate(r.start_date)} → {formatDate(r.end_date)} · {r.working_days} zile
                   </span>
                   <span
-                    className={isApproved ? 'font-medium text-emerald-700' : 'font-medium text-rose-600'}
+                    className={isApproved ? 'font-medium text-emerald-700' : r.status === 'cancelled' ? 'font-medium text-slate-500' : 'font-medium text-rose-600'}
                   >
-                    {isApproved ? 'Aprobată' : 'Respinsă'}
+                    {isApproved ? 'Aprobată' : r.status === 'cancelled' ? 'Anulată' : 'Respinsă'}
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-slate-400">
@@ -354,6 +377,12 @@ export default function ApprovalsTab() {
                   </p>
                 )}
                 {r.reason && <p className="mt-1 text-xs italic text-slate-400">„{r.reason}”</p>}
+                {r.status === 'cancelled' && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    Anulată{r.cancelled_at ? ` pe ${formatDate(r.cancelled_at)}` : ''}
+                    {r.cancel_reason ? ` · Motiv: ${r.cancel_reason}` : ''} · zilele au revenit în sold
+                  </p>
+                )}
 
                 {isApproved && !isEditing && (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -377,6 +406,43 @@ export default function ApprovalsTab() {
                       <Pencil size={12} /> Editează distribuția
                     </button>
                     <DocxButton r={r} />
+                    <button
+                      onClick={() => { setCancelId(r.id); setCancelReason(''); setCancelError('') }}
+                      disabled={busyId === r.id}
+                      className="flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-rose-600 hover:bg-rose-50 focus-ring disabled:opacity-50"
+                    >
+                      <X size={12} /> Anulează cererea
+                    </button>
+                  </div>
+                )}
+                {isApproved && !isEditing && cancelId === r.id && (
+                  <div className="mt-2 rounded-lg border border-rose-200 bg-rose-50 p-3">
+                    <p className="text-xs text-rose-800">
+                      Anulezi cererea lui <strong>{r.employee_name}</strong> ({formatDate(r.start_date)} → {formatDate(r.end_date)}, {r.working_days} zile)?
+                      Cererea rămâne în istoric ca „Anulată”, iar zilele revin în soldul angajatului. Poți depune apoi o cerere nouă.
+                    </p>
+                    <input
+                      value={cancelReason}
+                      onChange={(e) => setCancelReason(e.target.value)}
+                      placeholder="Motiv (opțional), ex: angajat selectat greșit"
+                      className="mt-2 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring"
+                    />
+                    {cancelError && <p className="mt-1 text-xs text-rose-700">{cancelError}</p>}
+                    <div className="mt-2 flex gap-2">
+                      <button
+                        onClick={() => anuleaza(r)}
+                        disabled={busyId === r.id}
+                        className="rounded-full bg-rose-600 px-3 py-1 text-xs font-medium text-white hover:bg-rose-700 focus-ring disabled:opacity-50"
+                      >
+                        {busyId === r.id ? 'Se anulează…' : 'Da, anulează cererea'}
+                      </button>
+                      <button
+                        onClick={() => setCancelId(null)}
+                        className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-white focus-ring"
+                      >
+                        Renunță
+                      </button>
+                    </div>
                   </div>
                 )}
                 {isApproved && !isEditing && docErrorId === r.id && (
