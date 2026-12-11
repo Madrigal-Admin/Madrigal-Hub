@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, X, Pencil, Save, X as XIcon, Plus, ChevronDown, FileDown, ArrowRight } from 'lucide-react'
+import { Check, X, Pencil, Save, X as XIcon, Plus, ChevronDown, FileDown, ArrowRight, Search, Download, FileText } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
 import {
   formatDate,
@@ -10,12 +10,37 @@ import {
   aniDinDeduction,
   etichetaContract,
   countLeaveDays,
+  calculateBalance,
   TYPES_THAT_DEDUCT_BALANCE,
   LEAVE_TYPES,
   STATUS_LABELS_ADMIN,
   DOCX_AVAILABLE_STATUSES,
 } from '../../lib/leaveCalculations'
-import { downloadFilledLeaveRequestDocx, templateSupportsType } from '../../lib/generateLeaveDocx'
+import {
+  downloadFilledLeaveRequestDocx,
+  downloadLeaveRequestsZip,
+  downloadLeaveRequestsMergedDocx,
+  templateSupportsType,
+} from '../../lib/generateLeaveDocx'
+
+// căutare fără diacritice și fără majuscule
+function norm(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[șşȘŞ]/g, 's')
+    .replace(/[țţȚŢ]/g, 't')
+    .toLowerCase()
+}
+
+const SORTARI = [
+  ['start_desc', 'Început concediu (recente întâi)'],
+  ['start_asc', 'Început concediu (vechi întâi)'],
+  ['nume', 'Nume A→Z'],
+  ['creat_desc', 'Data trimiterii (recente întâi)'],
+]
+
+const FILTRE_GOALE = { q: '', status: '', tip: '', dept: '', deLa: '', panaLa: '', sort: 'start_desc' }
 
 const now = new Date()
 const CURRENT_YEAR = now.getFullYear()
@@ -36,6 +61,16 @@ export default function ApprovalsTab() {
   const [cancelId, setCancelId] = useState(null) // cererea pentru care se cere confirmarea anulării
   const [cancelReason, setCancelReason] = useState('')
   const [cancelError, setCancelError] = useState('')
+  const [editCtx, setEditCtx] = useState(null) // date pentru soldurile afișate la editarea distribuției
+  const [filtre, setFiltre] = useState(FILTRE_GOALE)
+  const [selectate, setSelectate] = useState(() => new Set())
+  const [bulkBusy, setBulkBusy] = useState('')
+  const [bulkError, setBulkError] = useState('')
+
+  // la orice schimbare de filtre se golește selecția, ca să nu descarci cereri pe care nu le mai vezi
+  useEffect(() => {
+    setSelectate(new Set())
+  }, [filtre])
 
   useEffect(() => {
     load()
@@ -145,9 +180,26 @@ export default function ApprovalsTab() {
     )
   }
 
+  // Soldurile disponibile pentru redistribuire = soldul calculat fără această cerere
+  // (zilele ei se pun la loc, ca să vezi cât poți muta între ani).
+  async function incarcaSolduri(r) {
+    setEditCtx({ id: r.id, loading: true })
+    const [{ data: employee }, { data: alte }, { data: recs }] = await Promise.all([
+      supabase
+        .from('angajati')
+        .select('*, hr_profil_angajat(*), hr_contracte(*, attribution:attributions(name))')
+        .eq('id', r.angajat_id)
+        .maybeSingle(),
+      supabase.from('leave_requests').select('*').eq('angajat_id', r.angajat_id).eq('status', 'approved').neq('id', r.id),
+      supabase.from('overtime_recoveries').select('*').eq('angajat_id', r.angajat_id),
+    ])
+    setEditCtx({ id: r.id, loading: false, employee, alte: alte || [], recs: recs || [] })
+  }
+
   function startEdit(r) {
     setEditingId(r.id)
     setEditError('')
+    incarcaSolduri(r)
     const emp = employees.find((e) => e.id === r.angajat_id)
     const principalId = getContractPrincipal(emp)?.id
     const d = r.deduction || {}
@@ -161,6 +213,22 @@ export default function ApprovalsTab() {
       }
     }
     setEditForm({ recoveries: d.recoveries || 0, contracte })
+  }
+
+  async function descarcaSelectate(fel) {
+    setBulkError('')
+    setBulkBusy(fel)
+    try {
+      const items = requests
+        .filter((r) => selectate.has(r.id))
+        .sort((a, b) => (a.employee_name || '').localeCompare(b.employee_name || '', 'ro'))
+        .map((r) => ({ request: r, employee: employees.find((e) => e.id === r.angajat_id) }))
+      if (fel === 'zip') await downloadLeaveRequestsZip(items)
+      else await downloadLeaveRequestsMergedDocx(items)
+    } catch (err) {
+      setBulkError('Nu am putut genera documentele. Încearcă din nou.')
+    }
+    setBulkBusy('')
   }
 
   function cancelEdit() {
@@ -214,6 +282,43 @@ export default function ApprovalsTab() {
   const submitted = requests.filter((r) => r.status === 'submitted')
   const pending = requests.filter((r) => r.status === 'pending')
   const history = requests.filter((r) => r.status === 'approved' || r.status === 'rejected' || r.status === 'cancelled')
+  const deptDe = (r) => employees.find((e) => e.id === r.angajat_id)?.department?.name || ''
+  const departamente = [...new Set(employees.map((e) => e.department?.name).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, 'ro')
+  )
+  const qn = norm(filtre.q.trim())
+  const istoricAfisat = history
+    .filter((r) => {
+      if (qn && !norm(`${r.employee_name} ${r.reason || ''} ${r.cancel_reason || ''}`).includes(qn)) return false
+      if (filtre.status && r.status !== filtre.status) return false
+      if (filtre.tip && r.leave_type !== filtre.tip) return false
+      if (filtre.dept && deptDe(r) !== filtre.dept) return false
+      if (filtre.deLa && r.end_date < filtre.deLa) return false
+      if (filtre.panaLa && r.start_date > filtre.panaLa) return false
+      return true
+    })
+    .sort((a, b) => {
+      if (filtre.sort === 'start_asc') return (a.start_date || '').localeCompare(b.start_date || '')
+      if (filtre.sort === 'nume') return (a.employee_name || '').localeCompare(b.employee_name || '', 'ro')
+      if (filtre.sort === 'creat_desc') return (b.created_at || '').localeCompare(a.created_at || '')
+      return (b.start_date || '').localeCompare(a.start_date || '')
+    })
+  const selectabila = (r) => r.status === 'approved' && templateSupportsType(r.leave_type)
+  const selectabileAfisate = istoricAfisat.filter(selectabila)
+  const toateBifate = selectabileAfisate.length > 0 && selectabileAfisate.every((r) => selectate.has(r.id))
+  const filtreActive = Object.keys(FILTRE_GOALE).some((k) => k !== 'sort' && filtre[k])
+  const setF = (k) => (e) => setFiltre((f) => ({ ...f, [k]: e.target.value }))
+  function comuta(id) {
+    setSelectate((prev) => {
+      const n = new Set(prev)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
+  }
+  function comutaToate() {
+    setSelectate(toateBifate ? new Set() : new Set(selectabileAfisate.map((r) => r.id)))
+  }
 
   function RequestMeta({ r }) {
     return (
@@ -330,8 +435,127 @@ export default function ApprovalsTab() {
 
       <section>
         <h3 className="mb-3 font-display text-lg font-semibold text-ink">Istoric</h3>
+
+        <div className="mb-3 rounded-xl border border-slate-200 bg-white p-3">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="block lg:col-span-2">
+              <span className="mb-1 block text-[11px] font-medium text-slate-600">Caută</span>
+              <span className="relative block">
+                <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={filtre.q}
+                  onChange={setF('q')}
+                  placeholder="Nume angajat sau motiv"
+                  className="w-full rounded-lg border border-slate-300 py-1.5 pl-8 pr-2 text-sm focus-ring"
+                />
+              </span>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-medium text-slate-600">Status</span>
+              <select value={filtre.status} onChange={setF('status')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
+                <option value="">Toate</option>
+                <option value="approved">Aprobată</option>
+                <option value="rejected">Respinsă</option>
+                <option value="cancelled">Anulată</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-medium text-slate-600">Tip</span>
+              <select value={filtre.tip} onChange={setF('tip')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
+                <option value="">Toate</option>
+                {LEAVE_TYPES.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-medium text-slate-600">Perioadă de la</span>
+              <input type="date" value={filtre.deLa} onChange={setF('deLa')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring" />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-medium text-slate-600">până la</span>
+              <input type="date" value={filtre.panaLa} onChange={setF('panaLa')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring" />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-medium text-slate-600">Departament</span>
+              <select value={filtre.dept} onChange={setF('dept')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
+                <option value="">Toate</option>
+                {departamente.map((d) => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-medium text-slate-600">Sortare</span>
+              <select value={filtre.sort} onChange={setF('sort')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
+                {SORTARI.map(([v, l]) => (
+                  <option key={v} value={v}>{l}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={toateBifate}
+                onChange={comutaToate}
+                disabled={selectabileAfisate.length === 0}
+                className="h-4 w-4 rounded border-slate-300"
+              />
+              Selectează toate cererile aprobate afișate ({selectabileAfisate.length})
+            </label>
+            <span className="flex items-center gap-3">
+              Afișate {istoricAfisat.length} din {history.length}
+              {filtreActive && (
+                <button
+                  onClick={() => setFiltre((f) => ({ ...FILTRE_GOALE, sort: f.sort }))}
+                  className="flex items-center gap-1 rounded-full px-2 py-0.5 font-medium text-brand-600 hover:bg-brand-50 focus-ring"
+                >
+                  <XIcon size={12} /> Resetează filtrele
+                </button>
+              )}
+            </span>
+          </div>
+        </div>
+
+        {selectate.size > 0 && (
+          <div className="sticky top-2 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-800">
+            <span className="font-medium">
+              {selectate.size === 1 ? '1 cerere selectată' : `${selectate.size} cereri selectate`}
+            </span>
+            <span className="flex-1" />
+            <button
+              onClick={() => descarcaSelectate('zip')}
+              disabled={!!bulkBusy}
+              className="flex items-center gap-1 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50 focus-ring"
+            >
+              <Download size={13} /> {bulkBusy === 'zip' ? 'Se generează…' : 'Descarcă cererile (.zip)'}
+            </button>
+            <button
+              onClick={() => descarcaSelectate('doc')}
+              disabled={!!bulkBusy}
+              className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-100 disabled:opacity-50 focus-ring"
+            >
+              <FileText size={13} /> {bulkBusy === 'doc' ? 'Se generează…' : 'Un singur document Word'}
+            </button>
+            <button
+              onClick={() => setSelectate(new Set())}
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-white focus-ring"
+            >
+              Golește selecția
+            </button>
+            {bulkError && <p className="w-full text-xs text-rose-600">{bulkError}</p>}
+          </div>
+        )}
+
+        {istoricAfisat.length === 0 && (
+          <p className="text-sm text-slate-500">
+            {history.length === 0 ? 'Nu există încă cereri în istoric.' : 'Nicio cerere nu se potrivește filtrelor.'}
+          </p>
+        )}
         <div className="space-y-2">
-          {history.map((r) => {
+          {istoricAfisat.map((r) => {
             const isApproved = r.status === 'approved'
             const isEditing = editingId === r.id
             const d = r.deduction || {}
@@ -356,9 +580,22 @@ export default function ApprovalsTab() {
             return (
               <div key={r.id} className="rounded-xl border border-slate-200 bg-white p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span>
+                  <span className="flex items-start gap-2">
+                    {selectabila(r) ? (
+                      <input
+                        type="checkbox"
+                        checked={selectate.has(r.id)}
+                        onChange={() => comuta(r.id)}
+                        aria-label={`Selectează cererea lui ${r.employee_name}`}
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300"
+                      />
+                    ) : (
+                      <span className="inline-block h-4 w-4 shrink-0" />
+                    )}
+                    <span>
                     <span className="font-medium text-ink">{r.employee_name}</span> — {r.leave_type} ·{' '}
                     {formatDate(r.start_date)} → {formatDate(r.end_date)} · {r.working_days} zile
+                    </span>
                   </span>
                   <span
                     className={isApproved ? 'font-medium text-emerald-700' : r.status === 'cancelled' ? 'font-medium text-slate-500' : 'font-medium text-rose-600'}
@@ -449,14 +686,47 @@ export default function ApprovalsTab() {
                   <p className="mt-1 text-xs text-rose-600">Nu am putut genera documentul. Încearcă din nou.</p>
                 )}
 
-                {isApproved && isEditing && (
+                {isApproved && isEditing && (() => {
+                  // soldurile disponibile pentru redistribuire (fără zilele acestei cereri)
+                  const ctx = editCtx && editCtx.id === r.id && !editCtx.loading && editCtx.employee ? editCtx : null
+                  const soldContract = (cid) =>
+                    ctx
+                      ? calculateBalance(
+                          ctx.employee,
+                          ctx.alte,
+                          ctx.recs,
+                          new Date(),
+                          getContracte(ctx.employee).find((c) => c.id === cid) || null
+                        )
+                      : null
+                  const soldPrincipal = ctx ? calculateBalance(ctx.employee, ctx.alte, ctx.recs) : null
+                  const r1 = (n) => Math.round(n * 10) / 10
+                  const recFolosite = Number(editForm.recoveries) || 0
+                  let peMinus = soldPrincipal ? soldPrincipal.recoveries - recFolosite < 0 : false
+                  const Disponibil = ({ valoare }) =>
+                    ctx ? <span className="font-normal text-slate-500"> (disponibil {r1(valoare)})</span> : null
+                  const RamanDupa = ({ disponibil, folosit }) => {
+                    if (!ctx) return null
+                    const rest = r1(disponibil - (Number(folosit) || 0))
+                    return (
+                      <p className={`mt-0.5 text-[11px] ${rest < 0 ? 'font-medium text-rose-600' : 'text-slate-500'}`}>
+                        rămân după: {rest}
+                      </p>
+                    )
+                  }
+                  return (
                   <div className="mt-3 rounded-lg border border-brand-200 bg-brand-50 p-3">
+                    {editCtx && editCtx.id === r.id && editCtx.loading && (
+                      <p className="mb-2 text-[11px] text-slate-500">Se calculează soldurile disponibile…</p>
+                    )}
                     <p className="mb-2 text-xs text-brand-800">
                       Recuperările se scad o singură dată. Pentru fiecare contract, recuperările + zilele
                       din ani trebuie să dea exact {r.working_days} zile.
                     </p>
                     <div className="mb-3 max-w-[10rem]">
-                      <label className="mb-1 block text-[11px] font-medium text-slate-600">Recuperări</label>
+                      <label className="mb-1 block whitespace-nowrap text-[11px] font-medium text-slate-600">
+                        Recuperări{soldPrincipal && <Disponibil valoare={soldPrincipal.recoveries} />}
+                      </label>
                       <input
                         type="number"
                         step="0.5"
@@ -464,9 +734,15 @@ export default function ApprovalsTab() {
                         onChange={(e) => setEditForm({ ...editForm, recoveries: e.target.value })}
                         className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring"
                       />
+                      {soldPrincipal && <RamanDupa disponibil={soldPrincipal.recoveries} folosit={recFolosite} />}
                     </div>
                     {Object.keys(editForm.contracte).map((cid) => {
                       const contract = contracteEmp.find((c) => c.id === cid)
+                      const sold = soldContract(cid)
+                      const v = editForm.contracte[cid]
+                      const total = r1(recFolosite + (Number(v.y2) || 0) + (Number(v.y1) || 0) + (Number(v.y) || 0))
+                      const ok = Math.abs(total - Number(r.working_days)) < 0.01
+                      if (sold && ['y2', 'y1', 'y'].some((k) => sold[k] - (Number(v[k]) || 0) < 0)) peMinus = true
                       return (
                         <div key={cid} className="mb-3">
                           {multipleContracte && (
@@ -479,7 +755,10 @@ export default function ApprovalsTab() {
                               ['y', `Anul ${YEAR_Y} (curent)`],
                             ].map(([key, label]) => (
                               <div key={key}>
-                                <label className="mb-1 block text-[11px] font-medium text-slate-600">{label}</label>
+                                <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                                  {label}
+                                  {sold && <Disponibil valoare={sold[key]} />}
+                                </label>
                                 <input
                                   type="number"
                                   step="0.5"
@@ -495,12 +774,22 @@ export default function ApprovalsTab() {
                                   }
                                   className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring"
                                 />
+                                {sold && <RamanDupa disponibil={sold[key]} folosit={v[key]} />}
                               </div>
                             ))}
                           </div>
+                          <p className={`mt-1 text-xs font-medium ${ok ? 'text-emerald-700' : 'text-rose-600'}`}>
+                            Total: {total} din {r.working_days} zile
+                          </p>
                         </div>
                       )
                     })}
+                    {peMinus && (
+                      <p className="mt-2 rounded-lg bg-amber-100 px-2 py-1.5 text-xs text-amber-800">
+                        Atenție: depășești soldul disponibil la cel puțin un câmp (apare cu roșu „rămân după”).
+                        Poți salva, iar soldul va ieși pe minus.
+                      </p>
+                    )}
                     {editError && <p className="mt-2 text-xs text-rose-600">{editError}</p>}
                     <div className="mt-3 flex gap-2">
                       <button
@@ -518,7 +807,8 @@ export default function ApprovalsTab() {
                       </button>
                     </div>
                   </div>
-                )}
+                  )
+                })()}
               </div>
             )
           })}
