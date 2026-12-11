@@ -31,10 +31,19 @@ export const CERTIFICATE_STATUS_STYLES = {
   issued: 'bg-emerald-100 text-emerald-800 border-emerald-200',
 }
 
+// Citește o dată de forma „2027-01-06" ca zi LOCALĂ (miezul nopții din România).
+// Atenție: new Date('2027-01-06') o citește ca miezul nopții UTC (02:00 la noi), iar comparațiile pe zile
+// ratau prima zi a fiecărei sărbători legale. Folosește mereu această funcție pentru date fără oră.
+function parseZi(v) {
+  if (v instanceof Date) return new Date(v.getFullYear(), v.getMonth(), v.getDate())
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v ?? ''))
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(v)
+}
+
 // Calculează numărul de zile lucrătoare (luni-vineri) dintre două date, inclusiv.
 export function countWorkingDays(startDate, endDate) {
-  const start = new Date(startDate)
-  const end = new Date(endDate)
+  const start = parseZi(startDate)
+  const end = parseZi(endDate)
   if (isNaN(start) || isNaN(end) || end < start) return 0
 
   let count = 0
@@ -50,10 +59,10 @@ export function countWorkingDays(startDate, endDate) {
 // Calculează numărul de zile CALENDARISTICE (toate, inclusiv weekend) dintre
 // două date, inclusiv — folosit pentru concediul medical.
 export function countCalendarDays(startDate, endDate) {
-  const start = new Date(startDate)
-  const end = new Date(endDate)
+  const start = parseZi(startDate)
+  const end = parseZi(endDate)
   if (isNaN(start) || isNaN(end) || end < start) return 0
-  return Math.round((end - start) / 86400000) + 1
+  return Math.round((end - start) / 86400000) + 1 // (după tăierea orei, ora de vară nu schimbă rezultatul)
 }
 
 function isSameOrBetween(date, start, end) {
@@ -63,8 +72,8 @@ function isSameOrBetween(date, start, end) {
 
 function isLegalHoliday(date, legalHolidays) {
   return (legalHolidays || []).some((h) => {
-    const start = new Date(h.start_date)
-    const end = new Date(h.end_date)
+    const start = parseZi(h.start_date)
+    const end = parseZi(h.end_date)
     return isSameOrBetween(date, start, end)
   })
 }
@@ -80,8 +89,8 @@ function isLegalHoliday(date, legalHolidays) {
 export function countLeaveDays(leaveType, startDate, endDate, legalHolidays = []) {
   if (leaveType === 'Medical') return countCalendarDays(startDate, endDate)
 
-  const start = new Date(startDate)
-  const end = new Date(endDate)
+  const start = parseZi(startDate)
+  const end = parseZi(endDate)
   if (isNaN(start) || isNaN(end) || end < start) return 0
 
   let count = 0
