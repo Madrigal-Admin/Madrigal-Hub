@@ -10,6 +10,7 @@ import CampuriSolicitare from './CampuriSolicitare'
 import { COD_EV, construiestePerechi, locatieEveniment, titluAuto, valideazaCampuri } from '../../lib/taskuri/solicitari'
 import { numeAfisat } from '../../lib/taskuri/persoane'
 import DataInput from '@shared/DataInput'
+import { ChecklistNou } from './Checklist'
 
 const TITLU_PRIORITATE = { mica: 'Mică', medie: 'Medie', mare: 'Mare' }
 
@@ -62,6 +63,7 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
     prioritate: 'medie',
     link_document: '',
     tag: '',
+    pasi: [], // checklist (texte), salvat după crearea taskului
   }))
   const baza = useRef(JSON.stringify(f)).current
   const [schimbaGrup, setSchimbaGrup] = useState(false)
@@ -226,11 +228,16 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
       const { error: err2 } = await supabase.from('tsk_colaboratori').insert(f.colaboratori.map((angajat_id) => ({ task_id: id, angajat_id })))
       if (err2) { setBusy(false); await onSaved(); return setError('Taskul s-a salvat, dar colaboratorii nu: ' + mesajEroare(err2, 'eroare necunoscută')) }
     }
+    // checklist
+    if (f.pasi.length) {
+      const { error: err3 } = await supabase.from('tsk_task_pasi').insert(f.pasi.map((text, i) => ({ task_id: id, text, ordine: i + 1 })))
+      if (err3) { setBusy(false); await onSaved(); return setError('Taskul s-a salvat, dar checklistul nu: ' + mesajEroare(err3, 'eroare necunoscută')) }
+    }
     if (altul) {
       await ctx.reload()
       setBusy(false)
       setMesajOk(`Taskul „${date.titlu.length > 50 ? `${date.titlu.slice(0, 50)}…` : date.titlu}" a fost salvat. Poți adăuga altul.`)
-      setF((p) => ({ ...p, titlu: '', descriere: '', link_document: '', titluManual: false }))
+      setF((p) => ({ ...p, titlu: '', descriere: '', link_document: '', pasi: [], titluManual: false }))
       setTimeout(() => titluRef.current?.focus(), 0)
       return
     }
@@ -392,7 +399,7 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
             <div>
               <button type="button" aria-expanded={detaliiDeschise} onClick={() => setDetalii((v) => !v)} className="inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#44464B] hover:text-[#26282D]">
                 <span aria-hidden="true" className="text-[#767A82]">{detaliiDeschise ? '▾' : '▸'}</span> Mai multe detalii
-                <span className="hidden font-normal text-[#767A82] sm:inline">· tag, descriere, link, colaboratori</span>
+                <span className="hidden font-normal text-[#767A82] sm:inline">· tag, descriere, checklist, link, colaboratori</span>
               </button>
               {detaliiDeschise && (
                 <div className="mt-3 space-y-4 rounded-[10px] border border-[#ECEDEF] bg-[#FBFBFC] p-3.5">
@@ -405,6 +412,7 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
                     <label className={labelCls}>Descriere</label>
                     <textarea className={inputCls} rows={3} value={f.descriere} onChange={(e) => set('descriere', e.target.value)} />
                   </div>
+                  <ChecklistNou pasi={f.pasi} setPasi={(v) => set('pasi', v)} />
                   <div>
                     <label className={labelCls}>Link către document (opțional)</label>
                     <input className={inputCls} placeholder="https://…" value={f.link_document} onChange={(e) => set('link_document', e.target.value)} />

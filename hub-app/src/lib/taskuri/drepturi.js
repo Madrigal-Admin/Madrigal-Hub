@@ -18,6 +18,15 @@ export function construiesteCtx(date, me, rol) {
   const colabDupaTask = {}
   for (const c of date.colaboratori) (colabDupaTask[c.task_id] ||= []).push(c.angajat_id)
 
+  // Checklist (pași) pe task, în ordine
+  const pasiDupaTask = {}
+  for (const p of date.pasi || []) (pasiDupaTask[p.task_id] ||= []).push(p)
+  for (const l of Object.values(pasiDupaTask)) l.sort((a, b) => a.ordine - b.ordine || (a.created_at || '').localeCompare(b.created_at || ''))
+  const progresPasi = (t) => {
+    const l = pasiDupaTask[t.id]
+    return l?.length ? { gata: l.filter((p) => p.bifat).length, total: l.length } : null
+  }
+
   const comportament = (evId) => statusMap[evMap[evId]?.status]?.comportament
   const evenimentAnulat = (evId) => comportament(evId) === 'anulat'
   const pmLaEveniment = (evId) => !!evMap[evId]?.pm.includes(me.id)
@@ -49,6 +58,9 @@ export function construiesteCtx(date, me, rol) {
   const poateSchimbaStatus = (t) =>
     t.tip === 'solicitare' ? admin || t.responsabil_id === me.id || !!(t.grup_id && grupuriCoordonate.has(t.grup_id)) :
     poateGestiona(t) || t.responsabil_id === me.id || (colabDupaTask[t.id] || []).includes(me.id)
+  // checklist: structura o modifică cine poate modifica taskul; bifează cine poate schimba statusul (fără taskurile Media)
+  const poateEditaPasi = (t) => t.tip !== 'solicitare' && poateGestiona(t) && !evenimentAnulat(t.eveniment_id)
+  const poateBifaPasi = (t) => t.tip !== 'solicitare' && poateSchimbaStatus(t) && !evenimentAnulat(t.eveniment_id)
   const inghetat = (t) => t.tip === 'eveniment' && evenimentAnulat(t.eveniment_id) && t.status === 'anulat'
 
   const taskuriMele = date.taskuri.filter(
@@ -67,6 +79,7 @@ export function construiesteCtx(date, me, rol) {
     colabDupaTask, comportament, evenimentAnulat, pmLaEveniment,
     categMap, categorieTip, responsabiliCategorie, poateCreaSolicitare, categoriiActive, campuriCategorie, eticheta, poateAnula,
     poateGestiona, poateDelega, poateSchimbaStatus, inghetat,
+    pasiDupaTask, progresPasi, poateEditaPasi, poateBifaPasi,
     taskuriMele, taskuriDepartament, inAfara,
     nume: (id) => angajatiMap[id]?.nume_complet || '—',
     // angajații activi care au acces la Taskuri (doar ei pot primi taskuri)

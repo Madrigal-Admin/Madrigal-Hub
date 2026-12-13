@@ -3,9 +3,10 @@ import { Bell, Pencil, Trash2, Plus, Save, X as XIcon, Settings } from 'lucide-r
 import { supabase } from '../supabaseClient'
 import ListEditorModal from './ListEditorModal'
 import DataInput from '@shared/DataInput'
+import { aziIso } from '@shared/dataLocala'
 
 const EMPTY_FORM = { categorie_id: '', locatie_id: '', denumire: '', data_ultima_verificare: '', data_urmatoarea_verificare: '' }
-const AZI = new Date().toISOString().slice(0, 10)
+const AZI = aziIso()
 
 function inFereastra(dataStr, days = 30) {
   if (!dataStr) return false

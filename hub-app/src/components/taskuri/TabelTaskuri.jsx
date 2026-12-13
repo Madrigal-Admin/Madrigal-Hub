@@ -1,4 +1,5 @@
 import { EtichetaNou } from './EtichetaNou'
+import { ProgresPasi } from './Checklist'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, ChevronsUpDown, Columns3, MoreHorizontal } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
@@ -276,7 +277,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
         {/* telefon: card compact */}
         <div className="border-t border-[#F0F0F2] px-4 py-2 sm:hidden">
           <div className="flex items-start justify-between gap-3">
-            <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} className={`text-left text-[13px] font-semibold leading-snug ${doarCitire ? 'cursor-default' : 'hover:underline'} ${inchis ? 'text-[#767A82] line-through' : 'text-[#26282D]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu}</button>
+            <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} className={`text-left text-[13px] font-semibold leading-snug ${doarCitire ? 'cursor-default' : 'hover:underline'} ${inchis ? 'text-[#767A82] line-through' : 'text-[#26282D]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu} <ProgresPasi ctx={ctx} t={t} /></button>
             <span className={`shrink-0 text-[13px] font-bold ${esteIntarziat(t) ? 'text-[#C4352B]' : 'text-[#26282D]'}`}>{t.termen ? formatTermen(t.termen) : '—'}</span>
           </div>
           <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -290,6 +291,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
           <div>{dd}</div>
           <div className="flex min-w-0 items-center gap-2">
             <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} title={t.titlu} className={`block min-w-0 truncate text-left text-[13px] font-medium ${doarCitire ? 'cursor-default' : 'hover:underline'} ${inchis ? 'text-[#767A82] line-through' : 'text-[#26282D]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu}</button>
+            <ProgresPasi ctx={ctx} t={t} />
             <span className="flex shrink-0 items-center gap-1 empty:hidden"><Eticheta t={t} ctx={ctx} arataEveniment={arataEveniment} arataTag={!coloane.tag && !coloaneFixe} /></span>
           </div>
           {vizibile.map((k) => (

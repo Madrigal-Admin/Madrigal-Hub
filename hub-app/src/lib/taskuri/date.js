@@ -22,6 +22,8 @@ export async function incarcaTaskuri() {
     toateOpt('tsk_categorii', 'ordine'),
     toateOpt('tsk_sabloane_campuri', 'ordine'),
   ])
+  // Checklistul din taskuri (migrarea 32). Dacă migrarea nu e rulată încă, lista rămâne goală.
+  const pasi = await toateOpt('tsk_task_pasi', 'id')
   const [angajati, grupuri, membri, evenimente, statusuri, taskuri, colaboratori, sectiuni, itemi, acces, necitite] =
     await Promise.all([
       toate('angajati', 'id, nume_complet, activ', 'nume_complet'),
@@ -45,6 +47,7 @@ export async function incarcaTaskuri() {
   } catch { /* migrarea 24 încă nerulată */ }
   return {
     inAfara,
+    pasi,
     categorii,
     sabloane,
     angajati,

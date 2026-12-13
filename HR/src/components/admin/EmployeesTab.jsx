@@ -4,6 +4,7 @@ import { supabase } from '../../supabaseClient'
 import { getHrProfil, getContracte, getContractPrincipal, etichetaContract } from '../../lib/leaveCalculations'
 import { calculateVechime } from '../../lib/vechimeCalculations'
 import DataInput from '@shared/DataInput'
+import { aziIso } from '@shared/dataLocala'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -1108,7 +1109,7 @@ function ActeAditionale({ angajat, profil, contracte, etichetaDraft, attribution
   const [istoric, setIstoric] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
-  const [data, setData] = useState(new Date().toISOString().slice(0, 10))
+  const [data, setData] = useState(aziIso())
   const [numarAct, setNumarAct] = useState('')
   const [prelungireDe, setPrelungireDe] = useState('')
   const [selectate, setSelectate] = useState({})

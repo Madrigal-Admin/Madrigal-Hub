@@ -62,6 +62,7 @@ const ETICHETE_STATUS = { de_facut: 'De făcut', in_lucru: 'În lucru', terminat
 function descrie(r, ctx) {
   const cine = r.angajat_id ? ctx.nume(r.angajat_id) : 'Sistemul'
   const resp = (v) => (v ? ctx.nume(v) : 'fără responsabil')
+  if (r.camp === 'pas') return [cine, 'a bifat pasul', r.valoare_noua]
   if (r.camp === 'status') return [cine, 'a schimbat statusul', `${ETICHETE_STATUS[r.valoare_veche] || r.valoare_veche} → ${ETICHETE_STATUS[r.valoare_noua] || r.valoare_noua}`]
   if (r.camp === 'termen') return [cine, 'a schimbat termenul', `${r.valoare_veche ? formatData(r.valoare_veche) : 'fără termen'} → ${r.valoare_noua ? formatData(r.valoare_noua) : 'fără termen'}`]
   return [cine, 'a schimbat responsabilul', `${resp(r.valoare_veche)} → ${resp(r.valoare_noua)}`]
@@ -77,17 +78,21 @@ export function IstoricTask({ ctx, task }) {
     supabase.from('tsk_istoric').select('*').eq('task_id', task.id).order('created_at', { ascending: false }).then(({ data }) => { if (activ) setRanduri(data || []) })
     return () => { activ = false }
   }, [deschis, task.id, task.updated_at])
+  // pașii bifați din checklist (cine și când a bifat ultima dată), puși în ordine cu restul istoricului
+  const pasi = (ctx.pasiDupaTask?.[task.id] || []).filter((p) => p.bifat && p.bifat_la)
+    .map((p) => ({ id: `pas-${p.id}`, camp: 'pas', angajat_id: p.bifat_de, valoare_noua: p.text, created_at: p.bifat_la }))
+  const toate = randuri === null ? null : [...randuri, ...pasi].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
   return (
     <div className="mt-4 border-t border-slate-100 pt-3">
       <button type="button" onClick={() => setDeschis((d) => !d)} aria-expanded={deschis} className="text-sm font-semibold text-slate-800 hover:underline">
         {deschis ? '▾' : '▸'} Istoric
       </button>
       {deschis && (
-        randuri === null ? <p className="mt-2 text-sm text-slate-400">Se încarcă…</p>
-        : randuri.length === 0 ? <p className="mt-2 text-sm text-slate-400">Nicio schimbare înregistrată încă. Istoricul se completează începând de la activarea funcției.</p>
+        toate === null ? <p className="mt-2 text-sm text-slate-400">Se încarcă…</p>
+        : toate.length === 0 ? <p className="mt-2 text-sm text-slate-400">Nicio schimbare înregistrată încă. Istoricul se completează începând de la activarea funcției.</p>
         : (
           <ul className="mt-2 space-y-2">
-            {randuri.map((r) => {
+            {toate.map((r) => {
               const [cine, ce, detaliu] = descrie(r, ctx)
               return (
                 <li key={r.id} className="text-sm text-slate-700">

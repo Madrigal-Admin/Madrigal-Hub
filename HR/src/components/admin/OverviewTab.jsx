@@ -4,13 +4,14 @@ import { supabase } from '../../supabaseClient'
 import { calculateBalance, getHrProfil, getContracte } from '../../lib/leaveCalculations'
 import { ultima, scadenta, statusScadenta, eticheta, TIP_CONTROL, CALIFICATIVE, formatNota } from '../../lib/istoricHr'
 import { calculateVechime, parseCnpBirthDate, dataUrmatoareiGradatii } from '../../lib/vechimeCalculations'
+import { aziIso, isoLocal } from '@shared/dataLocala'
 
 // Datele personale + câmpurile contractului PRINCIPAL (vezi getHrProfil).
 function profilOf(emp) {
   return getHrProfil(emp)
 }
 const DA_NU = (v) => (v === true ? 'Da' : v === false ? 'Nu' : '—')
-const AZI = new Date().toISOString().slice(0, 10)
+const AZI = aziIso()
 
 const COLOANE = [
   { key: 'nume', grup: 'Identitate & Organizare', label: 'Nume', get: ({ emp }) => emp.nume_complet, sort: ({ emp }) => emp.nume_complet || '' },
@@ -56,22 +57,25 @@ const COLOANE = [
 
 const DEFAULT_COLOANE = ['nume', 'departament', 'functie', 'vechime', 'gradatie', 'sold_total']
 
+// data „aaaa-ll-zz” ca miezul nopții după ceasul local (new Date('aaaa-ll-zz') ar fi miezul nopții UTC)
+const ziLocala = (s) => new Date(`${String(s).slice(0, 10)}T00:00:00`)
+
 function inFereastra(dataStr, days = 30) {
   if (!dataStr) return false
-  const azi0 = new Date(AZI)
+  const azi0 = ziLocala(AZI)
   const limita = new Date(azi0)
   limita.setDate(limita.getDate() + days)
-  const d = new Date(dataStr)
+  const d = ziLocala(dataStr)
   return d >= azi0 && d <= limita
 }
 
 function urmatoareaAniversare(dataStr) {
   if (!dataStr) return null
-  const d = new Date(dataStr)
-  const azi0 = new Date(AZI)
+  const d = ziLocala(dataStr)
+  const azi0 = ziLocala(AZI)
   let candidate = new Date(azi0.getFullYear(), d.getMonth(), d.getDate())
   if (candidate < azi0) candidate = new Date(azi0.getFullYear() + 1, d.getMonth(), d.getDate())
-  return candidate.toISOString().slice(0, 10)
+  return isoLocal(candidate)
 }
 
 const REMINDER_ICON = {

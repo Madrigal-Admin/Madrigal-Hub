@@ -5,6 +5,7 @@ import { supabase } from '../../supabaseClient'
 import { formatDate, STATUS_LABELS_ADMIN, LEAVE_TYPES } from '../../lib/leaveCalculations'
 import EmployeeMultiSelect from './EmployeeMultiSelect'
 import DataInput from '@shared/DataInput'
+import { aziIso } from '@shared/dataLocala'
 
 export default function ReportSection() {
   const [employees, setEmployees] = useState([])
@@ -94,7 +95,7 @@ export default function ReportSection() {
     ]
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Raport concedii')
-    const today = new Date().toISOString().slice(0, 10)
+    const today = aziIso()
     XLSX.writeFile(workbook, `raport-concedii-${today}.xlsx`)
   }
 

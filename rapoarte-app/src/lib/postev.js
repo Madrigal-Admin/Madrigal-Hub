@@ -1,3 +1,4 @@
+import { aziIso } from '@shared/dataLocala'
 // Logica formularului post-eveniment: tipuri, câmpuri vizibile, validare.
 
 export const IMPLICARI = ['Organizator', 'Partener', 'Invitat']
@@ -7,7 +8,7 @@ const RANG = { O: 4, B: 3, F: 2, C: 1 }
 
 export const normalizeaza = (s) => (s ?? '').toString().trim().toLowerCase()
 
-export const azi = () => new Date().toISOString().slice(0, 10)
+export const azi = () => aziIso()
 
 // Câmpurile specifice care apar pentru combinația aleasă (reuniunea câmpurilor
 // tipurilor bifate; fiecare câmp o singură dată).

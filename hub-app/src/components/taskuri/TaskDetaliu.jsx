@@ -1,39 +1,25 @@
 import { useEffect, useState } from 'react'
 import { ExternalLink, Trash2 } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
-import { esteIntarziat, formatData, formatDataOra, inputCls, mesajEroare } from '../../lib/taskuri/ui'
-import { dataRo, construiestePerechi, valideazaCampuri } from '../../lib/taskuri/solicitari'
+import { PRIORITATI, STATUSURI, esteIntarziat, formatData, formatDataOra, inputCls, labelCls, mesajEroare } from '../../lib/taskuri/ui'
+import { construiestePerechi, valideazaCampuri } from '../../lib/taskuri/solicitari'
 import CampuriSolicitare from './CampuriSolicitare'
-import { actualizeaza } from '../../lib/taskuri/editare'
+import { actualizeaza, optiuniResponsabil } from '../../lib/taskuri/editare'
 import { Modal } from './Mici'
-import StatusDropdown from './StatusDropdown'
-import CelulaEditabila from './CelulaEditabila'
 import AngajatiPicker from './AngajatiPicker'
+import TagPicker, { normalizeazaTag } from './TagPicker'
+import Checklist from './Checklist'
 import { CampComentariu, IstoricTask, TextComentariu, mentiuniRamase } from './Mentiuni'
+import DataInput from '@shared/DataInput'
 
-// Descriere: text pe mai multe rânduri, editabil la click (în fereastra taskului intră în modificările de salvat).
-function Descriere({ task, ctx, poate, onEroare, onDraft }) {
-  const [edit, setEdit] = useState(false)
-  const [text, setText] = useState('')
-  async function salveaza() {
-    setEdit(false)
-    const nou = text.trim()
-    if (nou === (task.descriere || '')) return
-    if (onDraft) return onDraft({ descriere: nou || null })
-    const err = await actualizeaza(task.id, { descriere: nou || null })
-    if (err) onEroare(err)
-    else await ctx.reload()
-  }
-  if (!poate) return task.descriere ? <span className="whitespace-pre-wrap">{task.descriere}</span> : <span className="text-slate-400">—</span>
-  if (!edit) {
-    return (
-      <button type="button" onClick={() => { setText(task.descriere || ''); setEdit(true) }} title="Click pentru a modifica" className="-mx-1.5 block w-full rounded-md px-1.5 py-0.5 text-left hover:bg-[#EEEFF1]">
-        {task.descriere ? <span className="whitespace-pre-wrap">{task.descriere}</span> : <span className="text-slate-400">Adaugă o descriere…</span>}
-      </button>
-    )
-  }
-  return <textarea autoFocus rows={4} className={inputCls} value={text} onChange={(e) => setText(e.target.value)} onBlur={salveaza} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEdit(false) } }} />
+const TITLU_PRIORITATE = { mica: 'Mică', medie: 'Medie', mare: 'Mare' }
+const CULOARE_STATUS = {
+  de_facut: 'bg-[#F0F0F2] text-[#44464B]',
+  in_lucru: 'bg-[#FFF1D6] text-[#8A5A0B]',
+  terminat: 'bg-[#E4F5EC] text-[#217A4B]',
+  anulat: 'bg-[#FDE9E7] text-[#C4352B]',
 }
+const MODIFICAT = 'border-[#E0A83A] bg-[#FFFBF1]'
 
 // Modificarea câmpurilor suplimentare ale unui task de eveniment / operațional (cele ale taskurilor Media se blochează după trimitere)
 function EditorCampuri({ task, ctx, onClose, onEroare }) {
@@ -109,6 +95,25 @@ function Livrare({ task, ctx, poate, onEroare }) {
   )
 }
 
+// Eticheta mică „modificat” lângă un câmp schimbat și nesalvat
+const Modificat = ({ da }) => (da ? <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-2 py-px text-[11px] font-medium text-[#8A5A00]">modificat</span> : null)
+
+// Butoane segmentate (status, prioritate) — același aspect ca în fereastra „Task nou”
+function Segment({ optiuni, valoare, onChange, eticheta, modificat }) {
+  return (
+    <div role="radiogroup" aria-label={eticheta} className={`inline-flex max-w-full flex-wrap overflow-hidden rounded-[8px] border ${modificat ? 'border-[#E0A83A]' : 'border-[#DFE0E3]'}`}>
+      {optiuni.map((o) => (
+        <button key={o.cod} type="button" role="radio" aria-checked={valoare === o.cod} onClick={() => onChange(o.cod)}
+          className={`min-h-[38px] px-3.5 text-[13px] ${valoare === o.cod ? 'bg-[#EEEFF1] font-medium text-[#26282D]' : 'bg-white text-[#6B6E75] hover:bg-[#F8F8F9]'}`}>
+          {o.nume}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// Fereastra unui task existent: aceeași structură ca „Task nou” (tip sus, titlu, status, responsabil · termen,
+// prioritate, departament/eveniment, checklist, „Mai multe detalii”). Câmpurile se modifică direct și se salvează la „Salvează”.
 export default function TaskDetaliu({ taskId, ctx, onClose }) {
   const task = ctx.taskuri.find((t) => t.id === taskId)
   const [comentarii, setComentarii] = useState([])
@@ -121,7 +126,10 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
   const [statusNou, setStatusNou] = useState(null)
   const [colabNou, setColabNou] = useState(null) // null = nemodificat
   const [salvez, setSalvez] = useState(false)
-  useEffect(() => { setDraft({}); setStatusNou(null); setColabNou(null) }, [taskId])
+  const [detalii, setDetalii] = useState(true)
+  const [editCampuri, setEditCampuri] = useState(false)
+  const [sugestieTerminat, setSugestieTerminat] = useState(false)
+  useEffect(() => { setDraft({}); setStatusNou(null); setColabNou(null); setSugestieTerminat(false) }, [taskId])
 
   async function incarcaComentarii() {
     const { data } = await supabase.from('tsk_comentarii').select('*').eq('task_id', taskId).order('created_at')
@@ -143,15 +151,18 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
   const ev = ctx.evMap[task.eveniment_id]
   const evAnulat = task.tip === 'eveniment' && ctx.evenimentAnulat(task.eveniment_id)
   const esteSol = task.tip === 'solicitare'
-  const [editCampuri, setEditCampuri] = useState(false)
   const gestioneaza = (esteSol ? ctx.admin : ctx.poateGestiona(task)) && !evAnulat
-  const poateStatus = ctx.poateSchimbaStatus(task) && !evAnulat
+  const poateStatus = ctx.poateSchimbaStatus(task) && !evAnulat && !ctx.inghetat(task)
+  const poateAnula = ctx.poateAnula(task) && !evAnulat
+  const poateColab = ctx.poateDelega(task) && !evAnulat && !esteSol
   const colab = ctx.colabDupaTask[task.id] || []
 
   // taskul așa cum ar arăta după salvare
   const tm = { ...task, ...draft, ...(statusNou ? { status: statusNou } : {}) }
   const colabAfisat = (colabNou ?? colab).filter((id) => id !== tm.responsabil_id)
   const modificat = Object.keys(draft).length > 0 || statusNou !== null || colabNou !== null
+  const schimbat = (k) => Object.prototype.hasOwnProperty.call(draft, k)
+  const editabil = gestioneaza || poateStatus || poateColab
 
   function inDraft(patch) {
     setDraft((d) => {
@@ -179,11 +190,28 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
   }
 
   async function salveazaTot() {
-    setSalvez(true)
     setEroare('')
+    const patch = { ...draft }
+    if ('titlu' in patch) {
+      patch.titlu = (patch.titlu || '').trim()
+      if (!patch.titlu) return setEroare('Titlul nu poate fi gol.')
+    }
+    if ('link_document' in patch) {
+      const l = (patch.link_document || '').trim()
+      if (l && !/^https?:\/\/\S+$/i.test(l)) { setDetalii(true); return setEroare('Linkul trebuie să înceapă cu http:// sau https://.') }
+      patch.link_document = l || null
+    }
+    if ('descriere' in patch) patch.descriere = (patch.descriere || '').trim() || null
+    if ('tag' in patch) {
+      const { tag, eroare: e } = normalizeazaTag(ctx, patch.tag || '')
+      if (e) { setDetalii(true); return setEroare(e) }
+      patch.tag = tag || null
+    }
+    for (const k of ['responsabil_id', 'termen']) if (k in patch) patch[k] = patch[k] || null
+    setSalvez(true)
     try {
-      if (Object.keys(draft).length) {
-        const err = await actualizeaza(task.id, draft)
+      if (Object.keys(patch).length) {
+        const err = await actualizeaza(task.id, patch)
         if (err) return setEroare(err)
         setDraft({})
       }
@@ -191,6 +219,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
         const { error } = await supabase.rpc('tsk_schimba_status', { p_task: task.id, p_status: statusNou })
         if (error) { setEroare(mesajEroare(error, 'Nu am putut schimba statusul.')); await ctx.reload(); return }
         setStatusNou(null)
+        setSugestieTerminat(false)
       }
       if (colabNou !== null || colab.includes(tm.responsabil_id)) {
         const err = await seteazaColaboratori(colabAfisat)
@@ -250,103 +279,179 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
   }
 
   async function stergeTask() {
-    if (!window.confirm(`Ștergi definitiv taskul „${task.titlu}"? Nu se poate reveni. Dacă vrei doar să-l oprești, folosește „Anulează".`)) return
+    if (!window.confirm(`Ștergi definitiv taskul „${task.titlu}"? Nu se poate reveni. Dacă vrei doar să-l oprești, folosește „Anulat".`)) return
     const { error } = await supabase.from('tsk_taskuri').delete().eq('id', task.id)
     if (error) return setEroare(mesajEroare(error, 'Nu am putut șterge taskul.'))
     await ctx.reload()
     onClose()
   }
 
-  const rand = (eticheta, continut, cheie) => (
-    <div key={cheie} className="flex gap-3 py-1.5 text-sm">
-      <span className="w-28 shrink-0 text-slate-500">{eticheta}</span>
-      <span className="min-w-0 flex-1 text-slate-800">{continut}</span>
+  // ---- bucăți de interfață ----
+  const pastila = (activ) => `inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] ${activ ? 'border-[#26282D] bg-[#26282D] text-white' : 'border-[#DFE0E3] bg-white text-[#A0A3AA]'}`
+  const tipuri = [
+    { cod: 'operational', nume: 'Operațional' },
+    { cod: 'eveniment', nume: 'De eveniment' },
+    { cod: 'solicitare', nume: esteSol ? `Către Media · ${ctx.categMap?.[task.categorie_id]?.nume || 'Media'}` : 'Către Media' },
+  ]
+  const text_ = (v, gol = '—') => (v ? <p className="text-[13px] text-[#26282D]">{v}</p> : <p className="text-[13px] text-[#767A82]">{gol}</p>)
+  const cls = (k) => (schimbat(k) ? inputCls.replace('border-[#DFE0E3] bg-white', MODIFICAT) : inputCls)
+
+  const optiuniStatus = STATUSURI.filter((s) => s.cod !== 'anulat' || poateAnula || tm.status === 'anulat')
+  const camp = (eticheta, cheie, continut) => (
+    <div>
+      <span className={`${labelCls} flex items-center`}>{eticheta}<Modificat da={cheie && schimbat(cheie)} /></span>
+      {continut}
     </div>
   )
 
-  const camp = (tip) => <CelulaEditabila tip={tip} task={tm} ctx={ctx} poate={gestioneaza} onEroare={setEroare} onDraft={inDraft} />
-
   return (
-    <Modal titlu={<CelulaEditabila tip="titlu" task={tm} ctx={ctx} poate={gestioneaza} onEroare={setEroare} onDraft={inDraft} />} onClose={inchide}>
-      {(esteIntarziat(task) || evAnulat) && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          {esteIntarziat(task) && <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">Întârziat</span>}
-          {evAnulat && <span className="text-xs text-rose-600">Evenimentul este anulat — taskul e înghețat.</span>}
-        </div>
-      )}
-      {gestioneaza && <p className="mb-2 text-xs text-slate-400">Click pe un câmp ca să-l modifici, apoi apasă „Salvează”.</p>}
-
-      {esteSol ? (
-        <div className="divide-y divide-slate-100">
-          {rand('Status', <StatusDropdown status={tm.status} poate={poateStatus} poateAnula={ctx.poateAnula(task)} onChange={(st) => setStatusNou(st === task.status ? null : st)} />)}
-          {rand('Tip', ctx.eticheta(task))}
-          {rand('Responsabil', camp('responsabil'))}
-          {rand('Termen', camp('data'))}
-          {rand('Prioritate', camp('prioritate'))}
-          {task.eveniment_id && rand('Eveniment', ev ? `${ev.nume} · ${formatData(ev.data)}` : '—')}
-          {(task.date_campuri || []).map((p) => rand(p.eticheta, <span className="whitespace-pre-wrap">{p.tip === 'link' ? <a href={p.valoare} target="_blank" rel="noopener noreferrer" className="break-all text-accent hover:underline">{p.valoare}</a> : p.valoare}</span>, p.cheie))}
-          {rand('Descriere', <Descriere task={tm} ctx={ctx} poate={gestioneaza} onEroare={setEroare} onDraft={inDraft} />)}
-          {rand('Deschis de', `${task.creat_de ? ctx.nume(task.creat_de) : '—'} · ${dataRo(task.created_at?.slice(0, 10))}`)}
-        </div>
-      ) : (
-      <div className="divide-y divide-slate-100">
-        {rand('Status', <StatusDropdown status={tm.status} poate={poateStatus && !ctx.inghetat(task)} poateAnula={ctx.poateGestiona(task)} onChange={(st) => setStatusNou(st === task.status ? null : st)} />)}
-        {rand('Responsabil', camp('responsabil'))}
-        {rand('Termen', camp('data'))}
-        {rand('Tag', camp('tag'))}
-        {rand('Descriere', <Descriere task={tm} ctx={ctx} poate={gestioneaza} onEroare={setEroare} onDraft={inDraft} />)}
-        {rand('Prioritate', camp('prioritate'))}
-        {(task.date_campuri || []).map((p) => rand(p.eticheta, <span className="whitespace-pre-wrap">{p.tip === 'link' ? <a href={p.valoare} target="_blank" rel="noopener noreferrer" className="break-all text-accent hover:underline">{p.valoare}</a> : p.valoare}</span>, p.cheie))}
-        {gestioneaza && ctx.campuriCategorie(ctx.categorieTip(task.tip)?.id).some((c) => c.activ) && (
-          <div className="py-1.5"><button type="button" onClick={() => setEditCampuri(true)} className="text-sm font-semibold text-accent hover:underline">Modifică câmpurile suplimentare</button></div>
+    <Modal titlu={task.titlu} onClose={inchide}>
+      <div className="space-y-4">
+        {(esteIntarziat(task) || evAnulat) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {esteIntarziat(task) && <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">Întârziat</span>}
+            {evAnulat && <span className="text-xs text-rose-600">Evenimentul este anulat — taskul e înghețat.</span>}
+          </div>
         )}
-        {rand('Tip', task.tip === 'eveniment' ? 'Task de eveniment' : 'Task operațional')}
-        {task.tip === 'eveniment' && rand('Eveniment', ev ? `${ev.nume} · ${formatData(ev.data)}` : '—')}
-        {task.grup_id && rand('Departament', ctx.grupMap[task.grup_id]?.nume)}
-        {rand('Colaboratori', gestioneaza
-          ? <AngajatiPicker angajati={ctx.angajatiCuAcces.filter((a) => a.id !== tm.responsabil_id)} valoare={colabAfisat} onChange={(noi) => setColabNou(noi)} />
-          : (colabAfisat.length ? colabAfisat.map(ctx.nume).join(', ') : <span className="text-slate-400">—</span>))}
-        {rand('Document', (
-          <span className="flex flex-wrap items-center gap-2">
-            {camp('link')}
-            {tm.link_document && (
-              <a href={tm.link_document} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">Deschide <ExternalLink size={12} /></a>
-            )}
+
+        {/* tipul (nu se mai schimbă după creare) */}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tipul taskului">
+          {tipuri.map((t) => (
+            <span key={t.cod} aria-current={task.tip === t.cod ? 'true' : undefined} title={task.tip === t.cod ? undefined : 'Tipul nu se poate schimba după creare'} className={pastila(task.tip === t.cod)}>{t.nume}</span>
+          ))}
+        </div>
+
+        {/* titlu */}
+        <div>
+          <label htmlFor="tsk-detaliu-titlu" className={`${labelCls} flex items-center`}>Titlu{gestioneaza ? ' *' : ''}<Modificat da={schimbat('titlu')} /></label>
+          {gestioneaza ? (
+            <input id="tsk-detaliu-titlu" value={tm.titlu || ''} maxLength={200} onChange={(e) => inDraft({ titlu: e.target.value })}
+              className={`w-full rounded-[8px] border px-3 py-2.5 text-[17px] text-[#26282D] focus:border-[#26282D] focus:outline-none ${schimbat('titlu') ? MODIFICAT : 'border-[#DFE0E3] bg-white'}`} />
+          ) : <p className="text-[17px] text-[#26282D]">{task.titlu}</p>}
+        </div>
+
+        {/* status */}
+        {camp('Status', null, poateStatus ? (
+          <span className="flex items-center gap-2">
+            <Segment eticheta="Status" optiuni={optiuniStatus} valoare={tm.status} modificat={statusNou !== null}
+              onChange={(st) => setStatusNou(st === task.status ? null : st)} />
+            {statusNou !== null && <Modificat da />}
           </span>
+        ) : (
+          <span className={`inline-flex min-h-[30px] items-center rounded-[7px] px-3 text-[13px] font-medium ${CULOARE_STATUS[task.status]}`}>● {STATUSURI.find((s) => s.cod === task.status)?.nume}</span>
         ))}
-        {rand('Creat de', `${task.creat_de ? ctx.nume(task.creat_de) : '—'} · ${formatDataOra(task.created_at)}`)}
-      </div>
+        {sugestieTerminat && tm.status !== 'terminat' && poateStatus && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-[#EAF6F0] px-3 py-2 text-[13px] text-[#1F6E4A]">
+            <span>Toți pașii sunt bifați. Marchezi taskul „Terminat”?</span>
+            <span className="flex gap-2">
+              <button type="button" onClick={() => setSugestieTerminat(false)} className="rounded-md px-2 py-1 hover:bg-white/60">Nu acum</button>
+              <button type="button" onClick={() => { setStatusNou('terminat'); setSugestieTerminat(false) }} className="rounded-md bg-[#1F6E4A] px-3 py-1 font-medium text-white hover:bg-[#185A3C]">Marchează Terminat</button>
+            </span>
+          </div>
+        )}
 
-      )}
+        {/* responsabil · termen */}
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          {camp('Responsabil', 'responsabil_id', gestioneaza ? (
+            <select className={cls('responsabil_id')} value={tm.responsabil_id || ''} onChange={(e) => inDraft({ responsabil_id: e.target.value || null })}>
+              {!esteSol && <option value="">— fără responsabil —</option>}
+              {optiuniResponsabil(ctx, task).map((a) => <option key={a.id} value={a.id}>{a.id === ctx.me.id ? `Eu (${a.nume_complet})` : a.nume_complet}</option>)}
+            </select>
+          ) : text_(task.responsabil_id ? ctx.nume(task.responsabil_id) : '', 'Fără responsabil'))}
+          {camp('Termen', 'termen', gestioneaza ? (
+            <DataInput className={cls('termen')} value={tm.termen || ''} onChange={(e) => inDraft({ termen: e.target.value || null })} />
+          ) : text_(task.termen ? formatData(task.termen) : '', 'Fără termen'))}
+        </div>
 
-      {esteSol && (
-        <div className="mt-4 space-y-3">
-          <Livrare task={task} ctx={ctx} poate={ctx.poateSchimbaStatus(task) && task.status !== 'anulat'} onEroare={setEroare} />
-          {ctx.poateAnula(task) && !ctx.admin && (
-            <button type="button" onClick={anuleazaSolicitare} className="rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50">Anulează taskul</button>
+        {/* prioritate */}
+        {camp('Prioritate', 'prioritate', gestioneaza ? (
+          <Segment eticheta="Prioritate" optiuni={['mica', 'medie', 'mare'].map((cod) => ({ cod, nume: TITLU_PRIORITATE[cod] }))} valoare={tm.prioritate} modificat={schimbat('prioritate')} onChange={(v) => inDraft({ prioritate: v })} />
+        ) : text_(PRIORITATI.find((x) => x.cod === task.prioritate)?.nume))}
+
+        {/* departament / eveniment */}
+        {task.tip === 'eveniment' || (esteSol && task.eveniment_id)
+          ? camp('Eveniment', null, text_(ev ? `${ev.nume} · ${formatData(ev.data)}` : ''))
+          : camp('Departament', null, text_(ctx.grupMap?.[task.grup_id]?.nume, 'Fără departament'))}
+
+        {/* checklist (nu la taskurile Media) */}
+        {!esteSol && (
+          <Checklist task={task} ctx={ctx} poateEdita={ctx.poateEditaPasi(task)} poateBifa={ctx.poateBifaPasi(task)} onEroare={setEroare}
+            onToateBifate={() => { if (poateStatus && tm.status !== 'terminat') setSugestieTerminat(true) }} />
+        )}
+
+        {/* mai multe detalii */}
+        <div>
+          <button type="button" aria-expanded={detalii} onClick={() => setDetalii((v) => !v)} className="inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#44464B] hover:text-[#26282D]">
+            <span aria-hidden="true" className="text-[#767A82]">{detalii ? '▾' : '▸'}</span> Mai multe detalii
+            <span className="hidden font-normal text-[#767A82] sm:inline">· {esteSol ? 'câmpuri, descriere' : 'tag, descriere, link, colaboratori'}</span>
+          </button>
+          {detalii && (
+            <div className="mt-3 space-y-4 rounded-[10px] border border-[#ECEDEF] bg-[#FBFBFC] p-3.5">
+              {!esteSol && camp('Tag', 'tag', gestioneaza ? (
+                <TagPicker ctx={ctx} valoare={tm.tag || ''} onChange={(v) => inDraft({ tag: v })} className={cls('tag')} />
+              ) : text_(task.tag))}
+              {camp('Descriere', 'descriere', gestioneaza ? (
+                <textarea className={cls('descriere')} rows={3} maxLength={4000} value={tm.descriere || ''} onChange={(e) => inDraft({ descriere: e.target.value })} placeholder="Adaugă o descriere…" />
+              ) : (task.descriere ? <p className="whitespace-pre-wrap text-[13px] text-[#26282D]">{task.descriere}</p> : text_('')))}
+              {(task.date_campuri || []).map((pp) => (
+                <div key={pp.cheie}>
+                  <span className={labelCls}>{pp.eticheta}</span>
+                  <p className="whitespace-pre-wrap text-[13px] text-[#26282D]">{pp.tip === 'link' ? <a href={pp.valoare} target="_blank" rel="noopener noreferrer" className="break-all text-accent hover:underline">{pp.valoare}</a> : pp.valoare}</p>
+                </div>
+              ))}
+              {!esteSol && gestioneaza && ctx.campuriCategorie(ctx.categorieTip(task.tip)?.id).some((c) => c.activ) && (
+                <button type="button" onClick={() => setEditCampuri(true)} className="text-[13px] font-medium text-[#876B44] hover:underline">Modifică câmpurile suplimentare</button>
+              )}
+              {!esteSol && camp('Link către document', 'link_document', (
+                <span className="flex items-center gap-2">
+                  {gestioneaza
+                    ? <input className={cls('link_document')} placeholder="https://…" maxLength={500} value={tm.link_document || ''} onChange={(e) => inDraft({ link_document: e.target.value })} />
+                    : <span className="min-w-0 flex-1 break-all text-[13px] text-[#26282D]">{task.link_document || <span className="text-[#767A82]">—</span>}</span>}
+                  {task.link_document && (
+                    <a href={task.link_document} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 text-[13px] text-accent hover:underline">Deschide <ExternalLink size={12} /></a>
+                  )}
+                </span>
+              ))}
+              {!esteSol && camp('Colaboratori', null, poateColab ? (
+                <span className="block">
+                  <AngajatiPicker angajati={ctx.angajatiCuAcces.filter((a) => a.id !== tm.responsabil_id)} valoare={colabAfisat} onChange={(noi) => setColabNou(noi)} />
+                  {colabNou !== null && <Modificat da />}
+                </span>
+              ) : text_(colabAfisat.map(ctx.nume).join(', ')))}
+            </div>
           )}
         </div>
-      )}
 
-      {gestioneaza && (
-        <div className="mt-3 flex gap-2">
-          <button type="button" onClick={stergeTask} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-rose-600 hover:bg-rose-50">
-            <Trash2 size={14} /> Șterge
-          </button>
-        </div>
-      )}
+        {esteSol && (
+          <div className="space-y-3">
+            <Livrare task={task} ctx={ctx} poate={ctx.poateSchimbaStatus(task) && task.status !== 'anulat'} onEroare={setEroare} />
+            {ctx.poateAnula(task) && !ctx.admin && (
+              <button type="button" onClick={anuleazaSolicitare} className="rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50">Anulează taskul</button>
+            )}
+          </div>
+        )}
 
-      {eroare && <p className="mt-3 text-sm text-rose-600">{eroare}</p>}
+        <p className="text-xs text-[#6B6E75]">Creat de {task.creat_de ? ctx.nume(task.creat_de) : '—'} · {formatDataOra(task.created_at)}</p>
 
-      {modificat && (
-        <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white/95 py-3 backdrop-blur">
-          <span className="text-sm font-medium text-amber-700">Ai modificări nesalvate.</span>
-          <span className="flex gap-2">
-            <button type="button" onClick={renunta} disabled={salvez} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">Renunță</button>
-            <button type="button" onClick={salveazaTot} disabled={salvez} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60">{salvez ? 'Se salvează…' : 'Salvează'}</button>
-          </span>
-        </div>
-      )}
+        {eroare && <p role="alert" className="text-sm text-rose-600">{eroare}</p>}
+
+        {(editabil || gestioneaza) && (
+          <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEDEF] bg-white/95 px-1 py-3 backdrop-blur">
+            <span className="flex items-center gap-3">
+              {gestioneaza && (
+                <button type="button" onClick={stergeTask} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-rose-600 hover:bg-rose-50">
+                  <Trash2 size={14} /> Șterge
+                </button>
+              )}
+              {modificat && <span className="text-[13px] font-medium text-amber-700">Ai modificări nesalvate</span>}
+            </span>
+            <span className="flex gap-2">
+              <button type="button" onClick={renunta} disabled={salvez || !modificat} className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 disabled:text-slate-300 disabled:hover:bg-transparent">Renunță</button>
+              <button type="button" onClick={salveazaTot} disabled={salvez || !modificat} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:bg-[#C9CBD0]">{salvez ? 'Se salvează…' : 'Salvează'}</button>
+            </span>
+          </div>
+        )}
+      </div>
 
       <div className="mt-6 border-t border-slate-100 pt-4">
         <p className="mb-3 text-sm font-semibold text-slate-800">Comentarii ({comentarii.length})</p>

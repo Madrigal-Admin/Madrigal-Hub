@@ -3,6 +3,7 @@ import { Plus, Trash2, Download, ChevronDown, Search } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { supabase } from '../../supabaseClient'
 import { formatDate, calculateBalance } from '../../lib/leaveCalculations'
+import { aziIso } from '@shared/dataLocala'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -86,7 +87,7 @@ export default function RecoveriesTab() {
     worksheet['!cols'] = [{ wch: 22 }, { wch: 16 }, { wch: 16 }, { wch: 12 }]
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Recuperări')
-    const today = new Date().toISOString().slice(0, 10)
+    const today = aziIso()
     XLSX.writeFile(workbook, `recuperari-${today}.xlsx`)
   }
 

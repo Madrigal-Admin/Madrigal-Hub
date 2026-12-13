@@ -1,3 +1,4 @@
+import { aziIso } from '@shared/dataLocala'
 // Ajutoare pentru istoricul „Medicina muncii" și „Evaluări".
 
 export const TIP_CONTROL = [
@@ -44,7 +45,7 @@ export function scadenta(dataStr, luni = 12) {
   return t.toISOString().slice(0, 10)
 }
 
-export const AZI_ISO = () => new Date().toISOString().slice(0, 10)
+export const AZI_ISO = () => aziIso()
 
 // { tip: 'ok' | 'curand' | 'depasit', zile } — zile până la scadență (negativ = depășit)
 export function statusScadenta(scad, fereastra = 30) {

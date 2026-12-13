@@ -1,4 +1,5 @@
 import { PRIORITATE_DUPA_COD, STATUS_DUPA_COD } from './ui'
+import { aziIso } from '@shared/dataLocala'
 
 const data = (s) => (s ? new Date(`${s.slice(0, 10)}T00:00:00`) : '')
 const dataOra = (s) => (s ? new Date(s) : '')
@@ -7,7 +8,7 @@ const dataOra = (s) => (s ? new Date(s) : '')
 // Biblioteca Excel se încarcă doar când apeși butonul, ca să nu încetinească restul site-ului.
 export async function exportaTaskuri(taskuri, ctx, filtre = [], numeFisier = 'taskuri') {
   const XLSX = await import('xlsx')
-  const antet = ['Titlu', 'Status', 'Responsabil', 'Termen', 'Prioritate', 'Tag', 'Tip', 'Eveniment / Departament', 'Data eveniment', 'Colaboratori', 'Deschis de', 'Creat la', 'Terminat la', 'Document', 'Descriere']
+  const antet = ['Titlu', 'Status', 'Responsabil', 'Termen', 'Prioritate', 'Tag', 'Tip', 'Eveniment / Departament', 'Data eveniment', 'Colaboratori', 'Deschis de', 'Creat la', 'Terminat la', 'Document', 'Descriere', 'Checklist']
   const randuri = taskuri.map((t) => {
     const ev = t.tip === 'eveniment' ? ctx.evMap?.[t.eveniment_id] : null
     return [
@@ -26,6 +27,7 @@ export async function exportaTaskuri(taskuri, ctx, filtre = [], numeFisier = 'ta
       dataOra(t.terminat_la),
       t.link_document || '',
       t.descriere || '',
+      (() => { const p = ctx.progresPasi?.(t); return p ? `${p.gata}/${p.total}` : '' })(),
     ]
   })
   const foaie = XLSX.utils.aoa_to_sheet([antet, ...randuri], { cellDates: true })
@@ -37,7 +39,7 @@ export async function exportaTaskuri(taskuri, ctx, filtre = [], numeFisier = 'ta
       if (cel && cel.t === 'd') cel.z = z
     }
   })
-  foaie['!cols'] = [46, 12, 24, 12, 11, 16, 12, 34, 14, 30, 24, 17, 17, 30, 50].map((wch) => ({ wch }))
+  foaie['!cols'] = [46, 12, 24, 12, 11, 16, 12, 34, 14, 30, 24, 17, 17, 30, 50, 10].map((wch) => ({ wch }))
   foaie['!autofilter'] = { ref: foaie['!ref'] }
 
   const rezumat = XLSX.utils.aoa_to_sheet([
@@ -54,6 +56,6 @@ export async function exportaTaskuri(taskuri, ctx, filtre = [], numeFisier = 'ta
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, foaie, 'Taskuri')
   XLSX.utils.book_append_sheet(wb, rezumat, 'Filtre')
-  const zi = new Date().toISOString().slice(0, 10)
+  const zi = aziIso()
   XLSX.writeFile(wb, `${numeFisier}-${zi}.xlsx`, { cellDates: true })
 }

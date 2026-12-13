@@ -1,3 +1,4 @@
+import { aziIso, isoLocal } from '@shared/dataLocala'
 // Calculul vechimii, conform algoritmului legal descris:
 // - pentru fiecare perioadă (angajator anterior sau Corul Madrigal), se
 //   scade data de început din data de sfârșit, cu împrumut: luna = 30 zile
@@ -123,7 +124,7 @@ export function dataUrmatoareiGradatii(angajat, leaveRequestsFaraPlata) {
   dataTinta.setDate(dataTinta.getDate() + zileNecesare)
 
   const gradatieNoua = { 3: 1, 5: 2, 10: 3, 15: 4, 20: 5 }[urmatorulPrag]
-  return { data: dataTinta.toISOString().slice(0, 10), gradatieNoua }
+  return { data: isoLocal(dataTinta), gradatieNoua }
 }
 
 export function gradatieDupaAni(ani) {
@@ -167,7 +168,7 @@ export function calculateVechime(angajat, leaveRequestsFaraPlata) {
 
   // Perioadele la Madrigal = UNIUNEA contractelor (suprapunerile nu se
   // adună de două ori: doi ani cu două contracte în paralel = doi ani).
-  const azi = new Date().toISOString().slice(0, 10)
+  const azi = aziIso()
   const contracte = Array.isArray(angajat.hr_contracte) ? angajat.hr_contracte : []
   const intervale = contracte
     .filter((c) => c.data_inceput_contract)

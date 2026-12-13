@@ -89,7 +89,7 @@ export default function BaraFiltre({ f, baza, ctx, stariExtra = [], dreapta = nu
         {inceput}
         <div className="relative min-w-[170px] flex-1 sm:max-w-[280px]">
           <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#767A82]" />
-          <input value={f.text} onChange={(e) => f.setText(e.target.value)} placeholder="Caută în titlu…" aria-label="Caută în titlu" className="min-h-[34px] w-full rounded-[8px] border border-[#DFE0E3] bg-white pl-8 pr-2 text-[13px] focus:border-[#26282D] focus:outline-none" />
+          <input value={f.text} onChange={(e) => f.setText(e.target.value)} placeholder="Caută după titlu sau eveniment…" aria-label="Caută după titlu sau eveniment" className="min-h-[34px] w-full rounded-[8px] border border-[#DFE0E3] bg-white pl-8 pr-2 text-[13px] focus:border-[#26282D] focus:outline-none" />
         </div>
         <Dropdown eticheta="Stare:" valoare={etichetaStare(f.stare).replace(/ \(.*\)$/, '')} activ={f.stare !== f.stareImplicita}>
           {(inchide) => stariAfisate.map(([cod, eticheta]) => (
