@@ -7,6 +7,7 @@ import { Eroare, Info } from './comun'
 import { SerieSelect } from './Serii'
 import { AngajatiMulti, DocPicker, RespPicker } from './Pickere'
 import SemnatariEditor from './SemnatariEditor'
+import DataInput from '@shared/DataInput'
 
 // Formular pentru un document din Circuitul de semnare: înregistrare nouă (doc = null) sau modificare în Ciornă.
 export default function CircuitForm({ doc, prefill, serieImplicita, role, comune, onSalvat, onRenunta }) {
@@ -135,7 +136,7 @@ export default function CircuitForm({ doc, prefill, serieImplicita, role, comune
         {(!editare || completare) && (
           <div className="max-w-xs">
             <label className={labelCls} htmlFor="data_inreg">Data înregistrării</label>
-            <input id="data_inreg" type="date" className={inputCls} value={f.data_inreg} min={`${anCurent}-01-01`} max={azi()}
+            <DataInput id="data_inreg" className={inputCls} value={f.data_inreg} min={`${anCurent}-01-01`} max={azi()}
               onChange={(e) => set('data_inreg', e.target.value)} required />
           </div>
         )}

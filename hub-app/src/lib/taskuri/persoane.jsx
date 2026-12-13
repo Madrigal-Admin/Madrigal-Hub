@@ -17,6 +17,13 @@ export function numeScurt(nume) {
   return `${p[0]} ${p[1][0].toUpperCase()}.`
 }
 
+// „Cătălin N." (primul prenume + inițiala numelui). În baza de date numele e „NUME Prenume1 Prenume2".
+export function numeAfisat(nume) {
+  const p = parti(nume)
+  if (p.length <= 1) return p[0] || ''
+  return `${p[1]} ${p[0][0].toUpperCase()}.`
+}
+
 export function Avatar({ nume, marime = 22 }) {
   return (
     <span

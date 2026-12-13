@@ -5,6 +5,7 @@ import { construiesteCtx } from '../../lib/taskuri/drepturi'
 import TaskDetaliu from './TaskDetaliu'
 import TaskForm from './TaskForm'
 import ChecklistAlege from './ChecklistAlege'
+import UndoHost from './UndoHost'
 
 const Ctx = createContext(null)
 export const useTaskuri = () => useContext(Ctx)
@@ -85,7 +86,7 @@ export function TaskuriProvider({ angajat, accesTooluri, children }) {
   const acte = useMemo(
     () => ({
       deschideTask: (id) => setFereastra({ tip: 'detaliu', id }),
-      taskNou: (eveniment) => setFereastra({ tip: 'form', eveniment }),
+      taskNou: (eveniment, initial) => setFereastra({ tip: 'form', eveniment, initial }),
       checklist: (mod, eveniment) => setFereastra({ tip: 'checklist', mod, eveniment }),
       inchide: () => setFereastra(null),
     }),
@@ -97,6 +98,7 @@ export function TaskuriProvider({ angajat, accesTooluri, children }) {
   return (
     <Ctx.Provider value={valoare}>
       {children}
+      <UndoHost />
       {ctx && fereastra?.tip === 'detaliu' && (
         <TaskDetaliu taskId={fereastra.id} ctx={ctx} onClose={acte.inchide} />
       )}
@@ -104,6 +106,7 @@ export function TaskuriProvider({ angajat, accesTooluri, children }) {
         <TaskForm
           ctx={ctx}
           evenimentImplicit={fereastra.eveniment}
+          initial={fereastra.initial}
           onClose={acte.inchide}
           onSaved={async () => {
             await reload()

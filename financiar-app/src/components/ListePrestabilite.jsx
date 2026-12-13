@@ -7,6 +7,7 @@ import { formatData } from '../lib/luni'
 import { azi, eroareBaza } from '../lib/util'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
 import { Titlu } from './comun'
+import DataInput from '@shared/DataInput'
 
 const TIPURI = { servicii: 'Servicii', produse: 'Produse', ambele: 'Ambele' }
 const MODURI = { fix: 'Fix', plafon: 'Plafon' }
@@ -267,11 +268,11 @@ export default function ListePrestabilite({ comune, reload }) {
             </div>
             <div>
               <label className={labelCls}>Valabil de la *</label>
-              <input type="date" className={inputCls} value={form.valabil_de_la} onChange={(e) => setForm({ ...form, valabil_de_la: e.target.value })} />
+              <DataInput className={inputCls} value={form.valabil_de_la} onChange={(e) => setForm({ ...form, valabil_de_la: e.target.value })} />
             </div>
             <div>
               <label className={labelCls}>Valabil până (gol = nelimitat)</label>
-              <input type="date" className={inputCls} value={form.valabil_pana} onChange={(e) => setForm({ ...form, valabil_pana: e.target.value })} />
+              <DataInput className={inputCls} value={form.valabil_pana} onChange={(e) => setForm({ ...form, valabil_pana: e.target.value })} />
             </div>
             <label className="flex items-center gap-2 pt-6 text-sm text-slate-600">
               <input type="checkbox" checked={form.activ} onChange={(e) => setForm({ ...form, activ: e.target.checked })} /> Activ

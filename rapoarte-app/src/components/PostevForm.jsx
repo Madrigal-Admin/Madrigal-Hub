@@ -6,6 +6,7 @@ import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
 import {
   IMPLICARI, normalizeaza, campuriVizibile, valideaza, curataLocalitati, totalEvenimente,
 } from '../lib/postev'
+import DataInput from '@shared/DataInput'
 
 const contactGol = () => ({ institutie: '', persoana: '', telefon: '', email: '' })
 
@@ -184,11 +185,11 @@ export default function PostevForm({ eveniment, raport, cfg, angajatCurent, onSa
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className={labelCls}>Data de început a evenimentului *</label>
-            <input type="date" className={inputCls} value={f.data_inceput} onChange={(e) => set('data_inceput', e.target.value)} />
+            <DataInput className={inputCls} value={f.data_inceput} onChange={(e) => set('data_inceput', e.target.value)} />
           </div>
           <div>
             <label className={labelCls}>Data de încheiere a evenimentului *</label>
-            <input type="date" className={inputCls} value={f.data_sfarsit} min={f.data_inceput || undefined} onChange={(e) => set('data_sfarsit', e.target.value)} />
+            <DataInput className={inputCls} value={f.data_sfarsit} min={f.data_inceput || undefined} onChange={(e) => set('data_sfarsit', e.target.value)} />
           </div>
         </div>
 

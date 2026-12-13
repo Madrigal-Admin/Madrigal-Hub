@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx'
 import { supabase } from '../../supabaseClient'
 import { formatDate, STATUS_LABELS_ADMIN, LEAVE_TYPES } from '../../lib/leaveCalculations'
 import EmployeeMultiSelect from './EmployeeMultiSelect'
+import DataInput from '@shared/DataInput'
 
 export default function ReportSection() {
   const [employees, setEmployees] = useState([])
@@ -170,8 +171,7 @@ export default function ReportSection() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">De la data</label>
-            <input
-              type="date"
+            <DataInput
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -179,8 +179,7 @@ export default function ReportSection() {
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">Până la data</label>
-            <input
-              type="date"
+            <DataInput
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"

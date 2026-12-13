@@ -2,6 +2,7 @@ import { inputCls, labelCls } from '../../lib/taskuri/ui'
 import { esteAltul, optiuniCamp } from '../../lib/taskuri/solicitari'
 import AngajatiPicker from './AngajatiPicker'
 import SelectieMultipla from './SelectieMultipla'
+import DataInput from '@shared/DataInput'
 
 // Câmpurile din șablonul unei categorii (Design grafic, Foto-video…), în ordinea din Setări.
 export default function CampuriSolicitare({ campuri, valori, setValoare, ctx, eveniment }) {
@@ -27,7 +28,7 @@ export default function CampuriSolicitare({ campuri, valori, setValoare, ctx, ev
             {c.tip === 'text' && <input id={id} className={inputCls} maxLength={200} value={v || ''} onChange={(e) => setValoare(c.cheie, e.target.value)} />}
             {c.tip === 'paragraf' && <textarea id={id} className={inputCls} rows={3} maxLength={2000} value={v || ''} onChange={(e) => setValoare(c.cheie, e.target.value)} />}
             {c.tip === 'numar' && <input id={id} type="number" min="1" step="1" className={inputCls} value={v || ''} onChange={(e) => setValoare(c.cheie, e.target.value)} />}
-            {c.tip === 'data' && <input id={id} type="date" className={inputCls} value={v || ''} onChange={(e) => setValoare(c.cheie, e.target.value)} />}
+            {c.tip === 'data' && <DataInput id={id} className={inputCls} value={v || ''} onChange={(e) => setValoare(c.cheie, e.target.value)} />}
             {c.tip === 'ora' && <input id={id} type="time" className={inputCls} value={v || ''} onChange={(e) => setValoare(c.cheie, e.target.value)} />}
             {c.tip === 'link' && <input id={id} className={inputCls} placeholder="https://…" value={v || ''} onChange={(e) => setValoare(c.cheie, e.target.value)} />}
             {altulAles && <p className="mt-1 text-xs text-amber-700">Ai ales „Altul”: explică în câmpul Descriere de mai jos.</p>}

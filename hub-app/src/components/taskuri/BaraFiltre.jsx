@@ -59,7 +59,7 @@ function Dropdown({ eticheta, valoare, activ = false, nr = 0, latime = 260, chil
 const optCls = (sel) => `flex min-h-[36px] w-full cursor-pointer items-center gap-2 rounded-[7px] px-2.5 text-left text-[13px] hover:bg-[#F4F4F5] ${sel ? 'bg-[#F0F0F2] font-medium' : ''}`
 
 // Bara de filtre: Stare · Tip task · Tag · Sortare · căutare. `baza` = TOATE taskurile listei (înainte de orice filtru).
-export default function BaraFiltre({ f, baza, ctx, stariExtra = [], dreapta = null, arataTipuri = true }) {
+export default function BaraFiltre({ f, baza, ctx, stariExtra = [], dreapta = null, inceput = null, arataTipuri = true }) {
   const [cautTag, setCautTag] = useState('')
   const dupaTip = useMemo(() => dupaTipTagText(baza, { ...f, text: f.text }, ctx), [baza, f.tipuri, f.taguri, f.text, ctx]) // eslint-disable-line react-hooks/exhaustive-deps
   const nrStare = (cod) => dupaTip.filter((t) => potrivesteStare(t, cod, ctx)).length
@@ -79,12 +79,18 @@ export default function BaraFiltre({ f, baza, ctx, stariExtra = [], dreapta = nu
   ]
   const sort = f.sortare
   const etichetaSort = sort ? `${CAMPURI_SORTARE.find((c) => c[0] === sort.cheie)?.[1] || ''} ${sort.dir === 1 ? '↑' : '↓'}` : 'Implicit'
-  const tipuriAfisate = TIPURI.filter(([c]) => nrTip(c) > 0 || f.tipuri.includes(c))
+  const tipuriDinLista = TIPURI.filter(([c]) => nrTip(c) > 0 || f.tipuri.includes(c))
+  const tipuriAfisate = tipuriDinLista.length >= 2 || f.tipuri.length > 0 ? tipuriDinLista : []
   const taguriFiltrate = taguri.filter(([k]) => !cautTag.trim() || (k === FARA_TAG ? 'fără tag' : k).toLowerCase().includes(cautTag.trim().toLowerCase()))
 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
+        {inceput}
+        <div className="relative min-w-[170px] flex-1 sm:max-w-[280px]">
+          <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#767A82]" />
+          <input value={f.text} onChange={(e) => f.setText(e.target.value)} placeholder="Caută în titlu…" aria-label="Caută în titlu" className="min-h-[34px] w-full rounded-[8px] border border-[#DFE0E3] bg-white pl-8 pr-2 text-[13px] focus:border-[#26282D] focus:outline-none" />
+        </div>
         <Dropdown eticheta="Stare:" valoare={etichetaStare(f.stare).replace(/ \(.*\)$/, '')} activ={f.stare !== f.stareImplicita}>
           {(inchide) => stariAfisate.map(([cod, eticheta]) => (
             <button key={cod} type="button" onClick={() => { f.setStare(cod); inchide() }} className={optCls(f.stare === cod)}>
@@ -147,41 +153,32 @@ export default function BaraFiltre({ f, baza, ctx, stariExtra = [], dreapta = nu
           )}
         </Dropdown>
 
-        <div className="relative min-w-[170px] flex-1 sm:max-w-[280px]">
-          <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#767A82]" />
-          <input value={f.text} onChange={(e) => f.setText(e.target.value)} placeholder="Caută în titlu…" aria-label="Caută în titlu" className="min-h-[34px] w-full rounded-[8px] border border-[#DFE0E3] bg-white pl-8 pr-2 text-[13px] focus:border-[#26282D] focus:outline-none" />
-        </div>
         {dreapta && <div className="ml-auto flex flex-wrap items-center gap-2">{dreapta}</div>}
       </div>
 
-      {esteFiltrat(f) && (
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          {f.stare !== f.stareImplicita && <Chip onX={() => f.setStare(f.stareImplicita)}>Stare: {etichetaStare(f.stare).replace(/ \(.*\)$/, '')}</Chip>}
-          {f.tipuri.map((c) => <Chip key={c} onX={() => f.setTipuri(f.tipuri.filter((x) => x !== c))}>Tip: {etichetaTip(c)}</Chip>)}
-          {f.taguri.map((c) => <Chip key={c} onX={() => f.setTaguri(f.taguri.filter((x) => x !== c))}>Tag: {c === FARA_TAG ? 'fără tag' : c}</Chip>)}
-          {f.text.trim() && <Chip onX={() => f.setText('')}>„{f.text.trim()}”</Chip>}
-          <button type="button" onClick={f.reset} className="min-h-[28px] px-1.5 text-xs font-medium text-[#876B44] hover:underline">Șterge toate filtrele</button>
-        </div>
-      )}
     </div>
   )
 }
 
-function Chip({ children, onX }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#F0F0F2] px-2 py-[3px] text-xs text-[#26282D]">
-      {children}
-      <button type="button" onClick={onX} aria-label="Scoate filtrul" className="text-[#6B6E75] hover:text-[#26282D]"><X size={12} aria-hidden="true" /></button>
-    </span>
-  )
-}
-
-// Sub listă: „Afișate X din Y" + avertisment când vederea „Active" ascunde taskuri (cu link „Arată-le").
-export function SubsolFiltre({ f, baza, afisate, ctx }) {
+// Sub listă: „5 taskuri" (sau „X din Y" doar când filtrele ascund ceva), filtrele active + „Șterge filtrele",
+// și avertismentul când vederea „Active" ascunde taskuri vechi (cu link „Arată-le").
+export function SubsolFiltre({ f, baza, afisate, ctx, extra = '' }) {
   const ascunse = nrAscunse(baza, f, ctx)
+  const filtrat = esteFiltrat(f)
+  const activ = [
+    f.stare !== f.stareImplicita ? `Stare: ${etichetaStare(f.stare).replace(/ \(.*\)$/, '')}` : '',
+    ...f.tipuri.map((c) => `Tip: ${etichetaTip(c)}`),
+    ...f.taguri.map((c) => `Tag: ${c === FARA_TAG ? 'fără tag' : c}`),
+    f.text.trim() ? `„${f.text.trim()}"` : '',
+    extra,
+  ].filter(Boolean)
+  const nr = (n) => `${n} ${n === 1 ? 'task' : 'taskuri'}`
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#E5E6E8] px-4 py-2 text-xs text-[#6B6E75] sm:px-[18px]">
-      <span>Afișate <b className="text-[#26282D]">{afisate}</b> din {baza.length} taskuri</span>
+      <span>
+        <b className="font-medium text-[#26282D]">{afisate < baza.length ? `${afisate} din ${nr(baza.length)}` : nr(afisate)}</b>
+        {filtrat && activ.length > 0 && <> · {activ.length === 1 ? 'filtru activ' : 'filtre active'}: {activ.join(' · ')} · <button type="button" onClick={f.reset} className="font-medium text-[#876B44] hover:underline">Șterge filtrele</button></>}
+      </span>
       {ascunse > 0 && (
         <span className="inline-flex items-center gap-1">
           {ascunse} {ascunse === 1 ? 'task mai vechi este ascuns' : 'taskuri mai vechi sunt ascunse'} (terminate de peste 7 zile sau anulate) ·{' '}

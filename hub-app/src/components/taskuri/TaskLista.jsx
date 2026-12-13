@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { inputCls } from '../../lib/taskuri/ui'
 import { aplicaFiltre, filtreExport, useFiltre } from '../../lib/taskuri/filtre'
 import { Gol } from './Mici'
-import TabelTaskuri from './TabelTaskuri'
+import TabelTaskuri, { SelectorColoane } from './TabelTaskuri'
+import { useColoane } from '../../lib/taskuri/editare'
 import ButonExport from './ButonExport'
 import BaraFiltre, { SubsolFiltre } from './BaraFiltre'
 
@@ -18,6 +19,7 @@ export default function TaskLista({ taskuri, ctx, onOpen, arataEveniment = true,
   const setResp = onResp ?? setRespInt
   const f = { ...f0, stare, setStare, reset: () => { setStare(stareImplicita); setResp(''); f0.setTipuri([]); f0.setTaguri([]); f0.setText('') } }
   const [eroare, setEroare] = useState('')
+  const coloaneStare = useColoane()
 
   const responsabili = useMemo(() => {
     const ids = [...new Set(taskuri.map((t) => t.responsabil_id).filter(Boolean))]
@@ -47,7 +49,8 @@ export default function TaskLista({ taskuri, ctx, onOpen, arataEveniment = true,
             <>
               {selectResp}
               {extraFiltre}
-              <ButonExport taskuri={vizibile} ctx={ctx} numeFisier={numeFisier} filtre={[...filtreExport(f, ctx), ['Responsabil', resp === '__nimeni' ? 'Fără responsabil' : resp ? ctx.nume(resp) : 'Toți']]} />
+              {!doarCitire && <span className="hidden sm:block"><SelectorColoane compact coloane={coloaneStare[0]} schimba={coloaneStare[1]} /></span>}
+              <ButonExport taskuri={vizibile} ctx={ctx} numeFisier={numeFisier} clasa="!min-h-[34px] !rounded-[8px]" filtre={[...filtreExport(f, ctx), ['Responsabil', resp === '__nimeni' ? 'Fără responsabil' : resp ? ctx.nume(resp) : 'Toți']]} />
             </>
           )}
         />
@@ -59,7 +62,7 @@ export default function TaskLista({ taskuri, ctx, onOpen, arataEveniment = true,
         <Gol>{taskuri.length === 0 ? 'Nu există taskuri aici încă.' : 'Niciun task pentru filtrele alese.'}</Gol>
       ) : (
         <div className="overflow-hidden rounded-xl bg-white">
-          <TabelTaskuri taskuri={vizibile} ctx={ctx} onOpen={onOpen} onEroare={setEroare} arataEveniment={arataEveniment} doarCitire={doarCitire} sortare={f0.sortare} onSortare={f0.setSortare} />
+          <TabelTaskuri taskuri={vizibile} ctx={ctx} onOpen={onOpen} onEroare={setEroare} arataEveniment={arataEveniment} doarCitire={doarCitire} sortare={f0.sortare} onSortare={f0.setSortare} coloaneStare={doarCitire ? null : coloaneStare} />
         </div>
       )}
       <div className="mt-0 overflow-hidden rounded-b-xl bg-white"><SubsolFiltre f={f} baza={baza} afisate={vizibile.length} ctx={ctx} /></div>

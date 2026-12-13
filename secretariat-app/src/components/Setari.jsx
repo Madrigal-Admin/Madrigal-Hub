@@ -4,6 +4,7 @@ import { REGISTRE } from '../lib/roluri'
 import { formatData, mesajEroare } from '../lib/util'
 import { btnDanger, btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 import { Card, Eroare, Info, Titlu } from './comun'
+import DataInput from '@shared/DataInput'
 
 // Listă editabilă simplă (canale, tipuri de document). Nu se șterge nimic: se dezactivează.
 function ListEditor({ tabel, titlu, descriere, reload }) {
@@ -254,7 +255,7 @@ function Numerotare({ admin, serii }) {
                     </div>
                     <div>
                       <label className={labelCls} htmlFor={`data_${reg}`}>Data de start</label>
-                      <input id={`data_${reg}`} type="date" className={inputCls} value={valori[reg].data}
+                      <DataInput id={`data_${reg}`} className={inputCls} value={valori[reg].data}
                         onChange={(e) => setValori({ ...valori, [reg]: { ...valori[reg], data: e.target.value } })} />
                     </div>
                   </div>

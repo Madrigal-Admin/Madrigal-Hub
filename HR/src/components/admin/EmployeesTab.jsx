@@ -3,6 +3,7 @@ import { Pencil, Save, X as XIcon, Plus, Trash2, ArrowRight, Search } from 'luci
 import { supabase } from '../../supabaseClient'
 import { getHrProfil, getContracte, getContractPrincipal, etichetaContract } from '../../lib/leaveCalculations'
 import { calculateVechime } from '../../lib/vechimeCalculations'
+import DataInput from '@shared/DataInput'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -668,8 +669,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-600">Data început contract</label>
-                    <input
-                      type="date"
+                    <DataInput
                       value={cf.data_inceput_contract || ''}
                       onChange={(e) => updC('data_inceput_contract', e.target.value)}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -681,8 +681,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                         Data final contract{' '}
                         {cf.tip_contract === 'determinat' ? <span className="text-rose-500">*</span> : <span className="text-slate-400">(opțional)</span>}
                       </label>
-                      <input
-                        type="date"
+                      <DataInput
                         value={cf.data_final_contract || ''}
                         onChange={(e) => updC('data_final_contract', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -883,8 +882,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                     />
                     <div>
                       <label className="mb-1 block text-[11px] text-slate-500">La data de</label>
-                      <input
-                        type="date"
+                      <DataInput
                         value={form.act_data_eliberare}
                         onChange={(e) => upd('act_data_eliberare', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring"
@@ -892,8 +890,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                     </div>
                     <div>
                       <label className="mb-1 block text-[11px] text-slate-500">Data expirării</label>
-                      <input
-                        type="date"
+                      <DataInput
                         value={form.act_data_expirare}
                         onChange={(e) => upd('act_data_expirare', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring"
@@ -1017,14 +1014,12 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                       onChange={(e) => setNewVechime({ ...newVechime, angajator: e.target.value })}
                       className="col-span-2 rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus-ring sm:col-span-1"
                     />
-                    <input
-                      type="date"
+                    <DataInput
                       value={newVechime.data_inceput}
                       onChange={(e) => setNewVechime({ ...newVechime, data_inceput: e.target.value })}
                       className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus-ring"
                     />
-                    <input
-                      type="date"
+                    <DataInput
                       value={newVechime.data_sfarsit}
                       onChange={(e) => setNewVechime({ ...newVechime, data_sfarsit: e.target.value })}
                       className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus-ring"
@@ -1282,8 +1277,7 @@ function ActeAditionale({ angajat, profil, contracte, etichetaDraft, attribution
               <label className="mb-1 block text-xs font-medium text-slate-600">
                 Data actului adițional <span className="text-rose-500">*</span>
               </label>
-              <input
-                type="date"
+              <DataInput
                 value={data}
                 onChange={(e) => setData(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -1369,8 +1363,7 @@ function ActeAditionale({ angajat, profil, contracte, etichetaDraft, attribution
                   {c.key === 'data_final_contract' && (
                     <div className="mb-2">
                       <label className="mb-1 block text-[11px] font-medium text-slate-600">Prelungirea începe la</label>
-                      <input
-                        type="date"
+                      <DataInput
                         value={prelungireDe}
                         onChange={(e) => setPrelungireDe(e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus-ring"
@@ -1383,9 +1376,16 @@ function ActeAditionale({ angajat, profil, contracte, etichetaDraft, attribution
                       <label className="mb-1 mt-2 block text-[11px] font-medium text-slate-600">Prelungirea se încheie la (noua dată de final)</label>
                     </div>
                   )}
-                  {(c.type === 'date' || c.type === 'time') && (
+                  {c.type === 'date' && (
+                    <DataInput
+                      value={valoriNoi[c.key] ?? ''}
+                      onChange={(e) => setValoriNoi((v) => ({ ...v, [c.key]: e.target.value }))}
+                      className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus-ring"
+                    />
+                  )}
+                  {c.type === 'time' && (
                     <input
-                      type={c.type}
+                      type="time"
                       value={valoriNoi[c.key] ?? ''}
                       onChange={(e) => setValoriNoi((v) => ({ ...v, [c.key]: e.target.value }))}
                       className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus-ring"

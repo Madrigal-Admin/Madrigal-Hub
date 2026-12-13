@@ -6,6 +6,7 @@ import { totaluriDecont } from '../lib/documente'
 import { azi, listaValida, eroareBaza } from '../lib/util'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
 import { Titlu } from './comun'
+import DataInput from '@shared/DataInput'
 
 let cheie = 0
 
@@ -248,17 +249,17 @@ export default function DecontForm({ role, comune, decontId, referatId: referatI
         )}
 
         <div className="grid gap-3 sm:grid-cols-4">
-          <div><label className={labelCls}>Perioada: de la *</label><input type="date" className={inputCls} value={f.de_la} onChange={(e) => set('de_la', e.target.value)} /></div>
-          <div><label className={labelCls}>până la *</label><input type="date" className={inputCls} value={f.pana} onChange={(e) => set('pana', e.target.value)} /></div>
+          <div><label className={labelCls}>Perioada: de la *</label><DataInput className={inputCls} value={f.de_la} onChange={(e) => set('de_la', e.target.value)} /></div>
+          <div><label className={labelCls}>până la *</label><DataInput className={inputCls} value={f.pana} onChange={(e) => set('pana', e.target.value)} /></div>
           <label className="flex items-center gap-2 pt-6 text-sm text-slate-700">
             <input type="checkbox" checked={f.deplasare} onChange={(e) => set('deplasare', e.target.checked)} /> Cu deplasare
           </label>
         </div>
         {f.deplasare && (
           <div className="grid gap-3 sm:grid-cols-4">
-            <div><label className={labelCls}>Data plecării</label><input type="date" className={inputCls} value={f.plecare_data} onChange={(e) => set('plecare_data', e.target.value)} /></div>
+            <div><label className={labelCls}>Data plecării</label><DataInput className={inputCls} value={f.plecare_data} onChange={(e) => set('plecare_data', e.target.value)} /></div>
             <div><label className={labelCls}>Ora plecării</label><input type="time" className={inputCls} value={f.plecare_ora} onChange={(e) => set('plecare_ora', e.target.value)} /></div>
-            <div><label className={labelCls}>Data sosirii</label><input type="date" className={inputCls} value={f.sosire_data} onChange={(e) => set('sosire_data', e.target.value)} /></div>
+            <div><label className={labelCls}>Data sosirii</label><DataInput className={inputCls} value={f.sosire_data} onChange={(e) => set('sosire_data', e.target.value)} /></div>
             <div><label className={labelCls}>Ora sosirii</label><input type="time" className={inputCls} value={f.sosire_ora} onChange={(e) => set('sosire_ora', e.target.value)} /></div>
           </div>
         )}

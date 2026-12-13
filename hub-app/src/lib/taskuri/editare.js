@@ -48,27 +48,36 @@ export const COLOANE_OPTIONALE = [
   ['tip', 'Tip task'],
   ['deadline', 'Deadline'],
   ['responsabil', 'Responsabil'],
+  ['grup', 'Departament'],
   ['tag', 'Tag'],
   ['deschis', 'Deschis de'],
   ['creat', 'Creat la'],
   ['prioritate', 'Prioritate'],
 ]
-const IMPLICIT = { tip: false, deadline: true, responsabil: true, tag: false, deschis: true, creat: false, prioritate: true }
+const IMPLICIT = { tip: false, deadline: true, responsabil: true, grup: false, tag: false, deschis: true, creat: false, prioritate: true }
 const CHEIE = 'tsk-coloane'
 
 // Coloanele alese se țin minte în acest browser (aceeași alegere pentru toate listele).
-export function useColoane() {
-  const [coloane, setColoane] = useState(() => {
+// `cheieStocare` + `implicite` permit alegeri separate per listă (ex. „Taskurile mele" ascunde „Responsabil" implicit).
+export function useColoane(cheieStocare = CHEIE, implicite = {}) {
+  const citeste = () => {
+    const baza = { ...IMPLICIT, ...implicite }
     try {
-      return { ...IMPLICIT, ...JSON.parse(localStorage.getItem(CHEIE) || '{}') }
+      return { ...baza, ...JSON.parse(localStorage.getItem(cheieStocare) || '{}') }
     } catch {
-      return IMPLICIT
+      return baza
     }
-  })
+  }
+  const [coloane, setColoane] = useState(citeste)
+  const [cheieCurenta, setCheieCurenta] = useState(cheieStocare)
+  if (cheieCurenta !== cheieStocare) { setCheieCurenta(cheieStocare); setColoane(citeste()) } // lista s-a schimbat
   function schimba(cheie, valoare) {
     setColoane((c) => {
       const nou = { ...c, [cheie]: valoare }
-      try { localStorage.setItem(CHEIE, JSON.stringify(nou)) } catch { /* fără stocare locală */ }
+      try {
+        // se salvează doar ce diferă de valorile implicite ale acestei liste
+        localStorage.setItem(cheieStocare, JSON.stringify(nou))
+      } catch { /* fără stocare locală */ }
       return nou
     })
   }

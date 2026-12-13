@@ -1,13 +1,14 @@
 import { EtichetaNou } from './EtichetaNou'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronUp, ChevronsUpDown, Columns3, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronUp, ChevronsUpDown, Columns3, MoreHorizontal } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
-import { esteIntarziat, formatData, mesajEroare, sorteaza } from '../../lib/taskuri/ui'
+import { STATUS_DUPA_COD, esteIntarziat, formatData, formatTermen, mesajEroare, sorteaza } from '../../lib/taskuri/ui'
 import { COLOANE_OPTIONALE, ORDINE_PRIORITATE, ORDINE_STATUS, poateEditaInLista, poateSterge, stergeTaskuri, useColoane } from '../../lib/taskuri/editare'
 import StatusDropdown from './StatusDropdown'
 import CelulaEditabila from './CelulaEditabila'
 import BaraEditareMasa from './BaraEditareMasa'
-import { Avatar } from '../../lib/taskuri/persoane'
+import { numeAfisat } from '../../lib/taskuri/persoane'
+import { propune, useAscunse } from '../../lib/taskuri/undo'
 
 const CHEI_SORTARE = {
   status: (t) => ORDINE_STATUS[t.status],
@@ -21,17 +22,14 @@ const CHEI_SORTARE = {
   tip: (t) => (t.tip === 'eveniment' ? 'Task de eveniment' : t.tip === 'solicitare' ? 'Solicitare Media' : 'Task operațional').toLowerCase(),
   creat: (t) => t.created_at || '',
 }
-const LATIMI = { deadline: '92px', responsabil: '120px', tag: '100px', grup: '120px', deschis: '80px', prioritate: '84px', tip: '124px', creat: '92px' }
-const ETICHETE = { status: 'Status', titlu: 'Titlu', deadline: 'Deadline', responsabil: 'Responsabil', tag: 'Tag', grup: 'Grup', deschis: 'Deschis de', prioritate: 'Prioritate', tip: 'Tip task', creat: 'Creat la' }
+const LATIMI = { deadline: '92px', responsabil: '120px', tag: '100px', grup: '120px', deschis: '104px', prioritate: '84px', tip: '124px', creat: '92px' }
+const ETICHETE = { status: 'Status', titlu: 'Titlu', deadline: 'Deadline', responsabil: 'Responsabil', tag: 'Tag', grup: 'Departament', deschis: 'Deschis de', prioritate: 'Prioritate', tip: 'Tip task', creat: 'Creat la' }
 
 function Eticheta({ t, ctx, arataEveniment, arataTag }) {
   return (
     <>
       {arataEveniment && t.tip === 'eveniment' && ctx.evMap?.[t.eveniment_id] && (
         <span className="max-w-[200px] shrink-0 truncate rounded-[4px] bg-[#EEEFF1] px-1.5 py-0.5 text-[11px] text-[#3A3D44]" title={ctx.evMap[t.eveniment_id].nume}>{ctx.evMap[t.eveniment_id].nume}</span>
-      )}
-      {arataEveniment && t.tip === 'operational' && (
-        <span className="shrink-0 rounded-[4px] border border-[#DFE0E3] px-1.5 py-0.5 text-[11px] text-[#44464B]">{ctx.grupMap?.[t.grup_id]?.nume || 'Operațional'}</span>
       )}
       {t.tip === 'solicitare' && (
         <span className="shrink-0 rounded-[4px] bg-[#EEEFF1] px-1.5 py-0.5 text-[11px] text-[#3A3D44]">{ctx.eticheta(t)}</span>
@@ -44,7 +42,7 @@ function Eticheta({ t, ctx, arataEveniment, arataTag }) {
   )
 }
 
-function SelectorColoane({ coloane, schimba }) {
+export function SelectorColoane({ coloane, schimba, compact = false }) {
   const [deschis, setDeschis] = useState(false)
   const radacina = useRef(null)
   const panou = useRef(null)
@@ -73,7 +71,7 @@ function SelectorColoane({ coloane, schimba }) {
   }, [deschis])
   return (
     <div className="relative" ref={radacina}>
-      <button type="button" aria-expanded={deschis} onClick={() => setDeschis((d) => !d)} className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-[#44464B] hover:bg-[#EEEFF1]">
+      <button type="button" aria-expanded={deschis} onClick={() => setDeschis((d) => !d)} className={compact ? 'inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-[#DFE0E3] bg-white px-2.5 text-[13px] text-[#26282D] hover:bg-[#F8F8F9]' : 'inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-[#44464B] hover:bg-[#EEEFF1]'}>
         <Columns3 size={14} aria-hidden="true" /> Coloane
       </button>
       {deschis && (
@@ -90,22 +88,100 @@ function SelectorColoane({ coloane, schimba }) {
   )
 }
 
+// Meniul „⋯" de pe fiecare rând: Deschide / Șterge (doar cine are dreptul).
+function MeniuRand({ titlu, poateSterge: arataSterge, onDeschide, onSterge }) {
+  const [deschis, setDeschis] = useState(false)
+  const [poz, setPoz] = useState(null)
+  const buton = useRef(null)
+  const panou = useRef(null)
+  useLayoutEffect(() => {
+    if (!deschis) { setPoz(null); return }
+    const r = buton.current.getBoundingClientRect()
+    const h = panou.current ? panou.current.offsetHeight : 90
+    const peDeasupra = window.innerHeight - r.bottom < h + 12 && r.top > h + 12
+    setPoz(peDeasupra ? { bottom: window.innerHeight - r.top + 4, right: window.innerWidth - r.right } : { top: r.bottom + 4, right: window.innerWidth - r.right })
+  }, [deschis])
+  useEffect(() => {
+    if (!deschis) return undefined
+    const inchide = () => setDeschis(false)
+    const afara = (e) => { if (!buton.current?.contains(e.target) && !panou.current?.contains(e.target)) setDeschis(false) }
+    const tasta = (e) => e.key === 'Escape' && setDeschis(false)
+    window.addEventListener('scroll', inchide, true)
+    window.addEventListener('resize', inchide)
+    document.addEventListener('mousedown', afara)
+    document.addEventListener('keydown', tasta)
+    return () => { window.removeEventListener('scroll', inchide, true); window.removeEventListener('resize', inchide); document.removeEventListener('mousedown', afara); document.removeEventListener('keydown', tasta) }
+  }, [deschis])
+  const optiune = 'flex min-h-[36px] w-full items-center rounded-[7px] px-2.5 text-left text-[13px] hover:bg-[#F4F4F5]'
+  return (
+    <>
+      <button ref={buton} type="button" aria-haspopup="menu" aria-expanded={deschis} onClick={() => setDeschis((d) => !d)} className="flex h-8 w-8 items-center justify-center rounded-md text-[#767A82] hover:bg-[#EEEFF1] hover:text-[#26282D]" title="Mai multe acțiuni" aria-label={`Acțiuni pentru „${titlu}"`}>
+        <MoreHorizontal size={16} aria-hidden="true" />
+      </button>
+      {deschis && (
+        <div ref={panou} role="menu" style={{ width: 160, ...(poz ? { position: 'fixed', ...poz } : { position: 'fixed', top: 0, right: 0, visibility: 'hidden' }) }} className="z-50 rounded-xl border border-[#E5E6E8] bg-white p-1.5 shadow-[0_8px_24px_rgba(0,0,0,.12)]">
+          <button type="button" role="menuitem" onClick={() => { setDeschis(false); onDeschide() }} className={optiune}>Deschide</button>
+          {arataSterge && <button type="button" role="menuitem" onClick={() => { setDeschis(false); onSterge() }} className={`${optiune} text-[#C4352B]`}>Șterge</button>}
+        </div>
+      )}
+    </>
+  )
+}
+
+// Rândul „+ Adaugă un task…": Enter creează taskul (responsabil = tu, prioritate Medie, fără termen).
+function RandAdaugare({ adauga, onEroare }) {
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const ref = useRef(null)
+  async function trimite() {
+    const titlu = text.trim()
+    if (!titlu || busy) return
+    setBusy(true)
+    onEroare?.('')
+    const err = await adauga(titlu)
+    setBusy(false)
+    if (err) return onEroare?.(err)
+    setText('')
+    ref.current?.focus()
+  }
+  return (
+    <div className="border-t border-[#ECEDEF] px-4 py-1.5 sm:px-[18px]">
+      <div className="flex items-center gap-2">
+        <span aria-hidden="true" className="w-5 text-center text-[15px] text-[#767A82]">+</span>
+        <input
+          ref={ref}
+          value={text}
+          disabled={busy}
+          maxLength={200}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); trimite() } else if (e.key === 'Escape') { setText(''); e.target.blur() } }}
+          placeholder="Adaugă un task…  scrie titlul și apasă Enter"
+          aria-label="Adaugă un task nou, scrie titlul și apasă Enter"
+          className="min-h-[34px] w-full rounded-md bg-transparent px-1 text-[13px] text-[#26282D] placeholder:text-[#767A82] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#26282D]"
+        />
+      </div>
+    </div>
+  )
+}
+
 // coloaneFixe: lista exactă de coloane afișate (fără selectorul „Coloane").
 // doarCitire: fără status, editare, selecție, ștergere si fără deschiderea taskului (pentru Privire Generală).
 // Tabel de taskuri folosit peste tot: sortare pe coloane, coloane la alegere, selecție multiplă cu
 // editare în masă și editare directă (doar la taskurile deschise de tine).
 // `grupare` (opțional): { ordine: [eticheta...], fn: (task) => eticheta } pentru secțiuni.
-export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEveniment = false, bara = true, grupare = null, doarCitire = false, coloaneFixe = null, sortare: sortareExterna, onSortare }) {
+export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEveniment = false, bara = true, grupare = null, doarCitire = false, coloaneFixe = null, sortare: sortareExterna, onSortare, coloaneStare = null, adaugaRapid = null }) {
   const [suprascrieri, setSuprascrieri] = useState({})
   const [sortareInt, setSortareInt] = useState(null) // { cheie, dir }
   // sortarea poate fi comandată din dropdown-ul „Sortare” al listei (atunci o primim de-afară)
   const sortare = onSortare ? sortareExterna : sortareInt
   const setSortare = onSortare || setSortareInt
   const [selectate, setSelectate] = useState(() => new Set())
-  const [coloane, schimbaColoana] = useColoane()
+  const coloaneInterne = useColoane()
+  const [coloane, schimbaColoana] = coloaneStare || coloaneInterne
+  const ascunse = useAscunse() // taskuri șterse, cu „Anulează" încă posibil
 
   const lista = useMemo(() => {
-    const cuStatus = taskuri.map((t) => (suprascrieri[t.id] ? { ...t, status: suprascrieri[t.id] } : t))
+    const cuStatus = taskuri.filter((t) => !ascunse.has(t.id)).map((t) => (suprascrieri[t.id] ? { ...t, status: suprascrieri[t.id] } : t))
     if (sortare) {
       const f = CHEI_SORTARE[sortare.cheie]
       return [...cuStatus].sort((a, b) => {
@@ -118,33 +194,50 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
     const deschise = sorteaza(cuStatus.filter((t) => t.status === 'de_facut' || t.status === 'in_lucru'))
     const restul = sorteaza(cuStatus.filter((t) => t.status === 'terminat' || t.status === 'anulat'))
     return [...deschise, ...restul]
-  }, [taskuri, suprascrieri, sortare, ctx])
+  }, [taskuri, suprascrieri, sortare, ctx, ascunse])
 
   const sectiuni = useMemo(() => {
     if (!grupare) return [{ eticheta: null, taskuri: lista }]
     return grupare.ordine.map((e) => ({ eticheta: e, taskuri: lista.filter((t) => grupare.fn(t) === e) })).filter((s) => s.taskuri.length)
   }, [lista, grupare])
 
-  const idVizibile = useMemo(() => new Set(taskuri.map((t) => t.id)), [taskuri])
+  const idVizibile = useMemo(() => new Set(lista.map((t) => t.id)), [lista])
   const alese = lista.filter((t) => selectate.has(t.id) && idVizibile.has(t.id))
   const toateAlese = lista.length > 0 && alese.length === lista.length
 
   async function seteaza(t, nou) {
     onEroare?.('')
     setSuprascrieri((s) => ({ ...s, [t.id]: nou }))
+    const vechi = t.status
     const { error } = await supabase.rpc('tsk_schimba_status', { p_task: t.id, p_status: nou })
     if (error) onEroare?.(mesajEroare(error, 'Nu am putut schimba statusul.'))
+    else {
+      propune({
+        mesaj: `Status schimbat: ${STATUS_DUPA_COD[vechi]?.nume} → ${STATUS_DUPA_COD[nou]?.nume}`,
+        anuleaza: async () => {
+          const { error: e2 } = await supabase.rpc('tsk_schimba_status', { p_task: t.id, p_status: vechi })
+          await ctx.reload()
+          return e2 ? mesajEroare(e2, 'Nu am putut reveni la statusul vechi.') : ''
+        },
+      })
+    }
     await ctx.reload()
     setSuprascrieri((s) => { const n = { ...s }; delete n[t.id]; return n })
   }
 
-  async function sterge(t) {
-    if (!window.confirm(`Ștergi definitiv taskul „${t.titlu}"? Nu se poate reveni. Dacă vrei doar să-l oprești, schimbă statusul în „Anulat".`)) return
+  // Ștergerea se amână câteva secunde ca să existe „Anulează"; abia apoi se șterge de-adevăratelea.
+  function sterge(t) {
     onEroare?.('')
-    const err = await stergeTaskuri([t.id])
-    if (err) return onEroare?.(err)
     setSelectate((s) => { const n = new Set(s); n.delete(t.id); return n })
-    await ctx.reload()
+    propune({
+      mesaj: `Taskul „${t.titlu.length > 40 ? `${t.titlu.slice(0, 40)}…` : t.titlu}" a fost șters`,
+      ids: [t.id],
+      comite: async () => {
+        const err = await stergeTaskuri([t.id])
+        if (err) onEroare?.(err)
+        await ctx.reload()
+      },
+    })
   }
 
   function comuta(id) {
@@ -154,11 +247,11 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
     setSortare((s) => (!s || s.cheie !== cheie ? { cheie, dir: 1 } : s.dir === 1 ? { cheie, dir: -1 } : null))
   }
 
-  if (taskuri.length === 0) return null
+  if (taskuri.length === 0 && !adaugaRapid) return null
 
-  const vizibile = coloaneFixe || ['tip', 'deadline', 'responsabil', 'tag', 'deschis', 'creat', 'prioritate'].filter((k) => coloane[k])
-  const areStergere = !doarCitire && lista.some((t) => poateSterge(ctx, t))
-  const sablon = [...(doarCitire ? [] : ['20px']), '104px', 'minmax(0,1fr)', ...vizibile.map((k) => LATIMI[k]), ...(areStergere ? ['22px'] : [])].join(' ')
+  const vizibile = coloaneFixe || ['tip', 'deadline', 'responsabil', 'grup', 'tag', 'deschis', 'creat', 'prioritate'].filter((k) => coloane[k])
+  const areStergere = !doarCitire // coloana cu meniul „⋯"
+  const sablon = [...(doarCitire ? [] : ['20px']), '104px', 'minmax(0,1fr)', ...vizibile.map((k) => LATIMI[k]), ...(areStergere ? ['32px'] : [])].join(' ')
   const stilGrid = { gridTemplateColumns: sablon }
   const clasaRand = 'grid items-center gap-x-3'
   const stare = (cheie) => (sortare?.cheie === cheie ? (sortare.dir === 1 ? 'ascending' : 'descending') : 'none')
@@ -172,11 +265,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
   const rand = (t) => {
     const inchis = t.status === 'terminat' || t.status === 'anulat'
     const editabil = !doarCitire && poateEditaInLista(ctx, t)
-    const butonSterge = !doarCitire && poateSterge(ctx, t) && (
-      <button type="button" onClick={() => sterge(t)} className="flex h-8 w-8 items-center justify-center rounded-md text-[#767A82] hover:bg-rose-50 hover:text-rose-600" title="Șterge taskul" aria-label={`Șterge taskul „${t.titlu}"`}>
-        <Trash2 size={15} aria-hidden="true" />
-      </button>
-    )
+    const butonSterge = !doarCitire && <MeniuRand titlu={t.titlu} poateSterge={poateSterge(ctx, t)} onDeschide={() => onOpen(t)} onSterge={() => sterge(t)} />
     const aleasa = selectate.has(t.id)
     const dd = (
       <StatusDropdown compact status={t.status} poate={!doarCitire && ctx.poateSchimbaStatus(t) && !ctx.inghetat(t) && !ctx.evenimentAnulat(t.eveniment_id)} poateAnula={!doarCitire && ctx.poateAnula(t)} onChange={(s) => seteaza(t, s)} />
@@ -188,7 +277,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
         <div className="border-t border-[#F0F0F2] px-4 py-2 sm:hidden">
           <div className="flex items-start justify-between gap-3">
             <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} className={`text-left text-[13px] font-semibold leading-snug ${doarCitire ? 'cursor-default' : 'hover:underline'} ${inchis ? 'text-[#767A82] line-through' : 'text-[#26282D]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu}</button>
-            <span className={`shrink-0 text-[13px] font-bold ${esteIntarziat(t) ? 'text-[#C4352B]' : 'text-[#26282D]'}`}>{t.termen ? formatData(t.termen) : '—'}</span>
+            <span className={`shrink-0 text-[13px] font-bold ${esteIntarziat(t) ? 'text-[#C4352B]' : 'text-[#26282D]'}`}>{t.termen ? formatTermen(t.termen) : '—'}</span>
           </div>
           <div className="mt-1.5 flex items-center justify-between gap-2">
             <span className="flex min-w-0 flex-wrap gap-1"><Eticheta t={t} ctx={ctx} arataEveniment={arataEveniment} arataTag={!coloaneFixe} /></span>
@@ -205,14 +294,14 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
           </div>
           {vizibile.map((k) => (
             <div key={k} className="min-w-0 truncate text-[13px] text-[#26282D]">
-              {k === 'deadline' && <span>{celula('data')}</span>}
+              {k === 'deadline' && <CelulaEditabila tip="data" task={t} ctx={ctx} poate={editabil} onEroare={onEroare} scurt />}
               {k === 'responsabil' && <CelulaEditabila tip="responsabil" task={t} ctx={ctx} poate={editabil} onEroare={onEroare} scurt />}
               {k === 'tag' && celula('tag')}
               {k === 'grup' && <span title={ctx.grupMap?.[t.grup_id]?.nume || t.tag || ''}>{t.tip === 'solicitare' ? ctx.eticheta(t) : ctx.grupMap?.[t.grup_id]?.nume || t.tag || '—'}</span>}
               {k === 'prioritate' && <CelulaEditabila tip="prioritate" task={t} ctx={ctx} poate={editabil} onEroare={onEroare} scurt />}
               {k === 'tip' && <span title={CHEI_SORTARE.tip(t)}>{t.tip === 'eveniment' ? 'Task de eveniment' : t.tip === 'solicitare' ? 'Solicitare Media' : 'Task operațional'}</span>}
               {k === 'creat' && <span>{formatData(t.created_at)}</span>}
-              {k === 'deschis' && (t.creat_de ? <Avatar nume={ctx.nume(t.creat_de)} /> : <span>—</span>)}
+              {k === 'deschis' && (t.creat_de ? <span title={ctx.nume(t.creat_de)}>{numeAfisat(ctx.nume(t.creat_de))}</span> : <span>—</span>)}
             </div>
           ))}
           {areStergere && <div className="flex justify-end">{butonSterge}</div>}
@@ -224,7 +313,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
   return (
     <div>
       {!doarCitire && alese.length > 0 && <BaraEditareMasa taskuri={alese} ctx={ctx} onGata={() => setSelectate(new Set())} />}
-      {bara && !coloaneFixe && (doarCitire || alese.length === 0) && (
+      {bara && !coloaneFixe && !coloaneStare && (doarCitire || alese.length === 0) && (
         <div className="hidden justify-end border-t border-[#E5E6E8] px-5 py-0.5 sm:flex">
           <SelectorColoane coloane={coloane} schimba={schimbaColoana} />
         </div>
@@ -235,6 +324,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
             {!doarCitire && <div><input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={toateAlese} onChange={() => setSelectate(toateAlese ? new Set() : new Set(lista.map((t) => t.id)))} aria-label="Selectează toate taskurile" /></div>}
             {antet('status')}{antet('titlu')}{vizibile.map(antet)}{areStergere && <span />}
           </div>
+          {adaugaRapid && !doarCitire && <RandAdaugare adauga={adaugaRapid} onEroare={onEroare} />}
           {sectiuni.map((s) => (
             <div key={s.eticheta || 'toate'}>
               {s.eticheta && (

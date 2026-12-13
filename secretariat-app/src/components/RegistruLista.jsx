@@ -6,6 +6,7 @@ import { azi, formatData, mesajEroare } from '../lib/util'
 import { btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 import { Card, Eroare, StareBadge, Titlu } from './comun'
 import { LocLiber, SerieChips } from './Serii'
+import DataInput from '@shared/DataInput'
 
 const PE_PAGINA = 25
 
@@ -139,11 +140,11 @@ export default function RegistruLista({ registru, role, comune, filtre, setFiltr
           </div>
           <div>
             <label className={labelCls} htmlFor="de">De la data</label>
-            <input id="de" type="date" className={inputCls} value={f.de} onChange={(e) => set('de', e.target.value)} />
+            <DataInput id="de" className={inputCls} value={f.de} onChange={(e) => set('de', e.target.value)} />
           </div>
           <div>
             <label className={labelCls} htmlFor="pana">Până la data</label>
-            <input id="pana" type="date" className={inputCls} value={f.pana} onChange={(e) => set('pana', e.target.value)} />
+            <DataInput id="pana" className={inputCls} value={f.pana} onChange={(e) => set('pana', e.target.value)} />
           </div>
         </div>
         {filtrat && (

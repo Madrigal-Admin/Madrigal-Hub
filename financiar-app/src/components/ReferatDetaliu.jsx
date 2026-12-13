@@ -8,6 +8,7 @@ import { eroareBaza } from '../lib/util'
 import { descarcaReferatWord } from '../lib/generareWord'
 import { inputCls, labelCls, btnPrimary, btnGhost, btnDanger } from '../lib/ui'
 import { StareBadge, Istoric, CasetaMotiv, Card, Titlu } from './comun'
+import DataInput from '@shared/DataInput'
 
 export default function ReferatDetaliu({ id, role, comune, onBack, onEdit, onCreeazaDecont, onDeschideDecont }) {
   const admin = esteAdmin(role)
@@ -226,7 +227,7 @@ export default function ReferatDetaliu({ id, role, comune, onBack, onEdit, onCre
             </div>
             <div>
               <label className={labelCls}>Data înregistrării</label>
-              <input type="date" className={inputCls} value={dataInreg} onChange={(e) => setDataInreg(e.target.value)} />
+              <DataInput className={inputCls} value={dataInreg} onChange={(e) => setDataInreg(e.target.value)} />
             </div>
             <div className="flex items-end">
               <button disabled={busy} onClick={salveazaInregistrare} className={btnGhost}>Salvează</button>

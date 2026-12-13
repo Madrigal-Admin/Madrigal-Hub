@@ -10,6 +10,7 @@ import { eroareBaza } from '../lib/util'
 import { descarcaDecontWord } from '../lib/generareWord'
 import { inputCls, labelCls, btnPrimary, btnGhost, btnDanger } from '../lib/ui'
 import { StareBadge, Istoric, CasetaMotiv, Card, Titlu } from './comun'
+import DataInput from '@shared/DataInput'
 
 export default function DecontDetaliu({ id, role, onBack, onEdit, onDeschideReferat }) {
   const admin = esteAdmin(role)
@@ -184,7 +185,7 @@ export default function DecontDetaliu({ id, role, onBack, onEdit, onDeschideRefe
           <p className="text-sm font-medium text-slate-700">Evidență (doar Admin Financiar)</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <div><label className={labelCls}>Nr. înregistrare</label><input className={inputCls} value={nrInreg} onChange={(e) => setNrInreg(e.target.value)} /></div>
-            <div><label className={labelCls}>Data înregistrării</label><input type="date" className={inputCls} value={dataInreg} onChange={(e) => setDataInreg(e.target.value)} /></div>
+            <div><label className={labelCls}>Data înregistrării</label><DataInput className={inputCls} value={dataInreg} onChange={(e) => setDataInreg(e.target.value)} /></div>
             <div className="flex items-end"><button disabled={busy} onClick={salveazaInregistrare} className={btnGhost}>Salvează</button></div>
           </div>
           <p className="text-xs text-slate-400">Doar pentru evidență; nu se tipărește în document.</p>

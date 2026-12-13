@@ -3,6 +3,7 @@ import { Plus, Pencil, Link as LinkIcon, RefreshCw } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { formatData } from '../lib/luni'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
+import DataInput from '@shared/DataInput'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -151,11 +152,11 @@ export default function PersoaneContracte() {
           </div>
           <div>
             <label className={labelCls}>Valabil de la *</label>
-            <input type="date" className={inputCls} value={f.valabil_de_la} onChange={(e) => setF('valabil_de_la', e.target.value)} />
+            <DataInput className={inputCls} value={f.valabil_de_la} onChange={(e) => setF('valabil_de_la', e.target.value)} />
           </div>
           <div>
             <label className={labelCls}>Valabil până la (gol = fără final)</label>
-            <input type="date" className={inputCls} value={f.valabil_pana} onChange={(e) => setF('valabil_pana', e.target.value)} />
+            <DataInput className={inputCls} value={f.valabil_pana} onChange={(e) => setF('valabil_pana', e.target.value)} />
           </div>
         </div>
 

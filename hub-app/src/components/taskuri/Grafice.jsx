@@ -115,7 +115,7 @@ export function BareStivuite({ titlu, randuri, legenda = [], gol = 'Nu sunt date
       {randuri.length === 0 ? (
         <p className="mt-4 text-sm text-[#6B6E75]">{gol}</p>
       ) : (
-        <ul className={`mt-3 space-y-2.5 overflow-y-auto pr-1 ${ingust ? 'max-h-[17.5rem]' : 'max-h-72'}`}>
+        <ul className={`mt-3 space-y-2.5 overflow-y-auto pr-1 ${ingust ? 'max-h-[14rem]' : 'max-h-56'}`}>
           {randuri.map((r) => {
             const total = r.segmente.reduce((s, x) => s + x.valoare, 0)
             return (
@@ -177,7 +177,7 @@ function construiesteCosuri(iv) {
   }
   if (!iv) {
     const acum = new Date()
-    return { tip: 'luni', cosuri: luniDin(new Date(acum.getFullYear(), acum.getMonth() - 6, 1), new Date(acum.getFullYear(), acum.getMonth() + 5, 1)) }
+    return { tip: 'luni', cosuri: luniDin(new Date(acum.getFullYear(), acum.getMonth() - 10, 1), new Date(acum.getFullYear(), acum.getMonth() + 1, 1)) }
   }
   const [a, b] = [iv.start, iv.end].map((s) => { const [y, m, z] = s.split('-').map(Number); return new Date(y, m - 1, z) })
   const zile = Math.round((b - a) / 864e5) + 1
@@ -245,7 +245,7 @@ export function TaskuriPeLuni({ titlu, taskuri, persoane, iv = null, ingust = fa
       </div>
       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#6B6E75]">
         {LUNI_STATUS.map((l) => <span key={l.cod} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: l.culoare }} />{l.nume}</span>)}
-        {!ingust && <span className="text-[#767A82]">· după termen{iv ? '' : ': 6 luni înapoi, 5 înainte'}</span>}
+        {!ingust && <span className="text-[#767A82]">· după termen{iv ? '' : ': ultimele 12 luni, până luna viitoare'}</span>}
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 w-full" role="img" aria-label={titluAles}>
         {[0, 1, 2, 3, 4].map((i) => {

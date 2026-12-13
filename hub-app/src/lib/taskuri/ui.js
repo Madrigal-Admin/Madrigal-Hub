@@ -29,6 +29,16 @@ export function formatData(s) {
   return new Date(a, l - 1, z).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+// Termen în liste: fără an când e anul curent („18 dec."), cu an altfel.
+export function formatTermen(s) {
+  if (!s) return '—'
+  const [a, l, z] = s.slice(0, 10).split('-').map(Number)
+  const d = new Date(a, l - 1, z)
+  return a === new Date().getFullYear()
+    ? d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })
+    : d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
 export function formatDataOra(ts) {
   if (!ts) return ''
   return new Date(ts).toLocaleString('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })

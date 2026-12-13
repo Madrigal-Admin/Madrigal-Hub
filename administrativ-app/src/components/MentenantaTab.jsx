@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Bell, Pencil, Trash2, Plus, Save, X as XIcon, Settings } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import ListEditorModal from './ListEditorModal'
+import DataInput from '@shared/DataInput'
 
 const EMPTY_FORM = { categorie_id: '', locatie_id: '', denumire: '', data_ultima_verificare: '', data_urmatoarea_verificare: '' }
 const AZI = new Date().toISOString().slice(0, 10)
@@ -217,8 +218,7 @@ export default function MentenantaTab() {
 
         <div>
           <label className="mb-1 block text-sm text-slate-600">Data ultimei verificări</label>
-          <input
-            type="date"
+          <DataInput
             value={form.data_ultima_verificare}
             onChange={(e) => setForm({ ...form, data_ultima_verificare: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
@@ -226,8 +226,7 @@ export default function MentenantaTab() {
         </div>
         <div>
           <label className="mb-1 block text-sm text-slate-600">Data următoarei verificări</label>
-          <input
-            type="date"
+          <DataInput
             value={form.data_urmatoarea_verificare}
             onChange={(e) => setForm({ ...form, data_urmatoarea_verificare: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"

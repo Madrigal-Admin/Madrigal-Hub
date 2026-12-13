@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { supabase } from '../supabaseClient'
+import DataInput from '@shared/DataInput'
 
 function formatDate(d) {
   if (!d) return ''
@@ -65,8 +66,7 @@ export default function AdminZileLibere() {
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">De la</label>
-            <input
-              type="date"
+            <DataInput
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -76,8 +76,7 @@ export default function AdminZileLibere() {
             <label className="mb-1 block text-xs font-medium text-slate-600">
               Până la <span className="text-slate-400">(opțional, pt. o singură zi)</span>
             </label>
-            <input
-              type="date"
+            <DataInput
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"

@@ -7,6 +7,7 @@ import { azi, formatData, mesajEroare } from '../lib/util'
 import { btnDanger, btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 import { Eroare, Info, Sectiune, StareSemnatarBadge } from './comun'
 import SemnatariEditor from './SemnatariEditor'
+import DataInput from '@shared/DataInput'
 
 const ETICHETA_PAS = { primit: 'Marchează primit', semnat: 'Marchează semnat', refuzat: 'Marchează refuz' }
 
@@ -178,7 +179,7 @@ export function CircuitSemnatari({ c }) {
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div>
                       <label className={labelCls} htmlFor="pas_data">{pas.actiune === 'primit' ? 'Data primirii' : pas.actiune === 'semnat' ? 'Data semnării' : 'Data refuzului'}</label>
-                      <input id="pas_data" type="date" className={inputCls} value={pas.data} max={azi()} onChange={(e) => setPas({ ...pas, data: e.target.value })} />
+                      <DataInput id="pas_data" className={inputCls} value={pas.data} max={azi()} onChange={(e) => setPas({ ...pas, data: e.target.value })} />
                     </div>
                     <div>
                       <label className={labelCls} htmlFor="pas_obs">{pas.actiune === 'refuzat' ? 'Motivul refuzului *' : 'Observații (opțional)'}</label>

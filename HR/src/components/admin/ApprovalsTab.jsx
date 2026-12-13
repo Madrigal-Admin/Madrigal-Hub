@@ -22,6 +22,7 @@ import {
   downloadLeaveRequestsMergedDocx,
   templateSupportsType,
 } from '../../lib/generateLeaveDocx'
+import DataInput from '@shared/DataInput'
 
 // căutare fără diacritice și fără majuscule
 function norm(s) {
@@ -470,11 +471,11 @@ export default function ApprovalsTab() {
             </label>
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-slate-600">Perioadă de la</span>
-              <input type="date" value={filtre.deLa} onChange={setF('deLa')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring" />
+              <DataInput value={filtre.deLa} onChange={setF('deLa')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring" />
             </label>
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-slate-600">până la</span>
-              <input type="date" value={filtre.panaLa} onChange={setF('panaLa')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring" />
+              <DataInput value={filtre.panaLa} onChange={setF('panaLa')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring" />
             </label>
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-slate-600">Departament</span>
@@ -949,8 +950,7 @@ function CreateRequestForm({ onCreated }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-600">Data început</label>
-              <input
-                type="date"
+              <DataInput
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -958,8 +958,7 @@ function CreateRequestForm({ onCreated }) {
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-600">Data sfârșit</label>
-              <input
-                type="date"
+              <DataInput
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"

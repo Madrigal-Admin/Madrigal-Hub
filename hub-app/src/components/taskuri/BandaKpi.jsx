@@ -8,10 +8,11 @@ export default function BandaKpi({ elemente, activ = null, onClick }) {
           key={e.cod}
           type="button"
           aria-pressed={activ === e.cod}
-          title="Filtrează lista de mai jos"
+          title={activ === e.cod ? 'Apasă din nou ca să scoți filtrul' : 'Filtrează lista de mai jos'}
           onClick={() => onClick?.(e.cod)}
-          className={`px-4 py-3.5 text-left transition-colors hover:bg-[#F8F8F9] sm:px-[18px] ${i < elemente.length - 1 ? 'sm:border-r sm:border-[#E8E9EB]' : ''} ${i % 2 === 0 ? 'border-r border-[#E8E9EB] sm:border-r' : ''} ${i < 2 ? 'border-b border-[#E8E9EB] sm:border-b-0' : ''} ${activ === e.cod ? 'bg-[#F4F4F5] shadow-[inset_0_-2px_0_#876B44]' : ''}`}
+          className={`relative px-4 py-3.5 text-left transition-colors hover:bg-[#F8F8F9] sm:px-[18px] ${i < elemente.length - 1 ? 'sm:border-r sm:border-[#E8E9EB]' : ''} ${i % 2 === 0 ? 'border-r border-[#E8E9EB] sm:border-r' : ''} ${i < 2 ? 'border-b border-[#E8E9EB] sm:border-b-0' : ''} ${activ === e.cod ? 'bg-[#F8F8F9] shadow-[inset_0_0_0_2px_#26282D]' : ''}`}
         >
+          {activ === e.cod && <span aria-hidden="true" title="Scoate filtrul" className="absolute right-2 top-1.5 text-[15px] leading-none text-[#26282D]">×</span>}
           <div className="text-xs text-[#6B6E75]">{e.eticheta}</div>
           <div className={`my-1 text-[22px] font-semibold leading-tight ${e.culoare || ''}`}>{e.n}</div>
           <div className="text-xs text-[#767A82]">{e.subtitlu}</div>

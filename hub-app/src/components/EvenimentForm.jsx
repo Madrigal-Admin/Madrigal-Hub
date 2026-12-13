@@ -4,6 +4,7 @@ import { supabase } from '../supabaseClient'
 import { IMPLICARI, culoareText } from '../lib/evenimente'
 import AngajatiPicker from './AngajatiPicker'
 import SelectorLocalitate from './SelectorLocalitate'
+import DataInput from '@shared/DataInput'
 
 const inputCls = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-accent focus:outline-none'
 const labelCls = 'mb-1 block text-xs font-medium text-slate-600'
@@ -157,11 +158,11 @@ export default function EvenimentForm({ eveniment, tipuri, statusuri, angajati, 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className={labelCls}>Data de început *</label>
-              <input type="date" className={inputCls} value={f.data} onChange={(e) => set('data', e.target.value)} />
+              <DataInput className={inputCls} value={f.data} onChange={(e) => set('data', e.target.value)} />
             </div>
             <div>
               <label className={labelCls}>Data de sfârșit (dacă durează mai multe zile)</label>
-              <input type="date" className={inputCls} value={f.data_sfarsit} min={f.data || undefined} onChange={(e) => set('data_sfarsit', e.target.value)} />
+              <DataInput className={inputCls} value={f.data_sfarsit} min={f.data || undefined} onChange={(e) => set('data_sfarsit', e.target.value)} />
             </div>
             <div>
               <label className={labelCls}>Ora de început (opțional)</label>

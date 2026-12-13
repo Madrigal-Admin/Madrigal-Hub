@@ -11,6 +11,7 @@ import { CircuitLocatie, CircuitSemnatari, useCircuit } from './CircuitSectiune'
 import StergereDocument from './StergereDocument'
 import DocumentForm from './DocumentForm'
 import CircuitForm from './CircuitForm'
+import DataInput from '@shared/DataInput'
 
 const PASI_FLUX = {
   intrari: ['inregistrat', 'repartizat', 'in_lucru', 'solutionat'],
@@ -411,7 +412,7 @@ function Pagina({ doc, fisiere, jurnal, legat, legaturi, iesiriCircuit, circuitS
                   <textarea aria-label="Textul rezoluției" rows={3} className={inputCls} placeholder="Scrie rezoluția…" value={rez.text} onChange={(e) => setRez({ ...rez, text: e.target.value })} />
                   <div>
                     <label className={labelCls} htmlFor="rez_data">Data rezoluției</label>
-                    <input id="rez_data" type="date" className={`${inputCls} max-w-[11rem]`} value={rez.data} onChange={(e) => setRez({ ...rez, data: e.target.value })} />
+                    <DataInput id="rez_data" className={`${inputCls} max-w-[11rem]`} value={rez.data} onChange={(e) => setRez({ ...rez, data: e.target.value })} />
                   </div>
                   {rezModificata && (
                     <button className={btnPrimary} disabled={busy}
@@ -450,7 +451,7 @@ function Pagina({ doc, fisiere, jurnal, legat, legaturi, iesiriCircuit, circuitS
               {staff && activ ? (
                 <div className="space-y-2">
                   <label className="sr-only" htmlFor="data_tr">Data transmiterii efective</label>
-                  <input id="data_tr" type="date" className={`${inputCls} max-w-[11rem]`} value={dataTr} onChange={(e) => setDataTr(e.target.value)} />
+                  <DataInput id="data_tr" className={`${inputCls} max-w-[11rem]`} value={dataTr} onChange={(e) => setDataTr(e.target.value)} />
                   {dataTrModificata && (
                     <div>
                       <button className={btnPrimary} disabled={busy}

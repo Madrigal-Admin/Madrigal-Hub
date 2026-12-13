@@ -5,6 +5,7 @@ import { BareStivuite, CULORI_STATUS, Placinta, TaskuriPeLuni } from './Grafice'
 import { felii } from './DashboardTaskuri'
 import TaskLista from './TaskLista'
 import BandaKpi from './BandaKpi'
+import { numeAfisat } from '../../lib/taskuri/persoane'
 
 const LEGENDA = [
   { nume: 'De făcut', culoare: CULORI_STATUS.de_facut },
@@ -35,6 +36,10 @@ const fmt = (s) => dinIso(s).toLocaleDateString('ro-RO', { day: 'numeric', month
 // „Echipa mea": perioadă + carduri + grafice + lista de taskuri, toate legate între ele.
 export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ctx, onOpen, dupaKpi = null }) {
   const [arataRestul, setArataRestul] = useState(true)
+  // graficele sunt închise implicit; alegerea se ține minte per utilizator, în acest browser
+  const cheieGrafice = `tsk-echipa-grafice-${ctx.me?.id || ''}`
+  const [grafice, setGrafice] = useState(() => { try { return localStorage.getItem(cheieGrafice) === '1' } catch { return false } })
+  const comutaGrafice = () => setGrafice((v) => { try { localStorage.setItem(cheieGrafice, v ? '0' : '1') } catch { /* fără stocare locală */ } return !v })
   const [perioada, setPerioada] = useState('toate')
   const [status, setStatus] = useState('active') // filtrul listei (setat și din carduri / grafice)
   const [resp, setResp] = useState('')
@@ -91,6 +96,24 @@ export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ct
     if (status === st && resp === r) { setStatus('active'); setResp('') } else { setStatus(st); setResp(r) }
   }
 
+  // rezumatul de pe rândul graficelor (vizibil și când graficele sunt închise)
+  const rezumat = useMemo(() => {
+    const deFacut = taskuri.filter((t) => t.status === 'de_facut' && !esteIntarziat(t)).length
+    const inLucru = taskuri.filter((t) => t.status === 'in_lucru' && !esteIntarziat(t)).length
+    const n = (x, unu, mai) => `${x} ${x === 1 ? unu : mai}`
+    const incarcat = peOameni.find((r) => r.id !== '__nimeni' && r.total > 0)
+    const text = [
+      n(taskuri.length, 'task', 'taskuri'), `${deFacut} de făcut`, `${inLucru} în lucru`, n(terminate, 'terminat', 'terminate'), n(nrIntarziate, 'întârziat', 'întârziate'),
+      ...(incarcat ? [`cel mai încărcat: ${numeAfisat(incarcat.nume)} (${incarcat.total})`] : []),
+    ].join(' · ')
+    return { text, bara: [
+      { cheie: 'De făcut', n: deFacut, culoare: CULORI_STATUS.de_facut },
+      { cheie: 'În lucru', n: inLucru, culoare: CULORI_STATUS.in_lucru },
+      { cheie: 'Întârziat', n: nrIntarziate, culoare: CULORI_STATUS.intarziat },
+      { cheie: 'Terminat', n: terminate, culoare: CULORI_STATUS.terminat || '#1F8A5B' },
+    ] }
+  }, [taskuri, terminate, nrIntarziate, peOameni])
+
   const selectPerioada = (
     <select value={perioada} onChange={(e) => setPerioada(e.target.value)} aria-label="Perioadă" title="Perioadă (după termen)" className="h-[34px] rounded-[7px] border border-[#DFE0E3] bg-white px-3 text-[13px] text-[#26282D]">
       {PERIOADE.map(([cod, nume]) => <option key={cod} value={cod}>{cod === 'toate' ? 'Perioadă: Toate' : nume}</option>)}
@@ -125,6 +148,16 @@ export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ct
           )}
         </div>
       )}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] border border-[#E5E6E8] bg-white px-4 py-2.5">
+        <button type="button" onClick={comutaGrafice} aria-expanded={grafice} className="inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#26282D] hover:underline">
+          <span aria-hidden="true" className="text-[#767A82]">{grafice ? '▾' : '▸'}</span> {grafice ? 'Ascunde graficele' : 'Arată graficele'}
+        </button>
+        <div className="flex h-2 w-[160px] max-w-full overflow-hidden rounded-full bg-[#EEEFF1]" role="img" aria-label="Taskuri pe status">
+          {rezumat.bara.filter((x) => x.n > 0).map((x) => <span key={x.cheie} title={`${x.cheie}: ${x.n}`} style={{ width: `${(x.n / Math.max(1, taskuri.length)) * 100}%`, backgroundColor: x.culoare }} />)}
+        </div>
+        <span className="min-w-0 text-[13px] text-[#6B6E75]">{rezumat.text}</span>
+      </div>
+      {grafice && (
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <BareStivuite
           titlu="Încărcare pe persoană"
@@ -140,6 +173,7 @@ export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ct
         <Placinta titlu="Taskuri pe status" felii={feliiStatus} gol="Niciun task în selecție." ingust={lat} activ={resp ? null : status} onFelie={(f) => alege(f.cod)} />
         <TaskuriPeLuni taskuri={taskuri} persoane={persoane} iv={iv} ingust={lat} />
       </div>
+      )}
       <TaskLista
         taskuri={taskuri}
         ctx={ctx}

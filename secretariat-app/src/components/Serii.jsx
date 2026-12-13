@@ -4,6 +4,7 @@ import { REGISTRE, esteStaff } from '../lib/roluri'
 import { azi, mesajEroare } from '../lib/util'
 import { btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 import { Eroare, Fereastra } from './comun'
+import DataInput from '@shared/DataInput'
 
 // „INT RU 7/2026” — același format ca în baza de date
 export function numarDin(registru, doc, serii) {
@@ -100,7 +101,7 @@ export function LocLiber({ registru, role, serii, serieImplicita, onGata }) {
               </div>
               <div>
                 <label className={labelCls} htmlFor="data_liber">Data rezervării</label>
-                <input id="data_liber" type="date" className={inputCls} value={data} max={azi()} min={`${new Date().getFullYear()}-01-01`} onChange={(e) => setData(e.target.value)} />
+                <DataInput id="data_liber" className={inputCls} value={data} max={azi()} min={`${new Date().getFullYear()}-01-01`} onChange={(e) => setData(e.target.value)} />
               </div>
             </div>
             <p className="text-xs text-slate-500">

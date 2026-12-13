@@ -1,4 +1,5 @@
 import { inputCls, labelCls } from '../lib/ui'
+import DataInput from '@shared/DataInput'
 
 // Afișează câmpurile adăugate de Admin general (tipurile motorului de formulare).
 export default function CampuriExtra({ campuri, valori, onChange }) {
@@ -17,7 +18,7 @@ export default function CampuriExtra({ campuri, valori, onChange }) {
           <input type="number" min="0" step="any" className={inputCls} value={v} onChange={(e) => onChange(c.cod, e.target.value)} />
         )}
         {c.tip === 'data' && (
-          <input type="date" className={inputCls} value={v} onChange={(e) => onChange(c.cod, e.target.value)} />
+          <DataInput className={inputCls} value={v} onChange={(e) => onChange(c.cod, e.target.value)} />
         )}
         {c.tip === 'da_nu' && (
           <select className={inputCls} value={v} onChange={(e) => onChange(c.cod, e.target.value)}>

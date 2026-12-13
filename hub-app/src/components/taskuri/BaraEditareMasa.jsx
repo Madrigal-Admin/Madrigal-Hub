@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { supabase } from '../../supabaseClient'
 import { PRIORITATI, STATUSURI, mesajEroare } from '../../lib/taskuri/ui'
 import { actualizeaza, optiuniResponsabil, poateEditaInLista, poateSterge, stergeTaskuri } from '../../lib/taskuri/editare'
-import TagPicker from './TagPicker'
+import TagPicker, { normalizeazaTag } from './TagPicker'
+import DataInput from '@shared/DataInput'
+import { propune } from '../../lib/taskuri/undo'
 
 const camp = 'rounded-md border border-white/40 bg-white px-2 py-1 text-xs text-[#26282D] focus:outline-none'
 
@@ -17,32 +19,57 @@ export default function BaraEditareMasa({ taskuri, ctx, onGata }) {
   const schimbaCamp = (c) => { setCamp(c); setValoare(c === 'status' ? 'in_lucru' : c === 'prioritate' ? 'medie' : '') }
 
   async function aplica() {
+    if (camp_ === 'tag') {
+      const { tag, eroare } = normalizeazaTag(ctx, valoare)
+      if (eroare) return setMesaj(eroare)
+      if (tag !== valoare.trim()) setValoare(tag)
+    }
     setBusy(true)
     setMesaj('')
     let reusite = 0
     let sarite = 0
     const erori = new Set()
+    const refacere = [] // valorile vechi ale taskurilor modificate, pentru „Anulează"
     for (const t of taskuri) {
       if (camp_ === 'status') {
         const permis = ctx.poateSchimbaStatus(t) && !ctx.inghetat(t) && !(t.tip === 'eveniment' && ctx.evenimentAnulat(t.eveniment_id)) && (valoare !== 'anulat' || ctx.poateGestiona(t))
         if (!permis) { sarite++; continue }
         if (t.status === valoare) { reusite++; continue }
         const { error } = await supabase.rpc('tsk_schimba_status', { p_task: t.id, p_status: valoare })
-        if (error) { erori.add(mesajEroare(error, 'Nu am putut schimba statusul.')); sarite++ } else reusite++
+        if (error) { erori.add(mesajEroare(error, 'Nu am putut schimba statusul.')); sarite++ } else { reusite++; refacere.push({ id: t.id, status: t.status }) }
       } else {
         if (!poateEditaInLista(ctx, t)) { sarite++; continue }
         const patch = {
           responsabil: { responsabil_id: valoare || null },
           termen: { termen: valoare || null },
-          tag: { tag: valoare.trim() || null },
+          tag: { tag: normalizeazaTag(ctx, valoare).tag || null },
           prioritate: { prioritate: valoare },
         }[camp_]
         const err = await actualizeaza(t.id, patch)
-        if (err) { erori.add(err); sarite++ } else reusite++
+        if (err) { erori.add(err); sarite++ } else { reusite++; refacere.push({ id: t.id, patch: Object.fromEntries(Object.keys(patch).map((k) => [k, t[k] ?? null])) }) }
       }
     }
     await ctx.reload()
     setBusy(false)
+    if (refacere.length) {
+      propune({
+        mesaj: `${refacere.length} ${refacere.length === 1 ? 'task modificat' : 'taskuri modificate'}`,
+        anuleaza: async () => {
+          const probleme = new Set()
+          for (const r of refacere) {
+            if (r.status) {
+              const { error } = await supabase.rpc('tsk_schimba_status', { p_task: r.id, p_status: r.status })
+              if (error) probleme.add(mesajEroare(error, 'Nu am putut reveni la statusul vechi.'))
+            } else {
+              const err = await actualizeaza(r.id, r.patch)
+              if (err) probleme.add(err)
+            }
+          }
+          await ctx.reload()
+          return probleme.size ? [...probleme].join(' ') : ''
+        },
+      })
+    }
     if (sarite === 0) return onGata()
     setMesaj(`Modificate: ${reusite}. Sărite: ${sarite}${camp_ === 'status' ? '' : ' (nu sunt deschise de tine)'}${erori.size ? ` — ${[...erori].join(' ')}` : ''}`)
   }
@@ -51,13 +78,16 @@ export default function BaraEditareMasa({ taskuri, ctx, onGata }) {
     const permise = taskuri.filter((t) => poateSterge(ctx, t))
     if (permise.length === 0) return setMesaj('Nu ai dreptul să ștergi niciunul dintre taskurile selectate.')
     const nr = permise.length
-    if (!window.confirm(`Ștergi definitiv ${nr} ${nr === 1 ? 'task' : 'taskuri'}? Nu se poate reveni.${nr < taskuri.length ? ` (Celelalte ${taskuri.length - nr} nu pot fi șterse de tine și rămân.)` : ''}`)) return
-    setBusy(true)
     setMesaj('')
-    const err = await stergeTaskuri(permise.map((t) => t.id))
-    await ctx.reload()
-    setBusy(false)
-    if (err) return setMesaj(err)
+    // ștergerea se amână câteva secunde, cu „Anulează"
+    propune({
+      mesaj: `${nr} ${nr === 1 ? 'task șters' : 'taskuri șterse'}`,
+      ids: permise.map((t) => t.id),
+      comite: async () => {
+        await stergeTaskuri(permise.map((t) => t.id))
+        await ctx.reload()
+      },
+    })
     if (nr === taskuri.length) return onGata()
     setMesaj(`Șterse: ${nr}. Rămase (fără drept de ștergere): ${taskuri.length - nr}.`)
   }
@@ -92,7 +122,7 @@ export default function BaraEditareMasa({ taskuri, ctx, onGata }) {
           {optResp.map((a) => <option key={a.id} value={a.id}>{a.nume_complet}</option>)}
         </select>
       )}
-      {camp_ === 'termen' && <input type="date" className={camp} value={valoare} onChange={(e) => setValoare(e.target.value)} aria-label="Termen nou (gol = fără termen)" />}
+      {camp_ === 'termen' && <DataInput className={camp} value={valoare} onChange={(e) => setValoare(e.target.value)} aria-label="Termen nou (gol = fără termen)" />}
       {camp_ === 'tag' && (
         <>
           <TagPicker ctx={ctx} valoare={valoare} onChange={setValoare} plutitor className={camp} placeholder="Tag (gol = fără tag)" ariaLabel="Tag nou" />

@@ -7,6 +7,7 @@ import { btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 import { Eroare, Info } from './comun'
 import { SerieSelect } from './Serii'
 import { AngajatiMulti, ContactPicker, DocPicker, RespPicker } from './Pickere'
+import DataInput from '@shared/DataInput'
 
 const FARA_NUMAR = 'fără număr'
 
@@ -147,7 +148,7 @@ export default function DocumentForm({ registru, doc, prefill, serieImplicita, r
         {(!editare || completare) && (
           <div className="max-w-xs">
             <label className={labelCls} htmlFor="data_inreg">Data înregistrării</label>
-            <input id="data_inreg" type="date" className={inputCls} value={f.data_inreg} min={`${anCurent}-01-01`} max={azi()}
+            <DataInput id="data_inreg" className={inputCls} value={f.data_inreg} min={`${anCurent}-01-01`} max={azi()}
               onChange={(e) => set('data_inreg', e.target.value)} required />
             <p className="mt-1 text-xs text-slate-500">Implicit azi. Poți pune o dată din trecut (din anul curent).</p>
           </div>
@@ -169,7 +170,7 @@ export default function DocumentForm({ registru, doc, prefill, serieImplicita, r
           {intrari && (
             <div>
               <label className={labelCls} htmlFor="data_doc">Data documentului primit *</label>
-              <input id="data_doc" type="date" className={inputCls} value={f.data_document} max={azi()} onChange={(e) => set('data_document', e.target.value)} />
+              <DataInput id="data_doc" className={inputCls} value={f.data_document} max={azi()} onChange={(e) => set('data_document', e.target.value)} />
             </div>
           )}
 
@@ -215,7 +216,7 @@ export default function DocumentForm({ registru, doc, prefill, serieImplicita, r
           {intrari ? (
             <div>
               <label className={labelCls} htmlFor="termen">Termen de răspuns (opțional)</label>
-              <input id="termen" type="date" className={inputCls} value={f.termen_raspuns} onChange={(e) => set('termen_raspuns', e.target.value)} />
+              <DataInput id="termen" className={inputCls} value={f.termen_raspuns} onChange={(e) => set('termen_raspuns', e.target.value)} />
             </div>
           ) : (
             <>
@@ -228,7 +229,7 @@ export default function DocumentForm({ registru, doc, prefill, serieImplicita, r
               </div>
               <div>
                 <label className={labelCls} htmlFor="data_tr">Data transmiterii efective (opțional)</label>
-                <input id="data_tr" type="date" className={inputCls} value={f.data_transmitere} onChange={(e) => set('data_transmitere', e.target.value)} />
+                <DataInput id="data_tr" className={inputCls} value={f.data_transmitere} onChange={(e) => set('data_transmitere', e.target.value)} />
               </div>
             </>
           )}

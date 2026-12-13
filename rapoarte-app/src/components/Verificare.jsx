@@ -7,6 +7,7 @@ import { STARI } from '../lib/roluri'
 import { inputCls, labelCls, btnGhost, btnPrimary, btnDanger } from '../lib/ui'
 import RaportCard from './RaportCard'
 import RaportForm from './RaportForm'
+import DataInput from '@shared/DataInput'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -221,7 +222,7 @@ export default function Verificare() {
                 <input type="radio" name={`data-${r.id}`} checked={dataPentru.alege === 'alta'} onChange={() => setDataPentru({ ...dataPentru, alege: 'alta' })} className="mt-1" />
                 <span>
                   <strong>Altă dată:</strong>{' '}
-                  <input type="date" className="rounded border border-slate-300 px-2 py-1" value={dataPentru.data} onFocus={() => setDataPentru({ ...dataPentru, alege: 'alta' })} onChange={(e) => setDataPentru({ ...dataPentru, alege: 'alta', data: e.target.value })} />
+                  <DataInput className="rounded border border-slate-300 px-2 py-1" value={dataPentru.data} onFocus={() => setDataPentru({ ...dataPentru, alege: 'alta' })} onChange={(e) => setDataPentru({ ...dataPentru, alege: 'alta', data: e.target.value })} />
                 </span>
               </label>
               {dataPentru.alege === 'alta' && motivZiLibera(dataPentru.data) && (

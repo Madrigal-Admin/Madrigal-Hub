@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react'
-import { PRIORITATI, PRIORITATE_DUPA_COD, esteIntarziat, formatData } from '../../lib/taskuri/ui'
+import { PRIORITATI, PRIORITATE_DUPA_COD, esteIntarziat, formatData, formatTermen } from '../../lib/taskuri/ui'
 import { actualizeaza, optiuniResponsabil } from '../../lib/taskuri/editare'
-import TagPicker from './TagPicker'
-import { Avatar, numeScurt } from '../../lib/taskuri/persoane'
+import TagPicker, { normalizeazaTag } from './TagPicker'
+import { Avatar, numeAfisat } from '../../lib/taskuri/persoane'
+import { propune } from '../../lib/taskuri/undo'
+import DataInput from '@shared/DataInput'
 
 const PUNCT = { mare: '#C4352B', medie: '#C77700', mica: '#767A82' }
-const CHIP_PRIORITATE = { mare: 'bg-[#FDE9E7] text-[#C4352B]', medie: 'bg-[#FEF1E2] text-[#C26A12]', mica: 'bg-[#F0F0F2] text-[#6B6E75]' }
 const camp = 'w-full rounded-md border border-[#767A82] bg-white px-2 py-1 text-[13px] text-[#26282D] focus:border-accent focus:outline-none'
 
 // O valoare dintr-un task care devine câmp de editare la click (dacă `poate`).
@@ -19,18 +20,19 @@ export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa
   const nume = task.responsabil_id ? ctx.nume(task.responsabil_id) : ''
   const afisare = {
     titlu: <span>{task.titlu}</span>,
-    data: <span className={esteIntarziat(task) ? 'font-bold text-[#C4352B]' : ''}>{task.termen ? formatData(task.termen) : '—'}</span>,
+    data: <span className={esteIntarziat(task) ? 'font-bold text-[#C4352B]' : ''}>{task.termen ? (scurt ? formatTermen(task.termen) : formatData(task.termen)) : '—'}</span>,
+    // în liste se evidențiază doar „Mare"; Medie și Mică sunt text discret
     prioritate: scurt ? (
-      <span className={`inline-flex items-center gap-1 rounded-[5px] px-2 py-[3px] text-xs ${CHIP_PRIORITATE[task.prioritate]}`}>
-        <span aria-hidden="true">⚑</span>{PRIORITATE_DUPA_COD[task.prioritate]?.nume}
-      </span>
+      task.prioritate === 'mare'
+        ? <span className="font-medium text-[#C4352B]"><span aria-hidden="true">▲ </span>Mare</span>
+        : <span className="text-[#6B6E75]">{PRIORITATE_DUPA_COD[task.prioritate]?.nume}</span>
     ) : (
       <span className="inline-flex items-center gap-1.5">
         <span className="inline-block h-2 w-2 rounded-full" style={{ background: PUNCT[task.prioritate] }} />
         {PRIORITATE_DUPA_COD[task.prioritate]?.nume}
       </span>
     ),
-    responsabil: nume ? (scurt ? <span title={nume} className="flex min-w-0 items-center gap-1.5"><Avatar nume={nume} /><span className="truncate">{numeScurt(nume)}</span></span> : <span>{nume}</span>) : <span className="text-[#767A82]">{scurt ? '—' : 'Fără responsabil'}</span>,
+    responsabil: nume ? (scurt ? <span title={nume} className="flex min-w-0 items-center gap-1.5"><Avatar nume={nume} /><span className="truncate">{numeAfisat(nume)}</span></span> : <span>{nume}</span>) : <span className="text-[#767A82]">{scurt ? '—' : 'Fără responsabil'}</span>,
     tag: task.tag ? <span className="rounded-[4px] bg-[#F0F0F2] px-1.5 py-0.5 text-[11px] text-[#44464B]">{task.tag}</span> : <span className="text-[#767A82]">—</span>,
     link: task.link_document ? <span className="break-all text-accent">{task.link_document}</span> : <span className="text-[#767A82]">—</span>,
   }[tip]
@@ -48,9 +50,16 @@ export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa
     }
     setBusy(true)
     onEroare?.('')
+    const vechi = Object.fromEntries(Object.keys(patch).map((k) => [k, task[k] ?? null]))
     const err = await actualizeaza(task.id, patch)
     if (err) onEroare?.(err)
-    else await ctx.reload()
+    else {
+      await ctx.reload()
+      propune({
+        mesaj: `Modificare salvată la „${task.titlu.length > 40 ? `${task.titlu.slice(0, 40)}…` : task.titlu}"`,
+        anuleaza: async () => { const e = await actualizeaza(task.id, vechi); await ctx.reload(); return e },
+      })
+    }
     setBusy(false)
     setEdit(false)
     gata.current = false
@@ -68,7 +77,9 @@ export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa
 
   const comun = { autoFocus: true, disabled: busy, onKeyDown: tasta, onClick: (e) => e.stopPropagation() }
   if (tip === 'data') {
-    return <input type="date" className={camp} defaultValue={task.termen || ''} {...comun} onChange={(e) => salveaza({ termen: e.target.value || null })} onBlur={renunta} />
+    // Se salvează la Enter, la alegerea din calendar sau la ieșirea din câmp (nu la fiecare cifră tastată).
+    const comite = (v) => { if (v === (task.termen || '')) return; salveaza({ termen: v || null }) }
+    return <DataInput className={camp} defaultValue={task.termen || ''} {...comun} onCommit={comite} onBlur={renunta} />
   }
   if (tip === 'prioritate') {
     return (
@@ -86,7 +97,7 @@ export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa
     )
   }
   if (tip === 'tag') {
-    return <TagEdit ctx={ctx} task={task} camp={camp} disabled={busy} salveaza={salveaza} renunta={renunta} />
+    return <TagEdit ctx={ctx} task={task} camp={camp} disabled={busy} salveaza={salveaza} renunta={renunta} onEroare={onEroare} />
   }
   // titlu, link: text pe o linie, se salvează la Enter sau la părăsirea câmpului
   const camp_ = tip === 'titlu' ? 'titlu' : 'link_document'
@@ -105,10 +116,11 @@ export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa
 }
 
 // Editare tag direct în listă: alegi din lista tagurilor sau scrii unul nou; se salvează la alegere, Enter sau la ieșirea din câmp.
-function TagEdit({ ctx, task, camp, disabled, salveaza, renunta }) {
+function TagEdit({ ctx, task, camp, disabled, salveaza, renunta, onEroare }) {
   const [v, setV] = useState(task.tag || '')
   const comite = (val) => {
-    const nou = val.trim()
+    const { tag: nou, eroare } = normalizeazaTag(ctx, val)
+    if (eroare) { onEroare?.(eroare); return renunta() }
     if (nou === (task.tag || '')) return renunta()
     salveaza({ tag: nou || null })
   }

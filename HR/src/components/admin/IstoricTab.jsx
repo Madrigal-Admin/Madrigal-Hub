@@ -3,6 +3,7 @@ import { Search, Plus, Pencil, Trash2, Users, Check, X as XIcon, ClipboardList }
 import { supabase } from '../../supabaseClient'
 import { formatDate } from '../../lib/leaveCalculations'
 import { ultima, scadenta, statusScadenta, normText, parseNota, formatNota, eticheta, CALIFICATIVE } from '../../lib/istoricHr'
+import DataInput from '@shared/DataInput'
 
 const inputCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring'
 const btnPrimary = 'flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus-ring disabled:opacity-50'
@@ -221,7 +222,7 @@ export default function IstoricTab({ config }) {
                     {editId === r.id ? (
                       <div className="space-y-2">
                         <div className="grid gap-2 sm:grid-cols-2">
-                          <input type="date" className={inputCls} value={draft.data} onChange={(e) => setDraft({ ...draft, data: e.target.value })} />
+                          <DataInput className={inputCls} value={draft.data} onChange={(e) => setDraft({ ...draft, data: e.target.value })} />
                           {campuri.map((c) => (
                             <Camp key={c.key} def={c} value={draft[c.key]} onChange={(v) => setDraft({ ...draft, [c.key]: v })} />
                           ))}
@@ -250,7 +251,7 @@ export default function IstoricTab({ config }) {
                 <div className="grid gap-2 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-600">{config.etichetaData}</label>
-                    <input type="date" className={inputCls} value={form.data} onChange={(e) => setForm({ ...form, data: e.target.value })} />
+                    <DataInput className={inputCls} value={form.data} onChange={(e) => setForm({ ...form, data: e.target.value })} />
                   </div>
                   {campuri.map((c) => (
                     <div key={c.key}>
@@ -330,7 +331,7 @@ function BulkForm({ config, angajati, departamente, randuri, onClose, onDone }) 
       <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-600">{config.etichetaData} *</label>
-          <input type="date" className={inputCls} value={data} onChange={(e) => setData(e.target.value)} />
+          <DataInput className={inputCls} value={data} onChange={(e) => setData(e.target.value)} />
         </div>
         {campuriBulk.map((c) => (
           <div key={c.key}>
