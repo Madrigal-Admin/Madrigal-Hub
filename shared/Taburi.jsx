@@ -6,7 +6,7 @@
 export const CLASA_BARA_TABURI = 'flex flex-wrap gap-[22px] border-b border-[#E8E9EB]'
 
 export const clasaTab = (activ) =>
-  `-mb-px shrink-0 whitespace-nowrap border-b-2 px-0.5 pb-2.5 text-[13px] transition focus-ring ${
+  `-mb-px shrink-0 appearance-none whitespace-nowrap rounded-none border-b-2 px-0.5 pb-2.5 text-[13px] transition focus-ring ${
     activ ? 'border-[#876B44] font-medium text-[#26282D]' : 'border-transparent text-[#6B6E75] hover:text-[#26282D]'
   }`
 
