@@ -40,11 +40,18 @@ Stabilite cu Doble pe 14 dec 2026. Se aplică în TOATE aplicațiile (hub-app, H
 - În cod: `<Taburi taburi={[[cod, eticheta], …]} activ onAlege eticheta />`. Pentru meniuri cu comportament propriu (ex. cu listă derulantă) se folosesc `clasaTab(activ)` și `CLASA_BARA_TABURI` din același fișier.
 - Nu se mai scriu file „de mână" (`border-b-2 …`), nici variante cu text îngroșat, padding mai mare sau culoare diferită pentru fila activă. Aceleași file în ferestre: doar padding-ul barii se completează prin `className`.
 - Excepție acceptată: pe telefon, în Administrare taskuri, filele devin butoane rotunjite derulabile (`pilulePeTelefon`).
+- Capcană: `tema-shared.css` dă 7px oricărui buton/link care conține textul `rounded-full` în clasă, inclusiv variante ca `max-sm:rounded-full`. Nu se pun clase de pastilă cu prefix de ecran pe același buton care trebuie să arate altfel pe web; se fac două elemente separate (`sm:hidden` / `hidden sm:block`), ca în `Taburi`.
 - Comutatoarele de vedere (ex. Lună / Săptămână / Zi, Atribuite mie / Deschise de mine) nu sunt file; rămân comutatoare.
 
 ## 9. Regula-mamă: ce e aprobat se aplică peste tot
 - Un design aprobat (un mockup acceptat sau o pagină confirmată) devine regula pentru TOT Hub-ul: pagini noi și existente. Înainte de a livra ceva nou, se caută în cod toate locurile cu același tip de element și se folosește componenta comună; dacă nu există una, se creează întâi.
 - Orice element nou care seamănă cu unul existent (file, liste, butoane, chipuri de status, cifre de sus, ferestre) se construiește din componenta/clasa existentă, nu se reinventează.
 - Verificare înainte de livrare: căutare în repo după vechiul mod de a scrie elementul (de ex. `border-b-2`, `<select`, `type="date"`); rezultatul trebuie să fie zero în afara componentei comune.
+
+## 10. Statusuri de task, grafice-filtru, „nou” pe telefon
+- Statusul unui task se afișează doar prin `EtichetaStatus` / `StatusDropdown` (`hub-app/src/components/taskuri/StatusDropdown.jsx`); culorile vin din `PALETA_STATUS` (`hub-app/src/lib/taskuri/statusuri.js`). Nu se scriu culori sau nume de status de mână; numele vin din Setări taskuri › Statusuri (`ctx.statusTask(t)`).
+- Un grafic care filtrează o listă folosește `Placinta` și, pentru bare/luni, `CLASA_ACTIV_GRAFIC` (`taskuri/Grafice.jsx`): același semn pentru elementul ales peste tot; al doilea click scoate filtrul.
+- Pe telefon, butonul principal „nou” (Task nou, Eveniment nou) este butonul rotund de jos, deasupra meniului; filtrele se strâng în butonul „Filtre” care desface panoul, ca la Taskuri.
+- Acțiunile secundare ale unui card pe telefon stau în meniul „⋯”, într-o foaie de jos (ca foaia „Tool-uri”).
 
 Mockup de referință: https://claude.ai/artifact/SdgMNYo5kGysgCQRN4RdpL (Taskuri pe mobil). Nota de predare: `claude/mobil-taskuri-reguli-ui-nota-de-predare.md` (proiect).

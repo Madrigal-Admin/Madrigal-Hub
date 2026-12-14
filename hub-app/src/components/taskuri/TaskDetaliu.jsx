@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ExternalLink, Trash2 } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
-import { PRIORITATI, STATUSURI, esteIntarziat, formatData, formatDataOra, inputCls, labelCls, mesajEroare } from '../../lib/taskuri/ui'
+import { PRIORITATI, esteIntarziat, formatData, formatDataOra, inputCls, labelCls, mesajEroare } from '../../lib/taskuri/ui'
 import { construiestePerechi, valideazaCampuri } from '../../lib/taskuri/solicitari'
 import CampuriSolicitare from './CampuriSolicitare'
 import { actualizeaza, optiuniResponsabil } from '../../lib/taskuri/editare'
@@ -13,14 +13,9 @@ import { numeAfisat } from '../../lib/taskuri/persoane'
 import { CampComentariu, IstoricTask, TextComentariu, mentiuniRamase } from './Mentiuni'
 import DataInput from '@shared/DataInput'
 import Alegere from '@shared/Alegere'
+import { culoareStatus, schimbaStatusTask } from '../../lib/taskuri/statusuri'
 
 const TITLU_PRIORITATE = { mica: 'Mică', medie: 'Medie', mare: 'Mare' }
-const CULOARE_STATUS = {
-  de_facut: 'bg-[#F0F0F2] text-[#44464B]',
-  in_lucru: 'bg-[#FFF1D6] text-[#8A5A0B]',
-  terminat: 'bg-[#E4F5EC] text-[#217A4B]',
-  anulat: 'bg-[#FDE9E7] text-[#C4352B]',
-}
 const MODIFICAT = 'border-[#E0A83A] bg-[#FFFBF1]'
 
 // Modificarea câmpurilor suplimentare ale unui task de eveniment / operațional (cele ale taskurilor Media se blochează după trimitere)
@@ -100,24 +95,20 @@ function Livrare({ task, ctx, poate, onEroare }) {
 // Eticheta mică „modificat” lângă un câmp schimbat și nesalvat
 const Modificat = ({ da }) => (da ? <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-2 py-px text-[11px] font-medium text-[#8A5A00]">modificat</span> : null)
 
-// Statusul: butoane colorate (aceleași culori ca etichetele din liste); cel ales e umplut cu culoarea lui
-const CULORI_STATUS = {
-  de_facut: { fond: '#ECEDEF', text: '#26282D', punct: '#7A7D84' },
-  in_lucru: { fond: '#FFF1D6', text: '#7A4F06', punct: '#E08A12' },
-  terminat: { fond: '#E4F5EC', text: '#1F6E4A', punct: '#2F8F5B' },
-  anulat: { fond: '#FDE9E7', text: '#B42318', punct: '#D2432F' },
-}
+// Statusul: butoane colorate (aceleași culori ca etichetele din liste); cel ales e umplut cu culoarea lui.
+// optiuni = statusurile tipului de task (Setări taskuri › Statusuri); cu mai mult de 4, butoanele trec pe mai multe rânduri.
 function SegmentStatus({ optiuni, valoare, onChange, modificat }) {
+  const multe = optiuni.length > 4
   return (
-    <div role="radiogroup" aria-label="Status" className={`flex w-full gap-1 rounded-[10px] border bg-white p-1 sm:inline-flex sm:w-auto ${modificat ? 'border-[#E0A83A]' : 'border-[#DFE0E3]'}`}>
+    <div role="radiogroup" aria-label="Status" className={`flex w-full gap-1 rounded-[10px] border bg-white p-1 sm:inline-flex sm:w-auto ${multe ? 'flex-wrap' : ''} ${modificat ? 'border-[#E0A83A]' : 'border-[#DFE0E3]'}`}>
       {optiuni.map((o) => {
-        const c = CULORI_STATUS[o.cod]
-        const ales = valoare === o.cod
+        const c = culoareStatus(o)
+        const ales = valoare === o
         return (
-          <button key={o.cod} type="button" role="radio" aria-checked={ales} onClick={() => onChange(o.cod)}
+          <button key={o.id || o.comportament} type="button" role="radio" aria-checked={ales} onClick={() => onChange(o)}
             style={ales ? { background: c.fond, color: c.text, boxShadow: `inset 0 0 0 1.5px ${c.punct}` } : undefined}
-            className={`inline-flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[7px] px-2 text-[13px] sm:min-h-[34px] sm:flex-none sm:px-3 ${ales ? 'font-semibold' : 'text-[#44464B] hover:bg-[#F8F8F9]'}`}>
-            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: c.punct }} />{o.nume}
+            className={`inline-flex min-h-[40px] min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[7px] px-2 text-[13px] sm:min-h-[34px] sm:flex-none sm:px-3 ${multe ? 'basis-[calc(50%-2px)] sm:basis-auto' : 'flex-1'} ${ales ? 'font-semibold' : 'text-[#44464B] hover:bg-[#F8F8F9]'}`}>
+            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: c.punct }} /><span className="truncate">{o.nume}</span>
           </button>
         )
       })}
@@ -189,7 +180,11 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
   const colab = ctx.colabDupaTask[task.id] || []
 
   // taskul așa cum ar arăta după salvare
-  const tm = { ...task, ...draft, ...(statusNou ? { status: statusNou } : {}) }
+  const tm = { ...task, ...draft, ...(statusNou ? { status: statusNou.comportament, status_id: statusNou.id } : {}) }
+  const statusCurent = ctx.statusTask(task)
+  // etichetele câmpurilor de bază, cum le-a numit adminul pentru tipul acestui task (Setări taskuri › Structură task)
+  const etichete = Object.fromEntries(ctx.campuriBaza(task.tip, ctx.categorieTask(task)).map((c) => [c.cheie, c.eticheta]))
+  const et = (cheie, implicit) => etichete[cheie] || implicit
   const colabAfisat = (colabNou ?? colab).filter((id) => id !== tm.responsabil_id)
   const modificat = Object.keys(draft).length > 0 || statusNou !== null || colabNou !== null
   const schimbat = (k) => Object.prototype.hasOwnProperty.call(draft, k)
@@ -247,7 +242,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
         setDraft({})
       }
       if (statusNou) {
-        const { error } = await supabase.rpc('tsk_schimba_status', { p_task: task.id, p_status: statusNou })
+        const { error } = await schimbaStatusTask(task.id, statusNou)
         if (error) { setEroare(mesajEroare(error, 'Nu am putut schimba statusul.')); await ctx.reload(); return }
         setStatusNou(null)
         setSugestieTerminat(false)
@@ -263,9 +258,11 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
     }
   }
 
-  async function status(s) {
+  // anulare directă (taskurile Media): statusul de bază „Anulat” al tipului de task
+  async function anuleaza() {
     setEroare('')
-    const { error } = await supabase.rpc('tsk_schimba_status', { p_task: task.id, p_status: s })
+    const anulat = ctx.listaStatusuri(ctx.categorieTask(task)).find((s) => s.baza && s.comportament === 'anulat')
+    const { error } = await schimbaStatusTask(task.id, anulat)
     if (error) setEroare(mesajEroare(error, 'Nu am putut schimba statusul.'))
     await ctx.reload()
   }
@@ -305,7 +302,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
 
   async function anuleazaSolicitare() {
     if (!window.confirm('Anulezi acest task Media? Echipa Media va vedea un comentariu că taskul a fost anulat.')) return
-    await status('anulat')
+    await anuleaza()
     incarcaComentarii()
   }
 
@@ -327,7 +324,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
   const text_ = (v, gol = '—') => (v ? <p className="text-[13px] text-[#26282D]">{v}</p> : <p className="text-[13px] text-[#767A82]">{gol}</p>)
   const cls = (k) => (schimbat(k) ? inputCls.replace('border-[#DFE0E3] bg-white', MODIFICAT) : inputCls)
 
-  const optiuniStatus = STATUSURI.filter((s) => s.cod !== 'anulat' || poateAnula || tm.status === 'anulat')
+  const optiuniStatus = ctx.optiuniStatus(task).filter((s) => s.comportament !== 'anulat' || poateAnula || tm.status === 'anulat')
   const camp = (eticheta, cheie, continut) => (
     <div>
       <span className={`${labelCls} flex items-center`}>{eticheta}<Modificat da={cheie && schimbat(cheie)} /></span>
@@ -368,7 +365,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
 
         {/* titlu */}
         <div>
-          <label htmlFor="tsk-detaliu-titlu" className={`${labelCls} flex items-center`}>Titlu{gestioneaza ? ' *' : ''}<Modificat da={schimbat('titlu')} /></label>
+          <label htmlFor="tsk-detaliu-titlu" className={`${labelCls} flex items-center`}>{et('titlu', 'Titlu')}{gestioneaza ? ' *' : ''}<Modificat da={schimbat('titlu')} /></label>
           {gestioneaza ? (
             <input id="tsk-detaliu-titlu" value={tm.titlu || ''} maxLength={200} onChange={(e) => inDraft({ titlu: e.target.value })}
               className={`w-full rounded-[8px] border px-3 py-2.5 text-[17px] text-[#26282D] focus:border-[#26282D] focus:outline-none ${schimbat('titlu') ? MODIFICAT : 'border-[#DFE0E3] bg-white'}`} />
@@ -378,44 +375,44 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
         {/* status */}
         {camp('Status', null, poateStatus ? (
           <span className="flex flex-wrap items-center gap-2">
-            <SegmentStatus optiuni={optiuniStatus} valoare={tm.status} modificat={statusNou !== null}
-              onChange={(st) => setStatusNou(st === task.status ? null : st)} />
+            <SegmentStatus optiuni={optiuniStatus} valoare={statusNou || statusCurent} modificat={statusNou !== null}
+              onChange={(st) => setStatusNou(st === statusCurent ? null : st)} />
             {statusNou !== null && <Modificat da />}
           </span>
         ) : (
-          <span className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium ${CULOARE_STATUS[task.status]}`}><span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: CULORI_STATUS[task.status]?.punct }} />{STATUSURI.find((s) => s.cod === task.status)?.nume}</span>
+          <span className="inline-flex min-h-[30px] items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium" style={{ background: culoareStatus(statusCurent).fond, color: culoareStatus(statusCurent).text }}><span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: culoareStatus(statusCurent).punct }} />{statusCurent.nume}</span>
         ))}
         {sugestieTerminat && tm.status !== 'terminat' && poateStatus && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-[#EAF6F0] px-3 py-2 text-[13px] text-[#1F6E4A]">
             <span>Toți pașii sunt bifați. Marchezi taskul „Terminat”?</span>
             <span className="flex gap-2">
               <button type="button" onClick={() => setSugestieTerminat(false)} className="rounded-md px-2 py-1 hover:bg-white/60">Nu acum</button>
-              <button type="button" onClick={() => { setStatusNou('terminat'); setSugestieTerminat(false) }} className="rounded-md bg-[#1F6E4A] px-3 py-1 font-medium text-white hover:bg-[#185A3C]">Marchează Terminat</button>
+              <button type="button" onClick={() => { setStatusNou(ctx.listaStatusuri(ctx.categorieTask(task)).find((s) => s.baza && s.comportament === 'terminat')); setSugestieTerminat(false) }} className="rounded-md bg-[#1F6E4A] px-3 py-1 font-medium text-white hover:bg-[#185A3C]">Marchează Terminat</button>
             </span>
           </div>
         )}
 
         {/* responsabil · termen */}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] sm:gap-3">
-          {camp('Responsabil', 'responsabil_id', gestioneaza ? (
+          {camp(et('responsabil', 'Responsabil'), 'responsabil_id', gestioneaza ? (
             <Alegere className={cls('responsabil_id')} value={tm.responsabil_id || ''} onChange={(e) => inDraft({ responsabil_id: e.target.value || null })}>
               {!esteSol && <option value="">— fără responsabil —</option>}
               {optiuniResponsabil(ctx, task).map((a) => <option key={a.id} value={a.id}>{a.id === ctx.me.id ? `Eu (${numeAfisat(a.nume_complet)})` : a.nume_complet}</option>)}
             </Alegere>
           ) : text_(task.responsabil_id ? ctx.nume(task.responsabil_id) : '', 'Fără responsabil'))}
-          {camp('Termen', 'termen', gestioneaza ? (
+          {camp(et('termen', 'Termen'), 'termen', gestioneaza ? (
             <DataInput className={cls('termen')} value={tm.termen || ''} onChange={(e) => inDraft({ termen: e.target.value || null })} />
           ) : text_(task.termen ? formatData(task.termen) : '', 'Fără termen'))}
         </div>
 
         {/* prioritate */}
-        {camp('Prioritate', 'prioritate', gestioneaza ? (
+        {camp(et('prioritate', 'Prioritate'), 'prioritate', gestioneaza ? (
           <Segment eticheta="Prioritate" optiuni={['mica', 'medie', 'mare'].map((cod) => ({ cod, nume: TITLU_PRIORITATE[cod] }))} valoare={tm.prioritate} modificat={schimbat('prioritate')} onChange={(v) => inDraft({ prioritate: v })} />
         ) : text_(PRIORITATI.find((x) => x.cod === task.prioritate)?.nume))}
 
         {/* departament / eveniment */}
         {task.tip === 'eveniment' || (esteSol && task.eveniment_id)
-          ? camp('Eveniment', null, text_(ev ? `${ev.nume} · ${formatData(ev.data)}` : ''))
+          ? camp(et('eveniment', 'Eveniment'), null, text_(ev ? `${ev.nume} · ${formatData(ev.data)}` : ''))
           : <div className="hidden sm:block">{camp('Departament', null, text_(ctx.grupMap?.[task.grup_id]?.nume, 'Fără departament'))}</div>}
 
         {/* checklist (nu la taskurile Media) */}
@@ -432,10 +429,10 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
           </button>
           {detalii && (
             <div className="mt-3 space-y-4 rounded-[10px] border border-[#ECEDEF] bg-[#FBFBFC] p-3.5">
-              {!esteSol && camp('Tag', 'tag', gestioneaza ? (
+              {!esteSol && camp(et('tag', 'Tag'), 'tag', gestioneaza ? (
                 <TagPicker ctx={ctx} valoare={tm.tag || ''} onChange={(v) => inDraft({ tag: v })} className={cls('tag')} />
               ) : text_(task.tag))}
-              {camp('Descriere', 'descriere', gestioneaza ? (
+              {camp(et('descriere', 'Descriere'), 'descriere', gestioneaza ? (
                 <textarea className={cls('descriere')} rows={3} maxLength={4000} value={tm.descriere || ''} onChange={(e) => inDraft({ descriere: e.target.value })} placeholder="Adaugă o descriere…" />
               ) : (task.descriere ? <p className="whitespace-pre-wrap text-[13px] text-[#26282D]">{task.descriere}</p> : text_('')))}
               {(task.date_campuri || []).map((pp) => (
@@ -447,7 +444,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
               {!esteSol && gestioneaza && ctx.campuriCategorie(ctx.categorieTip(task.tip)?.id).some((c) => c.activ) && (
                 <button type="button" onClick={() => setEditCampuri(true)} className="text-[13px] font-medium text-[#876B44] hover:underline">Modifică câmpurile suplimentare</button>
               )}
-              {!esteSol && camp('Link către document', 'link_document', (
+              {!esteSol && camp(et('link_document', 'Link către document'), 'link_document', (
                 <span className="flex items-center gap-2">
                   {gestioneaza
                     ? <input className={cls('link_document')} placeholder="https://…" maxLength={500} value={tm.link_document || ''} onChange={(e) => inDraft({ link_document: e.target.value })} />
@@ -457,7 +454,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
                   )}
                 </span>
               ))}
-              {!esteSol && camp('Colaboratori', null, poateColab ? (
+              {!esteSol && camp(et('colaboratori', 'Colaboratori'), null, poateColab ? (
                 <span className="block">
                   <AngajatiPicker angajati={ctx.angajatiCuAcces.filter((a) => a.id !== tm.responsabil_id)} valoare={colabAfisat} onChange={(noi) => setColabNou(noi)} />
                   {colabNou !== null && <Modificat da />}

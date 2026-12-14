@@ -1,4 +1,6 @@
 import { esteIntarziat } from './ui'
+import { construiesteStatusuri } from './statusuri'
+import { campuriBazaPentru } from './campuriBaza'
 
 // Reunește datele încărcate cu "cine sunt eu" și calculează ce am voie să fac.
 // Atenție: asta e doar pentru interfață (ce butoane arăt). Regulile reale sunt în baza de date.
@@ -45,6 +47,12 @@ export function construiesteCtx(date, me, rol) {
   const categoriiActive = (date.categorii || []).filter((c) => c.tip === 'solicitare' && c.activ && c.grup_id)
   const campuriCategorie = (categorieId) => (date.sabloane || []).filter((s) => s.categorie_id === categorieId).sort((a, b) => a.ordine - b.ordine)
   const eticheta = (t) => (t.tip === 'solicitare' ? `Media · ${categMap[t.categorie_id]?.nume || 'Solicitare'}` : '')
+  // tipul de task (categoria) al unui task: Media = categoria lui; Eveniment / Operațional = categoria cu același tip
+  const categorieTask = (t) => (t.tip === 'solicitare' ? t.categorie_id : categorieTip(t.tip)?.id)
+  const { listaStatusuri, statusTask, optiuniStatus } = construiesteStatusuri(date.statusuriTask, categorieTask)
+  // câmpurile de bază ale formularului, cu setările adminului (pentru un tip: 'eveniment' / 'operational' / 'solicitare' + categoria)
+  const campuriBaza = (tip, categorieId) => campuriBazaPentru(tip, (date.campuriBazaSetari || []).filter((r) => r.categorie_id === categorieId))
+  const campBaza = (tip, categorieId, cheie) => campuriBaza(tip, categorieId).find((c) => c.cheie === cheie)
 
   const poateGestiona = (t) =>
     admin ||
@@ -77,7 +85,7 @@ export function construiesteCtx(date, me, rol) {
     angajatiMap, grupMap, evMap, statusMap,
     grupuriCoordonate, evenimenteMele, sunPm, sunCoordonator,
     colabDupaTask, comportament, evenimentAnulat, pmLaEveniment,
-    categMap, categorieTip, responsabiliCategorie, poateCreaSolicitare, categoriiActive, campuriCategorie, eticheta, poateAnula,
+    categMap, categorieTip, categorieTask, listaStatusuri, statusTask, optiuniStatus, campuriBaza, campBaza, responsabiliCategorie, poateCreaSolicitare, categoriiActive, campuriCategorie, eticheta, poateAnula,
     poateGestiona, poateDelega, poateSchimbaStatus, inghetat,
     pasiDupaTask, progresPasi, poateEditaPasi, poateBifaPasi,
     taskuriMele, taskuriDepartament, inAfara,

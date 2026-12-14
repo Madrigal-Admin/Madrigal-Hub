@@ -1,4 +1,4 @@
-import { PRIORITATE_DUPA_COD, STATUS_DUPA_COD } from './ui'
+import { PRIORITATE_DUPA_COD } from './ui'
 import { aziIso } from '@shared/dataLocala'
 
 const data = (s) => (s ? new Date(`${s.slice(0, 10)}T00:00:00`) : '')
@@ -13,7 +13,7 @@ export async function exportaTaskuri(taskuri, ctx, filtre = [], numeFisier = 'ta
     const ev = t.tip === 'eveniment' ? ctx.evMap?.[t.eveniment_id] : null
     return [
       t.titlu,
-      STATUS_DUPA_COD[t.status]?.nume || t.status,
+      ctx.statusTask(t).nume,
       t.responsabil_id ? ctx.nume(t.responsabil_id) : '',
       data(t.termen),
       PRIORITATE_DUPA_COD[t.prioritate]?.nume || '',

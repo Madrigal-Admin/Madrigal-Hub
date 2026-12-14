@@ -7,6 +7,7 @@ import TaguriAdmin from './TaguriAdmin'
 import GrupuriAdmin from './GrupuriAdmin'
 import ChecklistAdmin from './ChecklistAdmin'
 import StructuraTask from './StructuraTask'
+import StatusuriAdmin from './StatusuriAdmin'
 import BandaKpi from './BandaKpi'
 import { ChipRisc } from './RiscEvenimente'
 import { Gol } from './Mici'
@@ -21,7 +22,7 @@ import Taburi from '@shared/Taburi'
 //  URMĂRIRE – ce se întâmplă acum (privire de ansamblu, evenimente, departamente, toate taskurile)
 //  SETĂRI   – cum funcționează taskurile (echipe, checklist, taguri, structură); se deschid din butonul „Setări taskuri".
 const URMARIRE = [['ansamblu', 'Privire de ansamblu', 'Ansamblu'], ['evenimente', 'Evenimente'], ['departamente', 'Departamente'], ['toate', 'Toate taskurile']]
-const SETARI = [['echipe', 'Echipe pe departamente', 'Echipe'], ['checklist', 'Checklist organizare', 'Checklist'], ['taguri', 'Taguri'], ['structura', 'Structură task', 'Structură']]
+const SETARI = [['echipe', 'Echipe pe departamente', 'Echipe'], ['checklist', 'Checklist organizare', 'Checklist'], ['taguri', 'Taguri'], ['structura', 'Structură task', 'Structură'], ['statusuri', 'Statusuri']]
 const DESCRIERI = {
   ansamblu: 'Ce cere atenție acum, în evenimente și în departamente.',
   evenimente: 'Stadiul fiecărui eveniment și cât din checklist e gata, pe secțiuni. Apasă pe un eveniment ca să vezi taskurile lui deschise.',
@@ -31,6 +32,7 @@ const DESCRIERI = {
   checklist: 'Șablonul din care PM-ul alege taskurile când evenimentul trece în Organizare. Secțiunea devine tagul taskului.',
   taguri: 'Tagurile folosite în taskuri: redenumire și unificare.',
   structura: 'Câmpurile din formularul de task, pe tipuri de task.',
+  statusuri: 'Statusurile taskurilor, pe tipuri de task.',
 }
 
 const nrText = (n, unu, multe) => `${n} ${n === 1 ? unu : multe}`
@@ -394,6 +396,7 @@ export default function PaginaAdministrare() {
       {inSetari && tabSetari === 'checklist' && <ChecklistAdmin ctx={ctx} />}
       {inSetari && tabSetari === 'taguri' && <TaguriAdmin ctx={ctx} onChecklist={() => setTabSetari('checklist')} />}
       {inSetari && tabSetari === 'structura' && <StructuraTask ctx={ctx} />}
+      {inSetari && tabSetari === 'statusuri' && <StatusuriAdmin ctx={ctx} />}
     </main>
   )
 }

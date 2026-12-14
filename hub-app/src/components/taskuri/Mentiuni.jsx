@@ -57,13 +57,18 @@ export function TextComentariu({ ctx, c }) {
   return c.text.split(re).map((bucata, i) => (i % 2 ? <b key={i} className="rounded bg-[#EEEFF1] px-1 text-accent">{bucata}</b> : bucata))
 }
 
-const ETICHETE_STATUS = { de_facut: 'De făcut', in_lucru: 'În lucru', terminat: 'Terminat', anulat: 'Anulat' }
+// Statusul din istoric: codul de bază (de_facut…) se afișează cu numele din lista tipului de task;
+// schimbările între statusuri adăugate în Setări sunt notate direct cu numele.
+function numeStatus(v, ctx, task) {
+  const baza = ctx.listaStatusuri(ctx.categorieTask(task)).find((s) => s.baza && s.comportament === v)
+  return baza?.nume || v
+}
 
-function descrie(r, ctx) {
+function descrie(r, ctx, task) {
   const cine = r.angajat_id ? ctx.nume(r.angajat_id) : 'Sistemul'
   const resp = (v) => (v ? ctx.nume(v) : 'fără responsabil')
   if (r.camp === 'pas') return [cine, 'a bifat pasul', r.valoare_noua]
-  if (r.camp === 'status') return [cine, 'a schimbat statusul', `${ETICHETE_STATUS[r.valoare_veche] || r.valoare_veche} → ${ETICHETE_STATUS[r.valoare_noua] || r.valoare_noua}`]
+  if (r.camp === 'status') return [cine, 'a schimbat statusul', `${numeStatus(r.valoare_veche, ctx, task)} → ${numeStatus(r.valoare_noua, ctx, task)}`]
   if (r.camp === 'termen') return [cine, 'a schimbat termenul', `${r.valoare_veche ? formatData(r.valoare_veche) : 'fără termen'} → ${r.valoare_noua ? formatData(r.valoare_noua) : 'fără termen'}`]
   return [cine, 'a schimbat responsabilul', `${resp(r.valoare_veche)} → ${resp(r.valoare_noua)}`]
 }
@@ -93,7 +98,7 @@ export function IstoricTask({ ctx, task }) {
         : (
           <ul className="mt-2 space-y-2">
             {toate.map((r) => {
-              const [cine, ce, detaliu] = descrie(r, ctx)
+              const [cine, ce, detaliu] = descrie(r, ctx, task)
               return (
                 <li key={r.id} className="text-sm text-slate-700">
                   <b>{cine}</b> {ce}: <span className="font-semibold text-slate-900">{detaliu}</span>

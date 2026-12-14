@@ -155,8 +155,34 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
     return [...(eu ? [{ id: eu.id, nume: `Eu (${numeAfisat(eu.nume_complet)})` }] : []), ...altii.map((a) => ({ id: a.id, nume: a.nume_complet }))]
   }, [optiuniResponsabil, ctx.me.id])
 
+  // câmpurile de bază ale tipului ales, cu setările din Setări taskuri › Structură task (etichetă, obligatoriu, în formular)
+  const campuriBaza = useMemo(() => {
+    const idCateg = esteSolicitare ? f.categorie_id : ctx.categorieTip(f.tip)?.id
+    return Object.fromEntries(ctx.campuriBaza(f.tip, idCateg).map((c) => [c.cheie, c]))
+  }, [ctx, esteSolicitare, f.tip, f.categorie_id])
+  const vizibil = (cheie) => !!campuriBaza[cheie]?.vizibil
+  const et = (cheie) => `${campuriBaza[cheie]?.eticheta || cheie}${campuriBaza[cheie]?.obligatoriu ? ' *' : ''}`
+  const etOptional = (cheie) => (campuriBaza[cheie]?.obligatoriu ? et(cheie) : `${campuriBaza[cheie]?.eticheta || cheie} (opțional)`)
+  const prioritatiActive = useMemo(() => PRIORITATI.filter((p) => campuriBaza.prioritate?.optiuni?.find((o) => o.cod === p.cod)?.activ !== false), [campuriBaza])
+  useEffect(() => {
+    // dacă prioritatea aleasă a fost scoasă din formularul acestui tip, se alege prima disponibilă
+    if (prioritatiActive.length && !prioritatiActive.some((p) => p.cod === f.prioritate)) setF((p) => ({ ...p, prioritate: prioritatiActive.find((x) => x.cod === 'medie')?.cod || prioritatiActive[0].cod }))
+  }, [prioritatiActive, f.prioritate])
+  // câmpurile de bază obligatorii care nu sunt completate (mesajul de eroare)
+  const lipsaBaza = () => {
+    const goale = {
+      responsabil: !f.responsabil[0], termen: !f.termen, descriere: !f.descriere.trim(), tag: !f.tag.trim(),
+      link_document: !f.link_document.trim(), colaboratori: f.colaboratori.length === 0, eveniment: !f.eveniment_id,
+    }
+    const c = Object.values(campuriBaza).find((x) => x.obligatoriu && !x.obligatoriuBlocat && goale[x.cheie])
+    return c ? `Completează „${c.eticheta}”.` : ''
+  }
+
+  // ce conține „Mai multe detalii” (textul de lângă buton)
+  const campuriDetalii = ['tag', 'descriere', 'checklist', 'link_document', 'colaboratori'].filter(vizibil).map((k) => campuriBaza[k].eticheta.toLowerCase()).join(', ')
   // câmpurile obligatorii din „Mai multe detalii" îl țin deschis
-  const arePeDetalii = !esteSolicitare && campuriTip.some((c) => c.activ && c.obligatoriu)
+  const DIN_DETALII = ['tag', 'descriere', 'link_document', 'colaboratori']
+  const arePeDetalii = !esteSolicitare && (campuriTip.some((c) => c.activ && c.obligatoriu) || DIN_DETALII.some((k) => campuriBaza[k]?.obligatoriu))
   const detaliiDeschise = detalii || arePeDetalii
   const murdar = JSON.stringify(f) !== baza || !!initial?.titlu
   const inchideCuConfirmare = () => {
@@ -176,6 +202,8 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
       if (!f.responsabil[0]) return setError(responsabiliMedia.length ? 'Alege responsabilul.' : 'Nu e setat niciun responsabil pentru această categorie. Adminul îl setează în Setări → Structură task.')
       if (!f.termen) return setError('Alege termenul (data limită).')
       if (!f.descriere.trim()) return setError('Scrie descrierea.')
+      const lipsa = lipsaBaza()
+      if (lipsa) return setError(lipsa)
       setBusy(true)
       const { error: errS } = await supabase.from('tsk_taskuri').insert({
         tip: 'solicitare',
@@ -196,6 +224,8 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
     const eroareCampuri2 = valideazaCampuri(campuriTip, f.valori)
     if (eroareCampuri2) { setDetalii(true); return setError(eroareCampuri2) }
     if (f.tip === 'eveniment' && !f.eveniment_id) return setError('Alege evenimentul.')
+    const lipsa = lipsaBaza()
+    if (lipsa) { if (DIN_DETALII.some((k) => campuriBaza[k]?.obligatoriu)) setDetalii(true); return setError(lipsa) }
     if (f.tip === 'operational' && !grupEfectiv && !ctx.admin) return setError('Alege departamentul.')
     if (f.tip === 'operational' && !ctx.admin && f.responsabil[0] && grupEfectiv && !esteMembru(grupEfectiv, f.responsabil[0])) return setError('Responsabilul nu face parte din departamentul ales.')
     if (f.link_document.trim() && !/^https?:\/\/\S+$/i.test(f.link_document.trim())) {
@@ -287,7 +317,7 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
 
   const campTitlu = (
     <div>
-      <label htmlFor="tsk-titlu" className={labelCls}>Titlu *</label>
+      <label htmlFor="tsk-titlu" className={labelCls}>{et('titlu')}</label>
       <input
         id="tsk-titlu"
         ref={titluRef}
@@ -302,20 +332,20 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
     </div>
   )
 
-  const priorități = (
+  const priorități = vizibil('prioritate') && prioritatiActive.length > 1 && (
     <div>
-      <span className={labelCls} id="lbl-prio">Prioritate</span>
+      <span className={labelCls} id="lbl-prio">{et('prioritate')}</span>
       <div role="radiogroup" aria-labelledby="lbl-prio" className="inline-flex overflow-hidden rounded-[8px] border border-[#DFE0E3]">
-        {PRIORITATI.slice().reverse().map((p) => (
+        {prioritatiActive.slice().reverse().map((p) => (
           <button key={p.cod} type="button" role="radio" aria-checked={f.prioritate === p.cod} onClick={() => set('prioritate', p.cod)} className={`min-h-[38px] px-3.5 text-[13px] ${f.prioritate === p.cod ? 'bg-[#EEEFF1] font-medium text-[#26282D]' : 'bg-white text-[#6B6E75] hover:bg-[#F8F8F9]'}`}>{TITLU_PRIORITATE[p.cod]}</button>
         ))}
       </div>
     </div>
   )
 
-  const campTermen = (
+  const campTermen = vizibil('termen') && (
     <div>
-      <label className={labelCls}>Termen{esteSolicitare ? ' *' : ''}</label>
+      <label className={labelCls}>{et('termen')}</label>
       <DataInput className={inputCls} value={f.termen} onChange={(e) => set('termen', e.target.value)} />
     </div>
   )
@@ -331,7 +361,7 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
           <>
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
               <div>
-                <label className={labelCls}>Responsabil *</label>
+                <label className={labelCls}>{et('responsabil')}</label>
                 {responsabiliMedia.length === 0 ? (
                   <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Nu e setat niciun responsabil pentru această categorie. Adminul îl setează în Setări → Structură task.</p>
                 ) : (
@@ -344,35 +374,39 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
               {campTermen}
             </div>
             {priorități}
-            <div>
-              <label className={labelCls}>Eveniment (opțional)</label>
+            {vizibil('eveniment') && <div>
+              <label className={labelCls}>{campuriBaza.eveniment?.obligatoriu ? et('eveniment') : `${et('eveniment')} (opțional)`}</label>
               <EvenimentPicker evenimente={evenimenteSolicitare} ctx={ctx} valoare={f.eveniment_id} onChange={alegeEvenimentSolicitare} />
               <p className="mt-1 text-xs text-slate-400">Dacă alegi un eveniment, data, ora și locul se completează singure. Taskul Media nu blochează finalizarea evenimentului.</p>
-            </div>
+            </div>}
             <CampuriSolicitare campuri={campuri} valori={f.valori} setValoare={setValoare} ctx={ctx} eveniment={evSolicitare} />
             <div>
-              <label className={labelCls}>Descriere *</label>
+              <label className={labelCls}>{et('descriere')}</label>
               <textarea className={inputCls} rows={3} maxLength={4000} value={f.descriere} onChange={(e) => set('descriere', e.target.value)} />
             </div>
             <p className="text-xs text-slate-500">Deschis de: <b className="text-slate-700">{ctx.me.nume_complet}</b>. După salvare, titlul, descrierea, termenul, prioritatea și câmpurile se blochează; orice schimbare se cere prin comentariu.</p>
           </>
         ) : (
           <>
+            {(vizibil('responsabil') || vizibil('termen')) && (
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+              {vizibil('responsabil') && (
               <div>
-                <label className={labelCls}>Responsabil</label>
+                <label className={labelCls}>{et('responsabil')}</label>
                 <Alegere className={inputCls} value={f.responsabil[0] || ''} onChange={(e) => set('responsabil', e.target.value ? [e.target.value] : [])}>
-                  <option value="">— fără responsabil —</option>
+                  <option value="">{campuriBaza.responsabil?.obligatoriu ? '— alege responsabilul —' : '— fără responsabil —'}</option>
                   {optiuniSelect.map((a) => <option key={a.id} value={a.id}>{a.nume}</option>)}
                 </Alegere>
               </div>
+              )}
               {campTermen}
             </div>
+            )}
             {priorități}
 
             {f.tip === 'eveniment' ? (
               <div>
-                <label className={labelCls}>Eveniment *</label>
+                <label className={labelCls}>{et('eveniment')}</label>
                 <EvenimentPicker evenimente={evenimenteAlegere} ctx={ctx} valoare={f.eveniment_id} dezactivat={!!evenimentImplicit} onChange={(v) => set('eveniment_id', v)} />
               </div>
             ) : (
@@ -400,29 +434,37 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
             <div>
               <button type="button" aria-expanded={detaliiDeschise} onClick={() => setDetalii((v) => !v)} className="inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#44464B] hover:text-[#26282D]">
                 <span aria-hidden="true" className="text-[#767A82]">{detaliiDeschise ? '▾' : '▸'}</span> Mai multe detalii
-                <span className="hidden font-normal text-[#767A82] sm:inline">· tag, descriere, checklist, link, colaboratori</span>
+                {campuriDetalii && <span className="hidden font-normal text-[#767A82] sm:inline">· {campuriDetalii}</span>}
               </button>
               {detaliiDeschise && (
                 <div className="mt-3 space-y-4 rounded-[10px] border border-[#ECEDEF] bg-[#FBFBFC] p-3.5">
+                  {vizibil('tag') && (
                   <div>
-                    <label className={labelCls}>Tag (opțional)</label>
+                    <label className={labelCls}>{etOptional('tag')}</label>
                     <TagPicker ctx={ctx} valoare={f.tag} onChange={(v) => set('tag', v)} />
                     <p className="mt-1 text-xs text-slate-400">Categoria taskului (ex. Comunicare, Organizare). Alegi din listă sau creezi unul nou; nu se creează dubluri.</p>
                   </div>
+                  )}
+                  {vizibil('descriere') && (
                   <div>
-                    <label className={labelCls}>Descriere</label>
+                    <label className={labelCls}>{et('descriere')}</label>
                     <textarea className={inputCls} rows={3} value={f.descriere} onChange={(e) => set('descriere', e.target.value)} />
                   </div>
-                  <ChecklistNou pasi={f.pasi} setPasi={(v) => set('pasi', v)} />
+                  )}
+                  {vizibil('checklist') && <ChecklistNou pasi={f.pasi} setPasi={(v) => set('pasi', v)} eticheta={campuriBaza.checklist.eticheta} />}
+                  {vizibil('link_document') && (
                   <div>
-                    <label className={labelCls}>Link către document (opțional)</label>
+                    <label className={labelCls}>{etOptional('link_document')}</label>
                     <input className={inputCls} placeholder="https://…" value={f.link_document} onChange={(e) => set('link_document', e.target.value)} />
                   </div>
+                  )}
                   <CampuriSolicitare campuri={campuriTip} valori={f.valori} setValoare={setValoare} ctx={ctx} eveniment={null} />
+                  {vizibil('colaboratori') && (
                   <div>
-                    <label className={labelCls}>Colaboratori (opțional)</label>
+                    <label className={labelCls}>{etOptional('colaboratori')}</label>
                     <AngajatiPicker angajati={ctx.angajatiCuAcces.filter((a) => a.id !== f.responsabil[0])} valoare={f.colaboratori} onChange={(v) => set('colaboratori', v)} />
                   </div>
+                  )}
                 </div>
               )}
             </div>

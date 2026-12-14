@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { supabase } from '../../supabaseClient'
-import { PRIORITATI, STATUSURI, mesajEroare } from '../../lib/taskuri/ui'
+import { PRIORITATI, mesajEroare } from '../../lib/taskuri/ui'
+import { COMPORTAMENTE, schimbaStatusTask } from '../../lib/taskuri/statusuri'
 import { actualizeaza, optiuniResponsabil, poateEditaInLista, poateSterge, stergeTaskuri } from '../../lib/taskuri/editare'
 import TagPicker, { normalizeazaTag } from './TagPicker'
 import DataInput from '@shared/DataInput'
@@ -36,8 +36,10 @@ export default function BaraEditareMasa({ taskuri, ctx, onGata }) {
         const permis = ctx.poateSchimbaStatus(t) && !ctx.inghetat(t) && !(t.tip === 'eveniment' && ctx.evenimentAnulat(t.eveniment_id)) && (valoare !== 'anulat' || ctx.poateGestiona(t))
         if (!permis) { sarite++; continue }
         if (t.status === valoare) { reusite++; continue }
-        const { error } = await supabase.rpc('tsk_schimba_status', { p_task: t.id, p_status: valoare })
-        if (error) { erori.add(mesajEroare(error, 'Nu am putut schimba statusul.')); sarite++ } else { reusite++; refacere.push({ id: t.id, status: t.status }) }
+        // taskurile alese pot fi de tipuri diferite: fiecare primește statusul de bază al tipului lui
+        const nou = ctx.listaStatusuri(ctx.categorieTask(t)).find((s) => s.baza && s.comportament === valoare)
+        const { error } = await schimbaStatusTask(t.id, nou)
+        if (error) { erori.add(mesajEroare(error, 'Nu am putut schimba statusul.')); sarite++ } else { reusite++; refacere.push({ id: t.id, status: ctx.statusTask(t) }) }
       } else {
         if (!poateEditaInLista(ctx, t)) { sarite++; continue }
         const patch = {
@@ -59,7 +61,7 @@ export default function BaraEditareMasa({ taskuri, ctx, onGata }) {
           const probleme = new Set()
           for (const r of refacere) {
             if (r.status) {
-              const { error } = await supabase.rpc('tsk_schimba_status', { p_task: r.id, p_status: r.status })
+              const { error } = await schimbaStatusTask(r.id, r.status)
               if (error) probleme.add(mesajEroare(error, 'Nu am putut reveni la statusul vechi.'))
             } else {
               const err = await actualizeaza(r.id, r.patch)
@@ -109,7 +111,7 @@ export default function BaraEditareMasa({ taskuri, ctx, onGata }) {
       </label>
       {camp_ === 'status' && (
         <Alegere className={camp} value={valoare} onChange={(e) => setValoare(e.target.value)} aria-label="Status nou">
-          {STATUSURI.map((s) => <option key={s.cod} value={s.cod}>{s.nume}</option>)}
+          {COMPORTAMENTE.map((s) => <option key={s.cod} value={s.cod}>{s.nume}</option>)}
         </Alegere>
       )}
       {camp_ === 'prioritate' && (

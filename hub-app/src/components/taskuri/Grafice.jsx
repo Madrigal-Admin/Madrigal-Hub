@@ -7,16 +7,11 @@ import Alegere from '@shared/Alegere'
 export const CULORI_STATUS = { de_facut: '#CBD2DC', in_lucru: '#F5DB9B', terminat: '#B4DCC9', anulat: '#E4E7EC', intarziat: '#F0B1AC' }
 export const CULORI_SERIE = ['#A9BFE0', '#B9ACE0', '#9ED3CC', '#E8C79A', '#E6AFC0', '#C5CBD6', '#BFD8A8', '#E0B7A1', '#A3C6E0', '#CBD2DC']
 export const CULOARE_FARA = '#E4E7EC'
-
-function felieSvg(cx, cy, r, a0, a1) {
-  const p = (a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)]
-  const [x0, y0] = p(a0)
-  const [x1, y1] = p(a1)
-  return `M${cx},${cy} L${x0},${y0} A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1},${y1} Z`
-}
+// Elementul de grafic ales ca filtru (felie, bară, lună): același semn peste tot.
+export const CLASA_ACTIV_GRAFIC = 'bg-[#E7ECF6] ring-1 ring-accent'
 
 // felii: [{ nume, valoare, culoare }] — inel cu totalul în mijloc, legenda lângă el (nume, număr, procent).
-export function Placinta({ titlu, felii, gol = 'Nu sunt taskuri.', ingust = false, onFelie, activ }) {
+export function Placinta({ titlu, felii, gol = 'Nu sunt taskuri.', ingust = false, onFelie, activ, unitate = 'taskuri', nota, compact = false }) {
   const vizibile = felii.filter((f) => f.valoare > 0)
   const total = vizibile.reduce((s, f) => s + f.valoare, 0)
   const R = 70
@@ -28,8 +23,8 @@ export function Placinta({ titlu, felii, gol = 'Nu sunt taskuri.', ingust = fals
       {total === 0 ? (
         <p className="mt-4 text-sm text-[#6B6E75]">{gol}</p>
       ) : (
-        <div className={`flex flex-1 items-center justify-center py-2 ${ingust ? 'flex-col gap-y-3' : 'flex-wrap gap-x-10 gap-y-4'}`}>
-          <svg viewBox="0 0 190 190" className={`aspect-square shrink-0 ${ingust ? 'w-full max-w-[170px]' : 'w-full max-w-[260px] sm:w-[260px]'}`} role="img" aria-label={`${titlu}: ${vizibile.map((f) => `${f.nume} ${f.valoare}`).join(', ')}`}>
+        <div className={`flex flex-1 items-center justify-center py-2 ${ingust ? 'flex-col gap-y-3' : compact ? 'flex-wrap gap-x-6 gap-y-4' : 'flex-wrap gap-x-10 gap-y-4'}`}>
+          <svg viewBox="0 0 190 190" className={`aspect-square shrink-0 ${ingust ? 'w-full max-w-[170px]' : compact ? 'w-full max-w-[180px] sm:w-[180px]' : 'w-full max-w-[260px] sm:w-[260px]'}`} role="img" aria-label={`${titlu}: ${vizibile.map((f) => `${f.nume} ${f.valoare}`).join(', ')}`}>
             <circle cx="95" cy="95" r={R} fill="none" stroke="#EEEFF1" strokeWidth="26" />
             {vizibile.map((f) => {
               const lung = (f.valoare / total) * L
@@ -41,7 +36,7 @@ export function Placinta({ titlu, felii, gol = 'Nu sunt taskuri.', ingust = fals
               return el
             })}
             <text x="95" y="99" textAnchor="middle" fontSize="34" fontWeight="800" fill="#26282D">{total}</text>
-            <text x="95" y="121" textAnchor="middle" fontSize="12" fill="#6B6E75">taskuri</text>
+            <text x="95" y="121" textAnchor="middle" fontSize="12" fill="#6B6E75">{unitate}</text>
           </svg>
           <ul className={ingust ? 'grid w-full grid-cols-2 gap-x-2 gap-y-0.5 text-[13px]' : 'space-y-3 text-[13px]'}>
             {felii.map((f) => {
@@ -57,7 +52,7 @@ export function Placinta({ titlu, felii, gol = 'Nu sunt taskuri.', ingust = fals
               return (
                 <li key={f.nume}>
                   {onFelie && f.cod ? (
-                    <button type="button" onClick={() => onFelie(f)} aria-pressed={activ === f.cod} title="Filtrează lista de mai jos" className={`${cls} w-full rounded-lg px-1.5 py-1 hover:bg-[#F2F5FA] ${activ === f.cod ? 'bg-[#E7ECF6] ring-1 ring-accent' : ''}`}>{interior}</button>
+                    <button type="button" onClick={() => onFelie(f)} aria-pressed={activ === f.cod} title="Filtrează lista de mai jos" className={`${cls} w-full rounded-lg px-1.5 py-1 hover:bg-[#F2F5FA] ${activ === f.cod ? CLASA_ACTIV_GRAFIC : ''}`}>{interior}</button>
                   ) : (
                     <div className={cls}>{interior}</div>
                   )}
@@ -67,6 +62,7 @@ export function Placinta({ titlu, felii, gol = 'Nu sunt taskuri.', ingust = fals
           </ul>
         </div>
       )}
+      {nota && <p className="mt-2 text-xs text-[#6B6E75]">{nota}</p>}
     </section>
   )
 }

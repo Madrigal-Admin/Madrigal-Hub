@@ -18,9 +18,12 @@ async function toateOpt(tabel, ord) {
 }
 
 export async function incarcaTaskuri() {
-  const [categorii, sabloane] = await Promise.all([
+  const [categorii, sabloane, statusuriTask, campuriBazaSetari] = await Promise.all([
     toateOpt('tsk_categorii', 'ordine'),
     toateOpt('tsk_sabloane_campuri', 'ordine'),
+    // statusurile pe tip de task și setările câmpurilor de bază (migrarea 33); fără migrare, listele rămân goale
+    toateOpt('tsk_statusuri', 'ordine'),
+    toateOpt('tsk_campuri_baza', 'cheie'),
   ])
   // Checklistul din taskuri (migrarea 32). Dacă migrarea nu e rulată încă, lista rămâne goală.
   const pasi = await toateOpt('tsk_task_pasi', 'id')
@@ -50,6 +53,8 @@ export async function incarcaTaskuri() {
     pasi,
     categorii,
     sabloane,
+    statusuriTask,
+    campuriBazaSetari,
     angajati,
     grupuri,
     membri,

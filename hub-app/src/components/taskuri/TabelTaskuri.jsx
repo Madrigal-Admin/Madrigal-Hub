@@ -2,10 +2,10 @@ import { EtichetaNou } from './EtichetaNou'
 import { ProgresPasi } from './Checklist'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, ChevronsUpDown, Columns3, MoreHorizontal } from 'lucide-react'
-import { supabase } from '../../supabaseClient'
-import { STATUS_DUPA_COD, esteIntarziat, formatData, formatTermen, mesajEroare, sorteaza } from '../../lib/taskuri/ui'
+import { esteIntarziat, formatData, formatTermen, mesajEroare, sorteaza } from '../../lib/taskuri/ui'
 import { COLOANE_OPTIONALE, ORDINE_PRIORITATE, ORDINE_STATUS, poateEditaInLista, poateSterge, stergeTaskuri, useColoane } from '../../lib/taskuri/editare'
 import StatusDropdown from './StatusDropdown'
+import { schimbaStatusTask } from '../../lib/taskuri/statusuri'
 import CelulaEditabila from './CelulaEditabila'
 import BaraEditareMasa from './BaraEditareMasa'
 import { numeAfisat } from '../../lib/taskuri/persoane'
@@ -184,7 +184,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
   const ascunse = useAscunse() // taskuri șterse, cu „Anulează" încă posibil
 
   const lista = useMemo(() => {
-    const cuStatus = taskuri.filter((t) => !ascunse.has(t.id)).map((t) => (suprascrieri[t.id] ? { ...t, status: suprascrieri[t.id] } : t))
+    const cuStatus = taskuri.filter((t) => !ascunse.has(t.id)).map((t) => (suprascrieri[t.id] ? { ...t, status: suprascrieri[t.id].comportament, status_id: suprascrieri[t.id].id } : t))
     if (sortare) {
       const f = CHEI_SORTARE[sortare.cheie]
       return [...cuStatus].sort((a, b) => {
@@ -208,17 +208,18 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
   const alese = lista.filter((t) => selectate.has(t.id) && idVizibile.has(t.id))
   const toateAlese = lista.length > 0 && alese.length === lista.length
 
+  // nou = statusul ales din listă (Setări taskuri › Statusuri)
   async function seteaza(t, nou) {
     onEroare?.('')
     setSuprascrieri((s) => ({ ...s, [t.id]: nou }))
-    const vechi = t.status
-    const { error } = await supabase.rpc('tsk_schimba_status', { p_task: t.id, p_status: nou })
+    const vechi = ctx.statusTask(t)
+    const { error } = await schimbaStatusTask(t.id, nou)
     if (error) onEroare?.(mesajEroare(error, 'Nu am putut schimba statusul.'))
     else {
       propune({
-        mesaj: `Status schimbat: ${STATUS_DUPA_COD[vechi]?.nume} → ${STATUS_DUPA_COD[nou]?.nume}`,
+        mesaj: `Status schimbat: ${vechi.nume} → ${nou.nume}`,
         anuleaza: async () => {
-          const { error: e2 } = await supabase.rpc('tsk_schimba_status', { p_task: t.id, p_status: vechi })
+          const { error: e2 } = await schimbaStatusTask(t.id, vechi)
           await ctx.reload()
           return e2 ? mesajEroare(e2, 'Nu am putut reveni la statusul vechi.') : ''
         },
@@ -254,7 +255,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
 
   const vizibile = coloaneFixe || ['tip', 'deadline', 'responsabil', 'grup', 'tag', 'deschis', 'creat', 'prioritate'].filter((k) => coloane[k])
   const areStergere = !doarCitire // coloana cu meniul „⋯"
-  const sablon = [...(doarCitire ? [] : ['20px']), '104px', 'minmax(0,1fr)', ...vizibile.map((k) => LATIMI[k]), ...(areStergere ? ['32px'] : [])].join(' ')
+  const sablon = [...(doarCitire ? [] : ['20px']), '120px', 'minmax(0,1fr)', ...vizibile.map((k) => LATIMI[k]), ...(areStergere ? ['32px'] : [])].join(' ')
   const stilGrid = { gridTemplateColumns: sablon }
   const clasaRand = 'grid items-center gap-x-3'
   const stare = (cheie) => (sortare?.cheie === cheie ? (sortare.dir === 1 ? 'ascending' : 'descending') : 'none')
@@ -271,7 +272,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
     const butonSterge = !doarCitire && <MeniuRand titlu={t.titlu} poateSterge={poateSterge(ctx, t)} onDeschide={() => onOpen(t)} onSterge={() => sterge(t)} />
     const aleasa = selectate.has(t.id)
     const dd = (
-      <StatusDropdown compact status={t.status} poate={!doarCitire && ctx.poateSchimbaStatus(t) && !ctx.inghetat(t) && !ctx.evenimentAnulat(t.eveniment_id)} poateAnula={!doarCitire && ctx.poateAnula(t)} onChange={(s) => seteaza(t, s)} />
+      <StatusDropdown compact task={t} ctx={ctx} poate={!doarCitire && ctx.poateSchimbaStatus(t) && !ctx.inghetat(t) && !ctx.evenimentAnulat(t.eveniment_id)} poateAnula={!doarCitire && ctx.poateAnula(t)} onChange={(s) => seteaza(t, s)} />
     )
     const celula = (tip) => <CelulaEditabila tip={tip} task={t} ctx={ctx} poate={editabil} onEroare={onEroare} />
     return (
@@ -280,7 +281,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
         <div className="border-t border-[#F0F0F2] px-4 py-3 sm:hidden">
           <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} className={`block w-full text-left text-[15px] font-medium leading-snug ${doarCitire ? 'cursor-default' : ''} ${inchis ? 'text-[#767A82] line-through' : 'text-[#26282D]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu}</button>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[12px] text-[#6B6E75]">
-            <StatusDropdown pastila status={t.status} poate={!doarCitire && ctx.poateSchimbaStatus(t) && !ctx.inghetat(t) && !ctx.evenimentAnulat(t.eveniment_id)} poateAnula={!doarCitire && ctx.poateAnula(t)} onChange={(s) => seteaza(t, s)} onDeschide={doarCitire ? undefined : () => onOpen(t)} />
+            <StatusDropdown pastila task={t} ctx={ctx} poate={!doarCitire && ctx.poateSchimbaStatus(t) && !ctx.inghetat(t) && !ctx.evenimentAnulat(t.eveniment_id)} poateAnula={!doarCitire && ctx.poateAnula(t)} onChange={(s) => seteaza(t, s)} onDeschide={doarCitire ? undefined : () => onOpen(t)} />
             {[
               t.termen && <span key="t" className={esteIntarziat(t) ? 'font-semibold text-[#C4352B]' : ''}>{formatTermen(t.termen)}</span>,
               (() => { const e = t.tip === 'solicitare' ? ctx.eticheta(t) : t.tip === 'eveniment' ? (arataEveniment ? ctx.evMap[t.eveniment_id]?.nume : null) : t.tag; return e ? <span key="e" className="max-w-[160px] truncate">{e}</span> : null })(),

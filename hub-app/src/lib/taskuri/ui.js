@@ -1,11 +1,3 @@
-export const STATUSURI = [
-  { cod: 'de_facut', nume: 'De făcut', cls: 'bg-slate-100 text-slate-700' },
-  { cod: 'in_lucru', nume: 'În lucru', cls: 'bg-blue-100 text-blue-700' },
-  { cod: 'terminat', nume: 'Terminat', cls: 'bg-emerald-100 text-emerald-700' },
-  { cod: 'anulat', nume: 'Anulat', cls: 'bg-rose-100 text-rose-700' },
-]
-export const STATUS_DUPA_COD = Object.fromEntries(STATUSURI.map((s) => [s.cod, s]))
-
 export const PRIORITATI = [
   { cod: 'mare', nume: 'Mare', cls: 'text-rose-600' },
   { cod: 'medie', nume: 'Medie', cls: 'text-amber-600' },

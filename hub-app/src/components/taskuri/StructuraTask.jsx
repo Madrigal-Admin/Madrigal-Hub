@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
 import { inputCls, mesajEroare } from '../../lib/taskuri/ui'
-import AngajatiPicker from './AngajatiPicker'
 import { Modal, Gol } from './Mici'
 import Alegere from '@shared/Alegere'
 
@@ -71,11 +70,54 @@ function EditorOptiuni({ camp, onClose, onSalveaza }) {
   )
 }
 
+const ChipBaza = () => <span className="whitespace-nowrap rounded-[4px] bg-[#EEEFF1] px-1.5 py-0.5 text-[11px] text-[#3A3D44]">De bază</span>
+const bifa = 'h-4 w-4 accent-[#26282D] disabled:opacity-40'
+
+// Opțiunile Priorității pe un tip de task: valorile sunt fixe (le folosesc listele și rapoartele), dar se pot scoate din formular.
+function EditorPrioritate({ camp, onClose, onSalveaza }) {
+  const [lista, setLista] = useState(() => camp.optiuni.map((o) => ({ ...o })))
+  const [busy, setBusy] = useState(false)
+  const active = lista.filter((o) => o.activ).length
+  return (
+    <Modal titlu={`Opțiuni: ${camp.eticheta}`} onClose={onClose} lat="max-w-md" esc={false}>
+      <p className="mb-3 text-xs text-slate-500">Alegi ce valori apar în formularul acestui tip de task. Numele sunt aceleași în toate listele și rapoartele, de aceea nu se schimbă aici.</p>
+      <ul className="mb-4 space-y-1.5">
+        {lista.map((o, i) => (
+          <li key={o.cod}>
+            <label className="flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E5E6E8] px-3 text-sm text-[#26282D]">
+              <input type="checkbox" className={bifa} checked={o.activ} disabled={o.activ && active === 1} onChange={(e) => setLista((l) => l.map((x, k) => (k === i ? { ...x, activ: e.target.checked } : x)))} />
+              <span className="flex-1">{o.eticheta}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">Renunță</button>
+        <button type="button" disabled={busy} onClick={async () => { setBusy(true); await onSalveaza(lista.map(({ cod, activ }) => ({ cod, activ }))); setBusy(false) }} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-50">{busy ? 'Se salvează…' : 'Salvează'}</button>
+      </div>
+    </Modal>
+  )
+}
+
+// Toate câmpurile unui tip de task, într-o singură listă: întâi cele de bază (ordine fixă), apoi cele adăugate.
 function CampuriCategorie({ ctx, categorie, ruleaza }) {
   const campuri = ctx.campuriCategorie(categorie.id)
+  const baza = ctx.campuriBaza(categorie.tip, categorie.id)
   const [editOpt, setEditOpt] = useState(null)
+  const [editPrio, setEditPrio] = useState(null)
   const [nou, setNou] = useState({ eticheta: '', tip: 'lista', obligatoriu: false })
   const upd = (id, patch, msg) => ruleaza(supabase.from('tsk_sabloane_campuri').update(patch).eq('id', id), msg || 'Nu am putut salva câmpul.')
+  // câmpurile de bază: se salvează doar ce diferă de valorile implicite (un rând lipsă = implicit)
+  const updBaza = (c, patch) => {
+    const vechi = (ctx.campuriBazaSetari || []).find((r) => r.categorie_id === categorie.id && r.cheie === c.cheie) || {}
+    const rand = { categorie_id: categorie.id, cheie: c.cheie, eticheta: vechi.eticheta ?? null, obligatoriu: vechi.obligatoriu ?? null, vizibil: vechi.vizibil ?? null, optiuni: vechi.optiuni ?? null, ...patch, updated_at: new Date().toISOString() }
+    return ruleaza(supabase.from('tsk_campuri_baza').upsert(rand, { onConflict: 'categorie_id,cheie' }), 'Nu am putut salva câmpul de bază.')
+  }
+  const salveazaEticheta = (c, v) => {
+    const t = v.trim()
+    if (!t || t === c.eticheta) return
+    updBaza(c, { eticheta: t === c.etichetaImplicita ? null : t })
+  }
 
   async function muta(c, d) {
     const i = campuri.findIndex((x) => x.id === c.id)
@@ -93,14 +135,43 @@ function CampuriCategorie({ ctx, categorie, ruleaza }) {
     setNou({ eticheta: '', tip: 'lista', obligatoriu: false })
   }
 
+  // Bucățile unui rând, aceleași pe web (tabel) și pe telefon (card)
+  const optiuniBaza = (c) =>
+    c.optiuni ? <button type="button" onClick={() => setEditPrio(c)} className="font-semibold text-accent hover:underline">{c.optiuni.filter((o) => o.activ).length} opțiuni – editează</button>
+      : c.optiuniInAltaParte ? <span className="text-xs text-slate-500">{c.optiuniInAltaParte}</span> : <span className="text-slate-300">—</span>
+  const optiuniCamp = (c) =>
+    c.tip === 'lista' || c.tip === 'multi'
+      ? <button type="button" onClick={() => setEditOpt(c)} className="font-semibold text-accent hover:underline">{(c.optiuni || []).filter((o) => o.activ !== false).length} opțiuni – editează</button>
+      : <span className="text-slate-300">—</span>
+  const obligBaza = (c) => (c.faraObligatoriu ? <span className="text-slate-300">—</span> : (
+    <input type="checkbox" className={bifa} checked={c.obligatoriu} disabled={c.obligatoriuBlocat} title={c.obligatoriuBlocat ? 'Fără acest câmp taskul nu se poate salva' : undefined}
+      onChange={(e) => updBaza(c, { obligatoriu: e.target.checked, ...(e.target.checked ? { vizibil: true } : {}) })} aria-label={`Obligatoriu: ${c.eticheta}`} />
+  ))
+  const vizibBaza = (c) => (
+    <input type="checkbox" className={bifa} checked={c.vizibil} disabled={c.vizibilBlocat || c.obligatoriu} title={c.vizibilBlocat || c.obligatoriu ? 'Un câmp obligatoriu stă mereu în formular' : undefined}
+      onChange={(e) => updBaza(c, { vizibil: e.target.checked })} aria-label={`În formular: ${c.eticheta}`} />
+  )
+
   return (
     <div>
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[720px] text-sm">
+      {/* web: tabel */}
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white sm:block">
+        <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            <tr><th className="w-16 px-3 py-2">Ordine</th><th className="px-3 py-2">Etichetă</th><th className="px-3 py-2">Tip</th><th className="px-3 py-2">Obligatoriu</th><th className="px-3 py-2">Opțiuni</th><th className="px-3 py-2">Activ</th></tr>
+            <tr><th className="w-16 px-3 py-2">Ordine</th><th className="px-3 py-2">Etichetă</th><th className="px-3 py-2">Tip</th><th className="px-3 py-2">Obligatoriu</th><th className="px-3 py-2">În formular</th><th className="px-3 py-2">Opțiuni</th><th className="px-3 py-2 text-right">Origine</th></tr>
           </thead>
           <tbody>
+            {baza.map((c) => (
+              <tr key={c.cheie} className={`border-t border-slate-100 ${c.vizibil ? '' : 'bg-slate-50 text-slate-400'}`}>
+                <td className="px-3 py-1.5 text-xs text-slate-300" title="Câmpurile de bază au locul lor fix în formular">—</td>
+                <td className="px-3 py-1.5"><input className={inputCls} defaultValue={c.eticheta} key={c.eticheta} maxLength={60} onBlur={(e) => salveazaEticheta(c, e.target.value)} aria-label={`Etichetă: ${c.etichetaImplicita}`} /></td>
+                <td className="px-3 py-1.5 text-slate-600">{c.tip}</td>
+                <td className="px-3 py-1.5">{obligBaza(c)}</td>
+                <td className="px-3 py-1.5">{vizibBaza(c)}</td>
+                <td className="px-3 py-1.5">{optiuniBaza(c)}</td>
+                <td className="px-3 py-1.5 text-right"><ChipBaza /></td>
+              </tr>
+            ))}
             {campuri.map((c, i) => (
               <tr key={c.id} className={`border-t border-slate-100 ${c.activ ? '' : 'bg-slate-50 text-slate-400'}`}>
                 <td className="px-3 py-1.5">
@@ -113,20 +184,48 @@ function CampuriCategorie({ ctx, categorie, ruleaza }) {
                   <input className={inputCls} defaultValue={c.eticheta} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.eticheta) upd(c.id, { eticheta: v }) }} />
                 </td>
                 <td className="px-3 py-1.5 text-slate-600">{NUME_TIP[c.tip]}</td>
-                <td className="px-3 py-1.5"><input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={c.obligatoriu} onChange={(e) => upd(c.id, { obligatoriu: e.target.checked })} aria-label={`Obligatoriu: ${c.eticheta}`} /></td>
-                <td className="px-3 py-1.5">
-                  {c.tip === 'lista' || c.tip === 'multi'
-                    ? <button type="button" onClick={() => setEditOpt(c)} className="font-semibold text-accent hover:underline">{(c.optiuni || []).filter((o) => o.activ !== false).length} opțiuni – editează</button>
-                    : <span className="text-slate-300">—</span>}
-                </td>
-                <td className="px-3 py-1.5"><input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={c.activ} onChange={(e) => upd(c.id, { activ: e.target.checked })} aria-label={`Activ: ${c.eticheta}`} /></td>
+                <td className="px-3 py-1.5"><input type="checkbox" className={bifa} checked={c.obligatoriu} onChange={(e) => upd(c.id, { obligatoriu: e.target.checked })} aria-label={`Obligatoriu: ${c.eticheta}`} /></td>
+                <td className="px-3 py-1.5"><input type="checkbox" className={bifa} checked={c.activ} onChange={(e) => upd(c.id, { activ: e.target.checked })} aria-label={`În formular: ${c.eticheta}`} /></td>
+                <td className="px-3 py-1.5">{optiuniCamp(c)}</td>
+                <td className="px-3 py-1.5 text-right text-xs text-slate-500">Adăugat</td>
               </tr>
             ))}
-            {campuri.length === 0 && <tr><td colSpan={6} className="px-3 py-4 text-center text-slate-400">Niciun câmp încă.</td></tr>}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-500">Un câmp dezactivat dispare din formularele noi, dar rămâne vizibil în taskurile vechi. Câmpurile nu se șterg.</p>
+
+      {/* telefon: câte un card pe câmp */}
+      <ul className="space-y-2 sm:hidden">
+        {baza.map((c) => (
+          <li key={c.cheie} className={`rounded-[10px] border border-[#E5E6E8] bg-white p-3.5 ${c.vizibil ? '' : 'opacity-60'}`}>
+            <div className="mb-2 flex items-center justify-between gap-2"><span className="text-xs text-[#6B6E75]">{c.tip}</span><ChipBaza /></div>
+            <input className={inputCls} defaultValue={c.eticheta} key={c.eticheta} maxLength={60} onBlur={(e) => salveazaEticheta(c, e.target.value)} aria-label={`Etichetă: ${c.etichetaImplicita}`} />
+            <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#44464B]">
+              {!c.faraObligatoriu && <label className="flex min-h-[40px] items-center gap-2">{obligBaza(c)} Obligatoriu</label>}
+              <label className="flex min-h-[40px] items-center gap-2">{vizibBaza(c)} În formular</label>
+              {c.optiuni && optiuniBaza(c)}
+            </div>
+          </li>
+        ))}
+        {campuri.map((c, i) => (
+          <li key={c.id} className={`rounded-[10px] border border-[#E5E6E8] bg-white p-3.5 ${c.activ ? '' : 'opacity-60'}`}>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-xs text-[#6B6E75]">{NUME_TIP[c.tip]} · adăugat</span>
+              <span className="inline-flex items-center gap-1 text-slate-400">
+                <button type="button" disabled={i === 0} onClick={() => muta(c, -1)} className="flex h-10 w-10 items-center justify-center hover:text-slate-700 disabled:opacity-30" aria-label="Mută în sus"><ArrowUp size={16} /></button>
+                <button type="button" disabled={i === campuri.length - 1} onClick={() => muta(c, 1)} className="flex h-10 w-10 items-center justify-center hover:text-slate-700 disabled:opacity-30" aria-label="Mută în jos"><ArrowDown size={16} /></button>
+              </span>
+            </div>
+            <input className={inputCls} defaultValue={c.eticheta} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.eticheta) upd(c.id, { eticheta: v }) }} aria-label="Etichetă" />
+            <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#44464B]">
+              <label className="flex min-h-[40px] items-center gap-2"><input type="checkbox" className={bifa} checked={c.obligatoriu} onChange={(e) => upd(c.id, { obligatoriu: e.target.checked })} /> Obligatoriu</label>
+              <label className="flex min-h-[40px] items-center gap-2"><input type="checkbox" className={bifa} checked={c.activ} onChange={(e) => upd(c.id, { activ: e.target.checked })} /> În formular</label>
+              {(c.tip === 'lista' || c.tip === 'multi') && optiuniCamp(c)}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-slate-500">Câmpurile de bază au locul lor fix în formular; le poți redenumi, face obligatorii sau scoate din formular. Un câmp scos din formular rămâne vizibil în taskurile vechi. Câmpurile nu se șterg.</p>
 
       <form onSubmit={adauga} className="mt-3 flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3">
         <div className="min-w-[200px] flex-1">
@@ -140,7 +239,7 @@ function CampuriCategorie({ ctx, categorie, ruleaza }) {
           </Alegere>
         </div>
         <label className="flex min-h-[40px] items-center gap-1.5 text-sm text-slate-700">
-          <input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={nou.obligatoriu} onChange={(e) => setNou({ ...nou, obligatoriu: e.target.checked })} /> Obligatoriu
+          <input type="checkbox" className={bifa} checked={nou.obligatoriu} onChange={(e) => setNou({ ...nou, obligatoriu: e.target.checked })} /> Obligatoriu
         </label>
         <button type="submit" className="flex min-h-[40px] items-center gap-1 rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover"><Plus size={14} /> Adaugă câmp</button>
       </form>
@@ -155,8 +254,27 @@ function CampuriCategorie({ ctx, categorie, ruleaza }) {
           }}
         />
       )}
+      {editPrio && (
+        <EditorPrioritate
+          camp={editPrio}
+          onClose={() => setEditPrio(null)}
+          onSalveaza={async (optiuni) => {
+            await updBaza(editPrio, { optiuni })
+            setEditPrio(null)
+          }}
+        />
+      )}
     </div>
   )
+}
+
+// Butoanele cu tipurile de task (Eveniment, Operațional, categoriile Media), aceleași în Structură task și Statusuri.
+export function AlegeTipTask({ tipuri, aleasa, onAlege }) {
+  return tipuri.map((c) => (
+    <button key={c.id} type="button" aria-pressed={aleasa?.id === c.id} onClick={() => onAlege(c.id)} className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold ${aleasa?.id === c.id ? 'border-accent bg-accent text-white' : 'border-[#DFE0E3] bg-white text-accent'} ${c.activ ? '' : 'line-through opacity-60'}`}>
+      {c.tip === 'solicitare' ? `Media · ${c.nume}` : c.nume}
+    </button>
+  ))
 }
 
 // Setări Taskuri → Structură task: pentru fiecare tip (Eveniment, Operațional, categoriile Media) câmpurile suplimentare din formular;
@@ -187,16 +305,12 @@ export default function StructuraTask({ ctx }) {
   return (
     <div className="space-y-5">
       <p className="text-sm text-slate-500">
-        Câmpurile suplimentare din formularul „Task nou”, pentru fiecare tip de task. Câmpurile de bază (titlu, descriere, responsabil, termen, prioritate, tag, link, colaboratori) rămân neschimbate. Nimic nu se șterge, doar se dezactivează.
+        Câmpurile de bază și cele adăugate de tine stau în aceeași listă. Nimic nu se șterge, doar se dezactivează.
       </p>
       {eroare && <p className="text-sm text-rose-600">{eroare}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
-        {tipuri.map((c) => (
-          <button key={c.id} type="button" aria-pressed={cat?.id === c.id} onClick={() => setAleasa(c.id)} className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold ${cat?.id === c.id ? 'border-accent bg-accent text-white' : 'border-[#DFE0E3] bg-white text-accent'} ${c.activ ? '' : 'line-through opacity-60'}`}>
-            {c.tip === 'solicitare' ? `Media · ${c.nume}` : c.nume}
-          </button>
-        ))}
+        <AlegeTipTask tipuri={tipuri} aleasa={cat} onAlege={setAleasa} />
         <form
           onSubmit={async (e) => {
             e.preventDefault()
@@ -243,7 +357,7 @@ export default function StructuraTask({ ctx }) {
               </div>
             </>
           )}
-          <p className="mb-2 text-sm font-semibold text-slate-800">Câmpuri suplimentare</p>
+          <p className="mb-2 text-sm font-semibold text-slate-800">Câmpurile formularului</p>
           <CampuriCategorie ctx={ctx} categorie={cat} ruleaza={ruleaza} />
         </section>
       )}

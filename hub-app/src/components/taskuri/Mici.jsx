@@ -1,12 +1,7 @@
 import { useEffect } from 'react'
 import { Flag } from 'lucide-react'
-import { PRIORITATE_DUPA_COD, STATUS_DUPA_COD } from '../../lib/taskuri/ui'
+import { PRIORITATE_DUPA_COD } from '../../lib/taskuri/ui'
 import { InchideLaInapoi } from '@shared/inapoi'
-
-export function StatusBadge({ status }) {
-  const s = STATUS_DUPA_COD[status]
-  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${s?.cls}`}>{s?.nume}</span>
-}
 
 export function Prioritate({ valoare }) {
   const p = PRIORITATE_DUPA_COD[valoare]

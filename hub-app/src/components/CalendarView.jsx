@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BarChart3, ChevronLeft, ChevronRight, Settings, Plus, Pencil, X } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { BarChart3, ChevronLeft, ChevronRight, MoreHorizontal, Settings, SlidersHorizontal, Plus, Pencil, UserRound, X } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import EvenimentForm from './EvenimentForm'
 import ListeEvenimente from './ListeEvenimente'
@@ -66,6 +67,8 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
   const [confirmStatus, setConfirmStatus] = useState(null) // { id, status } — confirmare înainte de Finalizat / Anulat
   const [pmDeschis, setPmDeschis] = useState(null) // id eveniment cu selectorul de PM deschis
   const [eroareCard, setEroareCard] = useState(null) // { id, msg }
+  const [panouFiltre, setPanouFiltre] = useState(false) // pe telefon, filtrele stau într-un panou care se desface (ca la Taskuri)
+  const [meniuEv, setMeniuEv] = useState(null) // pe telefon: evenimentul cu foaia de acțiuni deschisă
 
   const { evenimente, tipuri, statusuri, angajati } = date
 
@@ -222,6 +225,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
   })()
 
   // --- status și PM direct din card ---
+  const nrFiltre = [tipFilter, statusFilter, localitateFilter, calitateFilter, pmFilter].filter((x) => x.size > 0).length
   const poateSchimbaStatus = (e) => canManageCalendar || (!!meId && e.pm.includes(meId))
 
   async function schimbaStatus(e, cod) {
@@ -297,6 +301,14 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
     setVedere(v)
   }
 
+  // Pe telefon, după alegerea unei zile, lista ei (de sub calendar) vine în ecran.
+  function alegeZi(zi) {
+    setZiuaSelectata(zi)
+    if (zi && window.matchMedia('(max-width: 639px)').matches) {
+      setTimeout(() => document.getElementById('lista-evenimente-calendar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30)
+    }
+  }
+
   function mergiLaAzi() {
     const t = new Date()
     setZiRef(t)
@@ -347,7 +359,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
               {canManageCalendar && (
                 <button
                   onClick={() => setFormDeschis('nou')}
-                  className="inline-flex h-[34px] items-center gap-2 rounded-[7px] bg-accent px-3.5 text-[13px] font-medium text-white transition hover:bg-accent-hover"
+                  className="hidden h-[34px] items-center gap-2 rounded-[7px] bg-accent px-3.5 text-[13px] font-medium text-white transition hover:bg-accent-hover sm:inline-flex"
                 >
                   <Plus size={14} /> Eveniment nou
                 </button>
@@ -361,7 +373,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
             activ={cardFiltru}
             onClick={(cod) => { setCardFiltru(cod !== 'toate' && cardFiltru === cod ? null : cod === 'toate' ? null : cod); setZiuaSelectata(null) }}
             elemente={[
-              { cod: 'toate', eticheta: `Evenimente · ${LUNI[lunaCurenta.getMonth()].toLowerCase()}`, n: evLuna.filter((e) => compStatus(e) !== 'anulat').length, subtitlu: 'în luna aleasă' },
+              { cod: 'toate', eticheta: `Evenimente · ${LUNI[lunaCurenta.getMonth()].toLowerCase()}`, scurt: LUNI[lunaCurenta.getMonth()], n: evLuna.filter((e) => compStatus(e) !== 'anulat').length, subtitlu: 'în luna aleasă' },
               { cod: 'fara_pm', eticheta: 'Fără PM', n: evLuna.filter(faraPm).length, subtitlu: 'au nevoie de un PM', culoare: evLuna.some(faraPm) ? 'text-[#C4352B]' : '' },
               { cod: 'organizare', eticheta: 'În organizare', n: evLuna.filter(inOrganizare).length, subtitlu: 'cu checklist pornit' },
               { cod: 'definalizat', eticheta: 'De finalizat', n: evenimenteVizibile.filter(deFinalizat).length, subtitlu: 'încheiate, încă deschise', culoare: evenimenteVizibile.some(deFinalizat) ? 'text-[#C4352B]' : '' },
@@ -370,7 +382,11 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[13px] text-[#6B6E75]">Filtrează:</span>
+          <span className="mr-1 hidden text-[13px] text-[#6B6E75] sm:inline">Filtrează:</span>
+          <button type="button" onClick={() => setPanouFiltre((v) => !v)} aria-expanded={panouFiltre} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-[8px] border bg-white px-3 text-[13px] text-[#26282D] sm:hidden ${nrFiltre ? 'border-[#26282D]' : 'border-[#DFE0E3]'}`}>
+            <SlidersHorizontal size={15} aria-hidden="true" /> Filtre{nrFiltre > 0 && <span className="rounded-full bg-[#26282D] px-1.5 text-[11px] text-white">{nrFiltre}</span>}
+          </button>
+          <div className={`${panouFiltre ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2 sm:contents`}>
           <FiltruMulti
             eticheta="Tipuri" toate="Toate tipurile" selectat={tipFilter} onChange={setTipFilter}
             optiuni={tipuri.filter((t) => t.activ || evenimente.some((e) => e.tipuri.includes(t.cod))).map((t) => ({ valoare: t.cod, eticheta: t.nume, culoare: t.culoare }))}
@@ -400,6 +416,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
               Șterge toate filtrele
             </button>
           )}
+          </div>
         </div>
 
         {loading ? (
@@ -468,9 +485,9 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                     <button
                       key={dataStr}
                       type="button"
-                      onClick={() => setZiuaSelectata(esteSelectata ? null : dataStr)}
+                      onClick={() => alegeZi(esteSelectata ? null : dataStr)}
                       aria-label={`${zi.getDate()} ${LUNI[zi.getMonth()].toLowerCase()}${evZi.length ? `, ${evZi.length} evenimente` : ''}`}
-                      className={`-mb-px -mr-px flex min-h-[86px] flex-col items-stretch border-b border-r border-[#ECEDEF] p-1.5 text-left transition ${
+                      className={`-mb-px -mr-px flex min-h-[54px] flex-col items-center border-b border-r border-[#ECEDEF] p-1.5 text-left transition sm:min-h-[86px] sm:items-stretch ${
                         esteSelectata
                           ? 'bg-[#EEEFF1]'
                           : esteAzi
@@ -480,10 +497,16 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                               : 'bg-white hover:bg-[#F8F8F9]'
                       }`}
                     >
-                      <span className={`mb-1 self-start text-xs ${esteAzi ? 'flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1 font-medium text-white' : inLuna ? 'text-[#6B6E75]' : 'text-[#A0A3AA]'}`}>
+                      <span className={`mb-1 text-[13px] sm:self-start sm:text-xs ${esteAzi ? 'flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1 font-medium text-white' : inLuna ? 'text-[#6B6E75]' : 'text-[#A0A3AA]'}`}>
                         {zi.getDate()}
                       </span>
-                      <span className="flex flex-col gap-[3px]">
+                      {/* pe telefon: până la 3 puncte în culoarea tipului; numele apar în lista de sub calendar */}
+                      <span className="flex gap-[3px] sm:hidden" aria-hidden="true">
+                        {evZi.slice(0, 3).map((e) => (
+                          <span key={e.id} className={`h-1.5 w-1.5 rounded-full ${inLuna ? '' : 'opacity-60'}`} style={{ backgroundColor: tipDupaCod[e.tipuri[0]]?.culoare || CULOARE_NECUNOSCUT }} />
+                        ))}
+                      </span>
+                      <span className="hidden flex-col gap-[3px] sm:flex">
                         {evZi.slice(0, 2).map((e) => {
                           const t = tipDupaCod[e.tipuri[0]]
                           const c = t?.culoare || CULOARE_NECUNOSCUT
@@ -507,7 +530,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
               </>)}
             </div>
 
-            <div className="rounded-[10px] border border-[#E5E6E8] bg-white p-4">
+            <div id="lista-evenimente-calendar" className="scroll-mt-4 rounded-[10px] border border-[#E5E6E8] bg-white p-4">
               <div className="mb-3 flex items-center justify-between">
                 <p className="font-display text-[14px] font-semibold text-[#26282D]">
                   {vedere === 'zi' && !cardFiltru ? formatData(ymd(ziRef)) : vedere === 'saptamana' && !cardFiltru ? 'Evenimentele săptămânii' : ziuaSelectata ? formatData(ziuaSelectata) : cardFiltru ? `${caracteristiciCard[cardFiltru].nume}${cardFiltru === 'definalizat' ? '' : ` · ${LUNI[lunaCurenta.getMonth()].toLowerCase()}`}` : `Evenimentele lunii ${LUNI[lunaCurenta.getMonth()].toLowerCase()}`}
@@ -530,11 +553,16 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                     const ora = formatOra(e)
                     const pmNume = e.pm.map((id) => numeAngajat[id]).filter(Boolean)
                     return (
-                      <div key={e.id} id={`ev-card-${e.id}`} className={`rounded-[8px] border p-3 ${evidentiat === e.id ? 'border-accent ring-2 ring-accent/25' : 'border-[#E5E6E8]'} ${anulat ? 'opacity-60' : ''}`}>
-                        <div className="flex items-start justify-between gap-2">
+                      <div key={e.id} id={`ev-card-${e.id}`} className={`relative rounded-[8px] border p-3.5 sm:p-3 ${evidentiat === e.id ? 'border-accent ring-2 ring-accent/25' : 'border-[#E5E6E8]'} ${anulat ? 'opacity-60' : ''}`}>
+                        {canManageCalendar && (
+                          <button type="button" onClick={() => setMeniuEv(e)} aria-label={`Acțiuni pentru „${e.nume}”`} className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-lg text-[#767A82] sm:hidden">
+                            <MoreHorizontal size={18} aria-hidden="true" />
+                          </button>
+                        )}
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0">
-                            <p className={`text-sm font-medium text-slate-800 truncate ${anulat ? 'line-through' : ''}`}>{e.nume}</p>
-                            <p className="text-xs text-slate-500 mt-0.5">
+                            <p className={`pr-9 text-[15px] font-medium text-slate-800 sm:truncate sm:pr-0 sm:text-sm ${anulat ? 'line-through' : ''}`}>{e.nume}</p>
+                            <p className="mt-0.5 text-[13px] text-slate-500 sm:text-xs">
                               {formatData(e.data)}
                               {e.data_sfarsit && e.data_sfarsit !== e.data ? ` – ${formatData(e.data_sfarsit)}` : ''}
                               {ora ? ` · ${ora}` : ''}
@@ -548,14 +576,14 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                                 !anulat && <span className="rounded-full border border-dashed border-amber-500 bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">Fără PM</span>
                               )}
                               {canManageCalendar && !anulat && (
-                                <button type="button" onClick={() => setPmDeschis(pmDeschis === e.id ? null : e.id)} className="rounded-full px-2 py-0.5 font-semibold text-accent hover:bg-accent/10">
+                                <button type="button" onClick={() => setPmDeschis(pmDeschis === e.id ? null : e.id)} className="hidden rounded-full px-2 py-0.5 font-semibold text-accent hover:bg-accent/10 sm:inline-block">
                                   {pmNume.length > 0 ? 'Schimbă PM' : '+ Alocă PM'}
                                 </button>
                               )}
                               {e.organizator && <span className="text-slate-400">{pmNume.length > 0 || !anulat ? '· ' : ''}Organizator: {e.organizator}</span>}
                             </div>
                           </div>
-                          <div className="flex shrink-0 flex-col items-end gap-1">
+                          <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-col sm:items-end sm:gap-1">
                             {status && poateSchimbaStatus(e) ? (
                               <Alegere
                                 value={e.status}
@@ -611,7 +639,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                         )}
 
                         {canManageCalendar && (
-                          <div className="mt-2 flex items-center gap-4 text-xs text-slate-500">
+                          <div className="mt-2 hidden items-center gap-4 text-xs text-slate-500 sm:flex">
                             <label className="flex items-center gap-1.5">
                               <input type="checkbox" checked={e.necesita_rsvp} disabled={anulat} onChange={(ev) => toggleFlag(e.id, 'necesita_rsvp', ev.target.checked)} />
                               RSVP
@@ -648,18 +676,61 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
 
       {decalare && ctxTaskuri && <DecalareTermene ctx={ctxTaskuri} info={decalare} onClose={() => setDecalare(null)} />}
 
-      {showStatistici && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-3 sm:p-6" onClick={() => setShowStatistici(false)}>
+      {showStatistici && createPortal(
+        // în document.body, ca fereastra să fie mereu centrată pe ecran; pe telefon ocupă tot ecranul
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 sm:p-6" onClick={() => setShowStatistici(false)}>
           <InchideLaInapoi onInchide={() => setShowStatistici(false)} />
-          <div role="dialog" aria-modal="true" aria-label="Statistici evenimente" className="max-h-[calc(100vh-1.5rem)] w-full max-w-6xl overflow-y-auto rounded-2xl bg-[#F8F8F9] shadow-xl sm:max-h-[calc(100vh-3rem)]" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-2xl border-b border-slate-200 bg-white px-5 py-3">
+          <div role="dialog" aria-modal="true" aria-label="Statistici evenimente" className="h-full w-full max-w-6xl overflow-y-auto bg-[#F8F8F9] shadow-xl sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3 sm:rounded-t-2xl">
               <h2 className="text-lg font-semibold text-slate-800">Statistici evenimente</h2>
               <button type="button" onClick={() => setShowStatistici(false)} aria-label="Închide" className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"><X size={20} /></button>
             </div>
             <StatisticiEvenimente />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
+
+      {canManageCalendar && (
+        <button type="button" onClick={() => setFormDeschis('nou')} aria-label="Eveniment nou" title="Eveniment nou" className="fixed bottom-[84px] right-4 z-20 inline-flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-[0_6px_16px_rgba(23,32,54,0.28)] sm:hidden">
+          <Plus size={24} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      )}
+
+      {meniuEv && (() => {
+        // pe telefon: acțiunile unui eveniment, într-o foaie de jos (aceeași ca foaia „Tool-uri”)
+        const e = evenimente.find((x) => x.id === meniuEv.id) || meniuEv
+        const anulat = statusDupaCod[e.status]?.comportament === 'anulat'
+        const inchide = () => setMeniuEv(null)
+        const rand = 'flex min-h-[52px] w-full items-center gap-3 rounded-[10px] px-3 text-left text-[15px] text-[#26282D] hover:bg-[#F4F4F5] disabled:opacity-40'
+        const comutator = (camp, eticheta) => (
+          <button type="button" role="switch" aria-checked={!!e[camp]} disabled={anulat} onClick={() => toggleFlag(e.id, camp, !e[camp])} className={rand}>
+            <span className="flex-1">{eticheta}</span>
+            <span className={`relative inline-block h-[18px] w-[30px] rounded-full transition-colors ${e[camp] ? 'bg-accent' : 'bg-[#DFE0E3]'}`}>
+              <span className={`absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white transition-all ${e[camp] ? 'left-[14px]' : 'left-[2px]'}`} />
+            </span>
+          </button>
+        )
+        return (
+          <div className="fixed inset-0 z-40 flex items-end bg-[#26282D]/45 sm:hidden" onClick={inchide}>
+            <InchideLaInapoi onInchide={inchide} />
+            <div role="dialog" aria-modal="true" aria-label={`Acțiuni: ${e.nume}`} className="max-h-[80vh] w-full overflow-y-auto rounded-t-[14px] bg-white p-4 pb-[max(2rem,env(safe-area-inset-bottom))]" onClick={(ev) => ev.stopPropagation()}>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h2 className="min-w-0 truncate text-lg font-semibold text-[#26282D]">{e.nume}</h2>
+                <button type="button" onClick={inchide} aria-label="Închide" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#44464B]"><X size={22} /></button>
+              </div>
+              <button type="button" onClick={() => { inchide(); setFormDeschis(e) }} className={rand}><Pencil size={18} aria-hidden="true" /> Editează</button>
+              {!anulat && (
+                <button type="button" onClick={() => { inchide(); setPmDeschis(e.id); setTimeout(() => document.getElementById(`ev-card-${e.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30) }} className={rand}>
+                  <UserRound size={18} aria-hidden="true" /> {e.pm.length > 0 ? 'Schimbă PM' : 'Alocă PM'}
+                </button>
+              )}
+              {comutator('necesita_rsvp', 'Necesită RSVP')}
+              {comutator('necesita_costume', 'Necesită costume')}
+            </div>
+          </div>
+        )
+      })()}
 
       {showListe && (
         <ListeEvenimente tipuri={tipuri} statusuri={statusuri} evenimente={evenimente} onClose={() => setShowListe(false)} onChanged={load} />

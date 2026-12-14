@@ -184,7 +184,7 @@ export default function Checklist({ task, ctx, poateEdita, poateBifa, onToateBif
 }
 
 // Checklist la crearea unui task: doar o listă de texte, salvată după ce se creează taskul.
-export function ChecklistNou({ pasi, setPasi }) {
+export function ChecklistNou({ pasi, setPasi, eticheta = 'Checklist' }) {
   const [nou, setNou] = useState('')
   const adauga = () => {
     const t = nou.trim()
@@ -194,7 +194,7 @@ export function ChecklistNou({ pasi, setPasi }) {
   }
   return (
     <div>
-      <span className="mb-1 block text-xs text-[#6B6E75]">Checklist (opțional)</span>
+      <span className="mb-1 block text-xs text-[#6B6E75]">{eticheta} (opțional)</span>
       <ul className="divide-y divide-[#F0F0F2] rounded-[8px] border border-[#DFE0E3] bg-white">
         {pasi.map((p, i) => (
           <li key={`${i}-${p}`} className="flex min-h-[38px] items-center gap-2 px-2.5">
