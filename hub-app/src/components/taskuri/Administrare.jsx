@@ -15,6 +15,7 @@ import { useRaportate } from '../../lib/taskuri/raportLipsa'
 import { esteIntarziat, formatData, formatTermen, inputCls } from '../../lib/taskuri/ui'
 import { esteDeschis, plusZile } from '../home/date'
 import Alegere from '@shared/Alegere'
+import Taburi from '@shared/Taburi'
 
 // „Administrare taskuri" (doar adminul de taskuri), împărțită după scop:
 //  URMĂRIRE – ce se întâmplă acum (privire de ansamblu, evenimente, departamente, toate taskurile)
@@ -344,27 +345,6 @@ function DepartamenteAdmin({ ctx, acte, grupInitial }) {
 }
 
 // ---------------------------------------------------------------- Pagina
-function Taburi({ taburi, activ, onAlege, eticheta }) {
-  return (
-    <div role="tablist" aria-label={eticheta} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:gap-1 sm:overflow-visible sm:border-b sm:border-[#E5E6E8] sm:px-0 sm:pb-0">
-      {taburi.map(([k, lung, scurt]) => (
-        <button
-          key={k}
-          type="button"
-          role="tab"
-          aria-selected={activ === k}
-          onClick={() => onAlege(k)}
-          className={`shrink-0 whitespace-nowrap text-[13px] sm:-mb-px sm:min-h-[38px] sm:rounded-none sm:border-0 sm:border-b-2 sm:bg-transparent sm:px-4 sm:text-[13.5px] min-h-[36px] rounded-full border px-3.5 ${
-            activ === k ? 'border-[#26282D] bg-[#26282D] font-bold text-white sm:border-[#876B44] sm:font-extrabold sm:text-[#26282D]' : 'border-[#DFE0E3] bg-white text-[#44464B] sm:border-transparent sm:text-[#6B6E75] sm:hover:text-[#26282D]'
-          }`}
-        >
-          {scurt ? <><span className="sm:hidden">{scurt}</span><span className="hidden sm:inline">{lung}</span></> : lung}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 export default function PaginaAdministrare() {
   const { ctx, acte, areRapoarte } = useTaskuri()
   const [zona, setZona] = useState('urmarire') // urmarire | setari
@@ -402,7 +382,7 @@ export default function PaginaAdministrare() {
         </button>
       </div>
       <div className="mb-4">
-        {inSetari ? <Taburi taburi={SETARI} activ={tabSetari} onAlege={setTabSetari} eticheta="Setări taskuri" /> : <Taburi taburi={URMARIRE} activ={tab} onAlege={(k) => mergiLa(k)} eticheta="Urmărire" />}
+        {inSetari ? <Taburi pilulePeTelefon taburi={SETARI} activ={tabSetari} onAlege={setTabSetari} eticheta="Setări taskuri" /> : <Taburi pilulePeTelefon taburi={URMARIRE} activ={tab} onAlege={(k) => mergiLa(k)} eticheta="Urmărire" />}
       </div>
       <p className="mb-5 text-[13px] text-[#6B6E75]">{DESCRIERI[curent]}</p>
 

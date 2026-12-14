@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { CLASA_BARA_TABURI, clasaTab } from '@shared/Taburi'
 import ApprovalsTab from './admin/ApprovalsTab'
 import CertificateRequestsTab from './admin/CertificateRequestsTab'
 import RecoveriesTab from './admin/RecoveriesTab'
@@ -29,11 +30,6 @@ const MENIU = [
   { key: 'settings', label: 'Date Angajați', fullAdminOnly: true },
 ]
 
-const pill = (activ) =>
-  `-mb-px border-b-2 px-0.5 pb-2.5 text-[13px] transition focus-ring ${
-    activ ? 'border-[#876B44] font-medium text-[#26282D]' : 'border-transparent text-[#6B6E75] hover:text-[#26282D]'
-  }`
-
 export default function AdminDashboard({ role }) {
   const [tab, setTab] = useState('overview')
   const [grupDeschis, setGrupDeschis] = useState(null)
@@ -59,11 +55,11 @@ export default function AdminDashboard({ role }) {
     <div>
       <h1 className="font-display text-[20px] font-semibold tracking-tight text-ink">Panou Admin</h1>
 
-      <div ref={zona} className="mt-5 flex flex-wrap gap-[22px] border-b border-[#E8E9EB]">
+      <div ref={zona} className={`mt-5 ${CLASA_BARA_TABURI}`}>
         {meniu.map((m) => {
           if (!m.grup) {
             return (
-              <button key={m.key} onClick={() => alege(m.key)} className={pill(tab === m.key)}>
+              <button key={m.key} onClick={() => alege(m.key)} className={clasaTab(tab === m.key)}>
                 {m.label}
               </button>
             )
@@ -73,7 +69,7 @@ export default function AdminDashboard({ role }) {
             <div key={m.grup} className="relative">
               <button
                 onClick={() => setGrupDeschis((g) => (g === m.grup ? null : m.grup))}
-                className={`${pill(!!subActiv)} inline-flex items-center gap-1.5`}
+                className={`${clasaTab(!!subActiv)} inline-flex items-center gap-1.5`}
                 aria-expanded={grupDeschis === m.grup}
               >
                 {subActiv ? subActiv.label : m.label}

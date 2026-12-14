@@ -4,6 +4,7 @@ import Evenimente from './Evenimente'
 import DashboardEchipa from './DashboardEchipa'
 import DashboardEvenimente from './DashboardTaskuri'
 import SelectorEvenimente from './SelectorEvenimente'
+import Taburi from '@shared/Taburi'
 import { Gol } from './Mici'
 import { Plus } from 'lucide-react'
 import BandaKpi, { TaburiAcasa } from './BandaKpi'
@@ -75,13 +76,7 @@ export function PaginaEvenimente({ onNavigate }) {
               <TaburiAcasa activ="evenimente" onNavigate={onNavigate} arataEchipa={(ctx.grupuri || []).some((g) => g.activ && (ctx.admin || ctx.grupuriCoordonate.has(g.id)))} arataEvenimente nrEvenimente={mele.length} />
             )}
           </div>
-          <div role="tablist" aria-label="Evenimentele mele" className="mb-5 flex gap-1 border-b border-[#E5E6E8]">
-            {taburi.map(([k, l]) => (
-              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px min-h-[36px] border-b-2 px-5 text-[13px] font-extrabold ${tab === k ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-[#6B6E75] hover:text-[#26282D]'}`}>
-                {l}
-              </button>
-            ))}
-          </div>
+          <Taburi taburi={taburi} activ={tab} onAlege={setTab} eticheta="Evenimentele mele" className="mb-5" />
           <div className="mb-5">
             <SelectorEvenimente evenimente={mele} selectate={selectate} onChange={setSelectate} />
           </div>

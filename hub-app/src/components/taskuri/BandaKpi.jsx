@@ -1,3 +1,5 @@
+import { CLASA_BARA_TABURI, clasaTab } from '@shared/Taburi'
+
 // Banda de cifre de sus (aceeași în „Taskurile mele" și „Echipa mea": aceeași poziție și mărime, se schimbă doar cifrele).
 // elemente: [{ cod, eticheta, n, subtitlu, culoare?, ascunsPeTelefon? }]. Fiecare casetă filtrează lista de dedesubt (aria-pressed).
 export default function BandaKpi({ elemente, activ = null, onClick }) {
@@ -31,13 +33,13 @@ export function TaburiAcasa({ activ, onNavigate, arataEchipa, arataEvenimente = 
       type="button"
       onClick={() => activ !== cheie && onNavigate(view)}
       aria-current={activ === cheie ? 'page' : undefined}
-      className={`-mb-px border-b-2 px-0.5 pb-2.5 text-[13px] ${activ === cheie ? 'border-[#876B44] font-medium text-[#26282D]' : 'border-transparent text-[#6B6E75] hover:text-[#26282D]'}`}
+      className={clasaTab(activ === cheie)}
     >
       {eticheta}
     </button>
   )
   return (
-    <div className="flex flex-wrap gap-[22px] border-b border-[#E8E9EB]" role="navigation" aria-label="Taskuri">
+    <div className={CLASA_BARA_TABURI} role="navigation" aria-label="Taskuri">
       {tab('mele', 'Taskurile mele', 'dashboard')}
       {arataEchipa && tab('echipa', 'Echipa mea', 'departament')}
       {arataEvenimente && tab('evenimente', nrEvenimente > 0 ? `Evenimentele mele · ${nrEvenimente}` : 'Evenimentele mele', 'evenimente')}

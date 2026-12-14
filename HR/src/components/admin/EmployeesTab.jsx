@@ -7,6 +7,7 @@ import DataInput from '@shared/DataInput'
 import { aziIso } from '@shared/dataLocala'
 import Alegere from '@shared/Alegere'
 import { InchideLaInapoi } from '@shared/inapoi'
+import Taburi from '@shared/Taburi'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -563,20 +564,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-1 border-b border-slate-100 px-6">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setTab(t.key)}
-              className={`px-3 py-3 text-sm font-medium border-b-2 -mb-px transition ${
-                tab === t.key ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <Taburi taburi={TABS.map((t) => [t.key, t.label])} activ={tab} onAlege={setTab} eticheta="Fișa angajatului" className="px-6 pt-3" />
 
         <div className="max-h-[65vh] overflow-y-auto p-6">
           <form onSubmit={handleSave} className="space-y-4">

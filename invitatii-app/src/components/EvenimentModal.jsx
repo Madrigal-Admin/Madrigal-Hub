@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { X as XIcon } from 'lucide-react'
+import Taburi from '@shared/Taburi'
 import { supabase } from '../supabaseClient'
 import { formatData, formatOra, mesajEroare, profilul, randMeta } from '../lib/format'
 import { Btn } from './ui'
@@ -61,19 +62,7 @@ export default function EvenimentModal({ eveniment, tipuri, angajati, session, o
           </div>
         </div>
 
-        <div className="flex gap-1 overflow-x-auto border-b border-slate-200 px-5">
-          {TABURI.map((t) => (
-            <button
-              key={t.cod}
-              onClick={() => setTab(t.cod)}
-              className={`-mb-px whitespace-nowrap border-b-2 px-3 py-3.5 text-sm font-semibold transition ${
-                tab === t.cod ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <Taburi taburi={TABURI.map((t) => [t.cod, t.label])} activ={tab} onAlege={setTab} eticheta="Secțiuni eveniment" className="px-5 pt-3" />
 
         <div className="max-h-[72vh] overflow-y-auto px-7 pb-7 pt-6">
           {eroare && <p className="mb-3 text-sm text-rose-600">{eroare}</p>}

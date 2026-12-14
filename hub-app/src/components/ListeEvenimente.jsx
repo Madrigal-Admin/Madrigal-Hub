@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { X as XIcon, Plus, Trash2, Lock } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { PALETA, slug } from '../lib/evenimente'
+import Taburi from '@shared/Taburi'
 import { InchideLaInapoi } from '@shared/inapoi'
 
 const inputCls = 'w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm focus:border-accent focus:outline-none'
@@ -72,17 +73,7 @@ export default function ListeEvenimente({ tipuri, statusuri, evenimente, onClose
           </button>
         </div>
 
-        <div className="mb-4 flex gap-1 rounded-lg bg-slate-100 p-1 text-sm">
-          {[['tipuri', 'Tipuri de eveniment'], ['statusuri', 'Statusuri']].map(([k, l]) => (
-            <button
-              key={k}
-              onClick={() => { setTab(k); setError(''); setNou('') }}
-              className={`flex-1 rounded-md px-3 py-1.5 font-medium transition ${tab === k ? 'bg-white text-slate-800' : 'text-slate-500'}`}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+        <Taburi taburi={[['tipuri', 'Tipuri de eveniment'], ['statusuri', 'Statusuri']]} activ={tab} onAlege={(k) => { setTab(k); setError(''); setNou('') }} eticheta="Liste evenimente" className="mb-4" />
 
         {!eTipuri && (
           <p className="mb-3 text-xs text-slate-500">

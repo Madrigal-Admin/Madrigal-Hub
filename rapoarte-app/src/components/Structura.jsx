@@ -6,6 +6,7 @@ import { MARKERI_DE_BAZA, arrayBufferToBase64, citesteMarkeri, verificaMarkeri }
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
 import StructuraPostev from './StructuraPostev'
 import Alegere from '@shared/Alegere'
+import Taburi from '@shared/Taburi'
 
 const TIPURI = [
   { v: 'text', l: 'Text scurt' },
@@ -23,19 +24,7 @@ export default function Structura() {
   return (
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold text-slate-800">Structura rapoartelor</h2>
-      <div className="flex gap-1 border-b border-slate-200">
-        {[['activitate', 'Editare șablon Raport de activitate'], ['postev', 'Editare șablon Raport post-eveniment']].map(([k, l]) => (
-          <button
-            key={k}
-            onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
-              tab === k ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            {l}
-          </button>
-        ))}
-      </div>
+      <Taburi taburi={[['activitate', 'Editare șablon Raport de activitate'], ['postev', 'Editare șablon Raport post-eveniment']]} activ={tab} onAlege={setTab} eticheta="Șabloane rapoarte" />
       {tab === 'activitate' && (
         <div className="space-y-8">
           <section className="space-y-3">

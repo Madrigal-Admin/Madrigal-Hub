@@ -5,25 +5,14 @@ import { formatDataOra } from '../lib/luni'
 import { MARKERI, TITLURI, arrayBufferToBase64, citesteMarkeri, verificaMarkeri } from '../lib/sablon'
 import { btnPrimary, btnGhost, cardCls } from '../lib/ui'
 import { Titlu } from './comun'
+import Taburi from '@shared/Taburi'
 
 export default function Sabloane() {
   const [modul, setModul] = useState('referat')
   return (
     <div className="space-y-4">
       <Titlu>Șabloane Word</Titlu>
-      <div className="flex gap-1 border-b border-slate-200">
-        {['referat', 'decont'].map((m) => (
-          <button
-            key={m}
-            onClick={() => setModul(m)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
-              modul === m ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            {TITLURI[m]}
-          </button>
-        ))}
-      </div>
+      <Taburi taburi={['referat', 'decont'].map((m) => [m, TITLURI[m]])} activ={modul} onAlege={setModul} eticheta="Șabloane Word" />
       <Sablon key={modul} modul={modul} />
     </div>
   )

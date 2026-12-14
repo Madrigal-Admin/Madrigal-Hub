@@ -35,4 +35,16 @@ Stabilite cu Doble pe 14 dec 2026. Se aplică în TOATE aplicațiile (hub-app, H
 - Zonă de atingere minimă 40–44 px pe telefon (butoane, rânduri de listă, zile din calendar).
 - Text de corp minim 13 px pe telefon.
 
+## 8. File (tab-uri): `shared/Taburi.jsx`, un singur stil în tot Hub-ul
+- Stilul este cel din HR › Panou Admin: text de 13 px, 22 px între file, linia aurie (#876B44) cât textul, sub fila activă; separator gri sub toate filele; fila activă are text închis și `font-medium`.
+- În cod: `<Taburi taburi={[[cod, eticheta], …]} activ onAlege eticheta />`. Pentru meniuri cu comportament propriu (ex. cu listă derulantă) se folosesc `clasaTab(activ)` și `CLASA_BARA_TABURI` din același fișier.
+- Nu se mai scriu file „de mână" (`border-b-2 …`), nici variante cu text îngroșat, padding mai mare sau culoare diferită pentru fila activă. Aceleași file în ferestre: doar padding-ul barii se completează prin `className`.
+- Excepție acceptată: pe telefon, în Administrare taskuri, filele devin butoane rotunjite derulabile (`pilulePeTelefon`).
+- Comutatoarele de vedere (ex. Lună / Săptămână / Zi, Atribuite mie / Deschise de mine) nu sunt file; rămân comutatoare.
+
+## 9. Regula-mamă: ce e aprobat se aplică peste tot
+- Un design aprobat (un mockup acceptat sau o pagină confirmată) devine regula pentru TOT Hub-ul: pagini noi și existente. Înainte de a livra ceva nou, se caută în cod toate locurile cu același tip de element și se folosește componenta comună; dacă nu există una, se creează întâi.
+- Orice element nou care seamănă cu unul existent (file, liste, butoane, chipuri de status, cifre de sus, ferestre) se construiește din componenta/clasa existentă, nu se reinventează.
+- Verificare înainte de livrare: căutare în repo după vechiul mod de a scrie elementul (de ex. `border-b-2`, `<select`, `type="date"`); rezultatul trebuie să fie zero în afara componentei comune.
+
 Mockup de referință: https://claude.ai/artifact/SdgMNYo5kGysgCQRN4RdpL (Taskuri pe mobil). Nota de predare: `claude/mobil-taskuri-reguli-ui-nota-de-predare.md` (proiect).

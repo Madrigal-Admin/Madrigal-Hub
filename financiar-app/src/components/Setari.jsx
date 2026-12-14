@@ -4,25 +4,14 @@ import { supabase } from '../supabaseClient'
 import { inputCls, labelCls, btnPrimary, btnGhost } from '../lib/ui'
 import { Card, Titlu } from './comun'
 import { eroareBaza } from '../lib/util'
+import Taburi from '@shared/Taburi'
 
 export default function Setari({ comune, reload }) {
   const [tab, setTab] = useState('um')
   return (
     <div className="space-y-4">
       <Titlu>Setări</Titlu>
-      <div className="flex gap-1 border-b border-slate-200">
-        {[['um', 'Unități de măsură'], ['surse', 'Surse de finanțare'], ['semnatari', 'Semnatari Avizat / Aprobat']].map(([k, l]) => (
-          <button
-            key={k}
-            onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
-              tab === k ? 'border-[#876B44] text-[#26282D]' : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            {l}
-          </button>
-        ))}
-      </div>
+      <Taburi taburi={[['um', 'Unități de măsură'], ['surse', 'Surse de finanțare'], ['semnatari', 'Semnatari Avizat / Aprobat']]} activ={tab} onAlege={setTab} eticheta="Setări financiar" />
       {tab === 'um' && (
         <ListaSimpla
           tabel="fin_um"

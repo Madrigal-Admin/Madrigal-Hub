@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { X, ArrowLeft } from 'lucide-react'
 import { InchideLaInapoi } from '@shared/inapoi'
+import Taburi from '@shared/Taburi'
 
 // Structura (shell) comună pentru toate pop-up-urile din "Ghidul
 // angajatului". Fiecare categorie (Despre, Echipa, Info, Documente)
@@ -122,23 +123,7 @@ export default function GhidModal({ title, icon: Icon, tabs, activeTab, onTabCha
           </div>
 
           {tabs && tabs.length > 0 && (
-            <div className="flex gap-1 px-2 sm:px-4 overflow-x-auto" role="tablist">
-              {tabs.map((t) => (
-                <button
-                  key={t.key}
-                  role="tab"
-                  aria-selected={activeTab === t.key}
-                  onClick={() => onTabChange?.(t.key)}
-                  className={`whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 transition ${
-                    activeTab === t.key
-                      ? 'border-accent text-accent'
-                      : 'border-transparent text-slate-500 hover:text-slate-700'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
+            <Taburi taburi={tabs.map((t) => [t.key, t.label])} activ={activeTab} onAlege={(k) => onTabChange?.(k)} eticheta="Ghid" className="border-b-0 px-3 sm:px-5" />
           )}
         </div>
 
