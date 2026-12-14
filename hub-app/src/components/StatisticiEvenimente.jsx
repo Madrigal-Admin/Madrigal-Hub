@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { LUNI, PALETA_PASTEL, PASTEL_FARA, IMPLICARE_PASTEL, STATUS_EV_PASTEL, TIP_EV_PASTEL, incarcaTot } from '../lib/evenimente'
+import Alegere from '@shared/Alegere'
 
 const selectCls = 'rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700'
 
@@ -186,24 +187,24 @@ export default function StatisticiEvenimente() {
         {eroare && <p className="mb-4 text-sm text-rose-600">{eroare}</p>}
 
         <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl bg-white p-4">
-          <select className={selectCls} value={an} onChange={(e) => setAn(e.target.value)} aria-label="An">
+          <Alegere className={selectCls} value={an} onChange={(e) => setAn(e.target.value)} aria-label="An">
             <option value="">Toți anii</option>
             {ani.map((a) => (
               <option key={a} value={a}>{a}</option>
             ))}
-          </select>
-          <select className={selectCls} value={localitate} onChange={(e) => setLocalitate(e.target.value)} aria-label="Localitate">
+          </Alegere>
+          <Alegere className={selectCls} value={localitate} onChange={(e) => setLocalitate(e.target.value)} aria-label="Localitate">
             <option value="">Toate localitățile</option>
             {localitati.map((l) => (
               <option key={l} value={l}>{l}</option>
             ))}
-          </select>
-          <select className={selectCls} value={tip} onChange={(e) => setTip(e.target.value)} aria-label="Tip">
+          </Alegere>
+          <Alegere className={selectCls} value={tip} onChange={(e) => setTip(e.target.value)} aria-label="Tip">
             <option value="">Toate tipurile</option>
             {tipuri.map((t) => (
               <option key={t.cod} value={t.cod}>{t.nume}</option>
             ))}
-          </select>
+          </Alegere>
           <label className="flex items-center gap-2 text-sm text-slate-600">
             <input type="checkbox" checked={cuAnulate} onChange={(e) => setCuAnulate(e.target.checked)} />
             Include evenimentele anulate în grafice

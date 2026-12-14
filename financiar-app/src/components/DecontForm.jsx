@@ -7,6 +7,7 @@ import { azi, listaValida, eroareBaza } from '../lib/util'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
 import { Titlu } from './comun'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 let cheie = 0
 
@@ -234,10 +235,10 @@ export default function DecontForm({ role, comune, decontId, referatId: referatI
       <div className={`${cardCls} space-y-3`}>
         <div>
           <label className={labelCls}>Referatul aprobat *</label>
-          <select className={inputCls} value={referatId} disabled={editare || !!referatInitial} onChange={(e) => setReferatId(e.target.value)}>
+          <Alegere className={inputCls} value={referatId} disabled={editare || !!referatInitial} onChange={(e) => setReferatId(e.target.value)}>
             <option value="">— Alege referatul —</option>
             {referate.map((r) => <option key={r.id} value={r.id}>{r.cod} · {r.autor_nume} · {(r.motiv || '').slice(0, 70)}</option>)}
-          </select>
+          </Alegere>
           {referate.length === 0 && <p className="mt-1 text-xs text-amber-700">Nu există referate aprobate. Decontul se poate crea doar pentru un referat aprobat.</p>}
         </div>
         {referat && (
@@ -323,10 +324,10 @@ export default function DecontForm({ role, comune, decontId, referatId: referatI
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={adaugaAct} className={btnGhost}><Plus size={14} /> Act justificativ</button>
           <span className="text-xs text-slate-400">sau din listă:</span>
-          <select className={`${inputCls} max-w-xs`} value={alegeLista} onChange={(e) => setAlegeLista(e.target.value)}>
+          <Alegere className={`${inputCls} max-w-xs`} value={alegeLista} onChange={(e) => setAlegeLista(e.target.value)}>
             <option value="">— alege din lista prestabilită —</option>
             {elemente.map((e) => <option key={e.id} value={e.id}>{e.denumire} · {formatBani(e.pret_bani)} lei / {e.um}</option>)}
-          </select>
+          </Alegere>
           <button type="button" disabled={!alegeLista} onClick={adaugaDinLista} className={btnGhost}>Adaugă</button>
         </div>
       </div>

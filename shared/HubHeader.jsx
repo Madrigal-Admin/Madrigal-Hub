@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Icon from './Icons'
 import { GHID } from './tooluri'
 import { prefetchTool } from './prefetch'
+import { InchideLaInapoi } from './inapoi'
 
 // Antetul comun al întregului Hub (același în Hub și în toate tool-urile).
 //  • md și peste: meniu lateral antracit, fix în stânga. Tool-ul activ se extinde (accordion) și își arată
@@ -130,6 +131,7 @@ function BaraJos({ tooluri, activ, onNavigate, onGhid }) {
       </nav>
       {foaie && (
         <div className="fixed inset-0 z-40 flex items-end bg-[#26282D]/45 md:hidden" onClick={() => setFoaie(false)}>
+          <InchideLaInapoi onInchide={() => setFoaie(false)} />
           <div role="dialog" aria-modal="true" aria-label="Tool-uri" className="max-h-[80vh] w-full overflow-y-auto rounded-t-[14px] bg-white p-4 pb-[max(2rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-[#26282D]">Tool-uri</h2>

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import Alegere from './Alegere'
+import { esteTactil, useInchideLaInapoi } from './inapoi'
 
 // Câmp de dată comun tuturor aplicațiilor Hub.
 // - Se vede și se scrie ca zz.ll.aaaa (ex. 31.12.2026), indiferent de limba browserului.
@@ -92,6 +94,11 @@ export default function DataInput({
   const invRef = useRef(null)
   const campRef = useRef(null)
   const popRef = useRef(null)
+  // Pe telefon: atingerea câmpului deschide DOAR calendarul (fără tastatură); „Scriu data cu tastatura” o pornește.
+  const [tactil] = useState(esteTactil)
+  const [tastatura, setTastatura] = useState(false)
+  const faraTastatura = tactil && !tastatura
+  useInchideLaInapoi(deschis, () => setDeschis(false))
 
   // Dacă aplicația schimbă valoarea din afară (reset, încărcare), afișăm noua valoare.
   useEffect(() => {
@@ -139,6 +146,7 @@ export default function DataInput({
     const nou = e.relatedTarget
     if (nou && (invRef.current?.contains(nou) || popRef.current?.contains(nou))) return
     curataLaIesire()
+    setTastatura(false)
     onBlur?.(e)
   }
 
@@ -154,17 +162,20 @@ export default function DataInput({
     const baza = rez.iso || (minIso && aziLocalIso() < minIso ? minIso : maxIso && aziLocalIso() > maxIso ? maxIso : aziLocalIso())
     setVedere({ an: Number(baza.slice(0, 4)), luna: Number(baza.slice(5, 7)) })
     const r = campRef.current.getBoundingClientRect()
-    const inaltime = 340
+    const latime = tactil ? Math.min(window.innerWidth - 16, 360) : 300
+    const inaltime = tactil ? 440 : 380
     const sus = r.bottom + inaltime > window.innerHeight && r.top > inaltime
-    setPoz({ top: sus ? Math.max(8, r.top - inaltime - 4) : r.bottom + 4, left: Math.max(8, Math.min(r.left, window.innerWidth - 296)) })
+    setPoz({ top: sus ? Math.max(8, r.top - inaltime - 4) : r.bottom + 4, left: Math.max(8, Math.min(r.left, window.innerWidth - latime - 8)), latime })
     setDeschis(true)
   }
 
   // Închidere la click în afară, la derulare și la redimensionare
   useEffect(() => {
     if (!deschis) return undefined
-    const afara = (ev) => { if (!invRef.current?.contains(ev.target) && !popRef.current?.contains(ev.target)) setDeschis(false) }
-    const derulare = (ev) => { if (!popRef.current?.contains(ev.target)) setDeschis(false) }
+    // listele lunii/anului (Alegere) sunt tot ale calendarului
+    const alCalendarului = (t) => invRef.current?.contains(t) || popRef.current?.contains(t) || t?.closest?.('[data-alegere-lista]')
+    const afara = (ev) => { if (!alCalendarului(ev.target)) setDeschis(false) }
+    const derulare = (ev) => { if (!popRef.current?.contains(ev.target) && !ev.target?.closest?.('[data-alegere-lista]')) setDeschis(false) }
     const inchide = () => setDeschis(false)
     document.addEventListener('mousedown', afara)
     window.addEventListener('scroll', derulare, true)
@@ -180,8 +191,19 @@ export default function DataInput({
     setText(formatDataRo(iso)); setAtins(true); setDeschis(false)
     if (iso !== ultimul.current) emite(iso)
     onCommit?.(iso)
-    inputRef.current?.focus()
+    if (!faraTastatura) inputRef.current?.focus()
   }
+
+  // scurtături: azi, mâine, vinerea care vine, lunea săptămânii viitoare (după ceasul local)
+  const plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
+  const ziSapt = new Date().getDay() // 0 = duminică
+  const rapide = [
+    ['Azi', plus(0)],
+    ['Mâine', plus(1)],
+    ['Vineri', plus(((5 - ziSapt + 7) % 7) || 7)],
+    ['Săpt. viitoare', plus(((8 - ziSapt) % 7) || 7)],
+  ]
+  const inAfara = (iso) => (minIso && iso < minIso) || (maxIso && iso > maxIso)
 
   const [clsInv, clsCamp] = imparte(className)
   const azi = aziLocalIso()
@@ -208,28 +230,38 @@ export default function DataInput({
       ref={popRef}
       role="dialog"
       aria-label="Alege data"
-      onMouseDown={(e) => { if (!['SELECT', 'OPTION'].includes(e.target.tagName)) e.preventDefault() }}
-      style={{ position: 'fixed', top: poz.top, left: poz.left, width: 288, zIndex: 9999 }}
+      onMouseDown={(e) => e.preventDefault()}
+      style={{ position: 'fixed', top: poz.top, left: poz.left, width: poz.latime, zIndex: 9999 }}
       className="rounded-xl border border-[#DFE0E3] bg-white p-3 text-[13px] text-[#26282D] shadow-[0_8px_24px_rgba(38,40,45,0.14)]"
     >
+      <div className="-mx-0.5 mb-2 flex gap-1.5 overflow-x-auto pb-0.5">
+        {rapide.map(([n, iso]) => (
+          <button key={n} type="button" disabled={inAfara(iso)} onClick={() => alege(iso)}
+            className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 text-[12.5px] ${tactil ? 'h-9' : 'h-7'} ${iso === rez.iso ? 'border-[#26282D] font-semibold' : 'border-[#DFE0E3]'} hover:bg-[#F0F0F2] disabled:cursor-not-allowed disabled:text-[#A0A3AA]`}>
+            {n}
+          </button>
+        ))}
+      </div>
       <div className="mb-2 flex items-center gap-1">
         <button type="button" onClick={() => muta(-1)} aria-label="Luna precedentă" className="rounded-md px-2 py-1 hover:bg-[#F0F0F2]">‹</button>
-        <select
+        <Alegere
           value={vedere.luna}
           onChange={(e) => setVedere({ ...vedere, luna: Number(e.target.value) })}
           aria-label="Luna"
-          className="min-w-0 flex-1 rounded-md border border-[#DFE0E3] bg-white px-1 py-1 text-[13px]"
+          cautare={false}
+          className="min-w-0 flex-1 rounded-md border border-[#DFE0E3] bg-white px-2 py-1 text-[13px]"
         >
           {LUNI.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
-        </select>
-        <select
+        </Alegere>
+        <Alegere
           value={vedere.an}
           onChange={(e) => setVedere({ ...vedere, an: Number(e.target.value) })}
           aria-label="Anul"
-          className="w-[72px] rounded-md border border-[#DFE0E3] bg-white px-1 py-1 text-[13px]"
+          cautare={false}
+          className="w-[84px] rounded-md border border-[#DFE0E3] bg-white px-2 py-1 text-[13px]"
         >
           {ani.sort((a, b) => a - b).map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
+        </Alegere>
         <button type="button" onClick={() => muta(1)} aria-label="Luna următoare" className="rounded-md px-2 py-1 hover:bg-[#F0F0F2]">›</button>
       </div>
       <div className="grid grid-cols-7 gap-0.5 text-center">
@@ -249,7 +281,7 @@ export default function DataInput({
               aria-label={`${zi} ${LUNI[vedere.luna - 1]} ${vedere.an}`}
               aria-pressed={esteSel}
               data-zi={iso}
-              className={`h-8 rounded-md text-[13px] ${esteSel ? 'bg-[#26282D] text-white' : 'hover:bg-[#F0F0F2]'} ${esteAzi && !esteSel ? 'ring-1 ring-inset ring-[#876B44]' : ''} ${inafara ? 'cursor-not-allowed text-[#A0A3AA] hover:bg-transparent' : ''}`}
+              className={`${tactil ? 'h-10 text-[15px]' : 'h-8 text-[13px]'} rounded-md ${esteSel ? 'bg-[#26282D] text-white' : 'hover:bg-[#F0F0F2]'} ${esteAzi && !esteSel ? 'ring-1 ring-inset ring-[#876B44]' : ''} ${inafara ? 'cursor-not-allowed text-[#A0A3AA] hover:bg-transparent' : ''}`}
             >
               {zi}
             </button>
@@ -257,16 +289,17 @@ export default function DataInput({
         })}
       </div>
       <div className="mt-2 flex items-center justify-between border-t border-[#EEEFF1] pt-2">
-        <button
-          type="button"
-          disabled={(minIso && azi < minIso) || (maxIso && azi > maxIso)}
-          onClick={() => alege(azi)}
-          className="rounded-md px-2 py-1 text-[#26282D] hover:bg-[#F0F0F2] disabled:cursor-not-allowed disabled:text-[#A0A3AA]"
-        >
-          Azi
-        </button>
+        {tactil ? (
+          <button
+            type="button"
+            onClick={() => { setTastatura(true); setDeschis(false); setTimeout(() => { inputRef.current?.focus(); inputRef.current?.select() }, 0) }}
+            className="min-h-[40px] rounded-md px-2 font-semibold text-[#876B44] hover:bg-[#F0F0F2]"
+          >
+            Scriu data cu tastatura
+          </button>
+        ) : <span />}
         {!required && (
-          <button type="button" onClick={() => { setText(''); setDeschis(false); if (ultimul.current !== '') emite(''); onCommit?.(''); inputRef.current?.focus() }} className="rounded-md px-2 py-1 text-[#6B6E75] hover:bg-[#F0F0F2]">
+          <button type="button" onClick={() => { setText(''); setDeschis(false); if (ultimul.current !== '') emite(''); onCommit?.(''); if (!faraTastatura) inputRef.current?.focus() }} className={`rounded-md px-2 text-[#B42318] hover:bg-[#F0F0F2] ${tactil ? 'min-h-[40px]' : 'py-1'}`}>
             Șterge data
           </button>
         )}
@@ -281,7 +314,9 @@ export default function DataInput({
       <input
         ref={inputRef}
         type="text"
-        inputMode="numeric"
+        inputMode={faraTastatura ? 'none' : 'numeric'}
+        readOnly={faraTastatura}
+        onClick={() => { if (faraTastatura && !deschis) deschide() }}
         autoComplete="off"
         maxLength={10}
         id={id}
@@ -299,7 +334,7 @@ export default function DataInput({
         onBlur={laBlur}
         onFocus={onFocus}
         onKeyDown={laTasta}
-        className={`${clsCamp} w-full pr-9 ${arataMesaj ? '!border-[#C4352B]' : ''}`}
+        className={`${clsCamp} w-full pr-9 ${faraTastatura ? 'cursor-pointer' : ''} ${arataMesaj ? '!border-[#C4352B]' : ''}`}
         {...rest}
       />
       <button
@@ -308,7 +343,7 @@ export default function DataInput({
         tabIndex={-1}
         aria-label="Deschide calendarul"
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => { if (deschis) setDeschis(false); else { inputRef.current?.focus(); deschide() } }}
+        onClick={() => { if (deschis) setDeschis(false); else { if (!faraTastatura) inputRef.current?.focus(); deschide() } }}
         className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#6B6E75] hover:bg-[#F0F0F2] hover:text-[#26282D] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Pictograma />

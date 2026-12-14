@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
 import { inputCls, mesajEroare } from '../../lib/taskuri/ui'
+import Alegere from '@shared/Alegere'
 
 // Checklistul master: secțiuni și itemi, complet editabile. Modificările nu schimbă taskurile deja create.
 export default function ChecklistAdmin({ ctx }) {
@@ -97,12 +98,12 @@ export default function ChecklistAdmin({ ctx }) {
                         else e.target.value = it.titlu
                       }}
                     />
-                    <select className="w-28 rounded border border-slate-200 bg-white px-1 py-1 text-xs text-slate-500" value="" onChange={(e) => e.target.value && mutaInSectiune(it, e.target.value)} aria-label="Mută în altă secțiune">
+                    <Alegere className="w-28 rounded border border-slate-200 bg-white px-1 py-1 text-xs text-slate-500" value="" onChange={(e) => e.target.value && mutaInSectiune(it, e.target.value)} aria-label="Mută în altă secțiune">
                       <option value="">Mută în…</option>
                       {ctx.sectiuni.filter((x) => x.id !== s.id).map((x) => (
                         <option key={x.id} value={x.id}>{x.nume}</option>
                       ))}
-                    </select>
+                    </Alegere>
                     <button type="button" className={butonMic} disabled={ii === 0} onClick={() => muta('tsk_checklist_itemi', itemi, it.id, -1)} title="Mută sus"><ArrowUp size={14} /></button>
                     <button type="button" className={butonMic} disabled={ii === itemi.length - 1} onClick={() => muta('tsk_checklist_itemi', itemi, it.id, 1)} title="Mută jos"><ArrowDown size={14} /></button>
                     <button type="button" className={`${butonMic} hover:!text-rose-600`} onClick={() => window.confirm(`Ștergi „${it.titlu}"?`) && ruleaza(supabase.from('tsk_checklist_itemi').delete().eq('id', it.id), 'Nu am putut șterge.')} title="Șterge"><Trash2 size={14} /></button>

@@ -5,6 +5,7 @@ import { esteStaff } from '../lib/roluri'
 import { mesajEroare } from '../lib/util'
 import { btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 import { Card, Eroare, Info, Titlu } from './comun'
+import Alegere from '@shared/Alegere'
 
 const GOL = { denumire: '', tip: 'institutie', email: '', telefon: '', adresa: '', observatii: '', activ: true }
 const LIMITA = 50
@@ -86,10 +87,10 @@ export default function Contacte({ role }) {
               </div>
               <div>
                 <label className={labelCls}>Tip</label>
-                <select className={inputCls} value={form.tip} onChange={(e) => setForm({ ...form, tip: e.target.value })}>
+                <Alegere className={inputCls} value={form.tip} onChange={(e) => setForm({ ...form, tip: e.target.value })}>
                   <option value="institutie">Instituție</option>
                   <option value="persoana">Persoană</option>
-                </select>
+                </Alegere>
               </div>
               <div>
                 <label className={labelCls}>Telefon</label>

@@ -7,6 +7,7 @@ import { inputCls, labelCls, btnGhost, btnPrimary, btnDanger } from '../lib/ui'
 import { usePostevConfig } from '../lib/usePostevConfig'
 import PostevCard from './PostevCard'
 import PostevForm from './PostevForm'
+import Alegere from '@shared/Alegere'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -92,31 +93,31 @@ export default function PostevAdmin({ angajat, role }) {
       <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-5">
         <div>
           <label className={labelCls}>Stare</label>
-          <select className={inputCls} value={filtruStare} onChange={(e) => setFiltruStare(e.target.value)}>
+          <Alegere className={inputCls} value={filtruStare} onChange={(e) => setFiltruStare(e.target.value)}>
             <option value="">Toate</option>
             {Object.entries(STARI).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className={labelCls}>Tip</label>
-          <select className={inputCls} value={filtruTip} onChange={(e) => setFiltruTip(e.target.value)}>
+          <Alegere className={inputCls} value={filtruTip} onChange={(e) => setFiltruTip(e.target.value)}>
             <option value="">Toate</option>
             {cfg.tipuri.map((t) => <option key={t.cod} value={t.cod}>{t.nume}</option>)}
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className={labelCls}>An</label>
-          <select className={inputCls} value={filtruAn} onChange={(e) => setFiltruAn(e.target.value)}>
+          <Alegere className={inputCls} value={filtruAn} onChange={(e) => setFiltruAn(e.target.value)}>
             <option value="">Toți</option>
             {ani.map((a) => <option key={a} value={a}>{a}</option>)}
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className={labelCls}>Luna</label>
-          <select className={inputCls} value={filtruLuna} onChange={(e) => setFiltruLuna(e.target.value)}>
+          <Alegere className={inputCls} value={filtruLuna} onChange={(e) => setFiltruLuna(e.target.value)}>
             <option value="">Toate</option>
             {LUNI.map((l, i) => <option key={l} value={i + 1}>{l}</option>)}
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className={labelCls}>Caută</label>

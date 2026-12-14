@@ -3,6 +3,7 @@ import { Pencil, Trash2, Plus, Save, X as XIcon, Upload, Settings } from 'lucide
 import { supabase } from '../supabaseClient'
 import ImportExcelModal from './ImportExcelModal'
 import ListEditorModal from './ListEditorModal'
+import Alegere from '@shared/Alegere'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -125,7 +126,7 @@ export default function CatalogTab() {
       <form onSubmit={handleSubmit} className="mb-6 grid grid-cols-1 gap-4 rounded-xl bg-white p-5 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm text-slate-600">Gestiune</label>
-          <select
+          <Alegere
             value={form.gestiune_id}
             onChange={(e) => setForm({ ...form, gestiune_id: e.target.value })}
             className="mb-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
@@ -134,7 +135,7 @@ export default function CatalogTab() {
             {gestiuni.map((g) => (
               <option key={g.id} value={g.id}>{g.name}</option>
             ))}
-          </select>
+          </Alegere>
           <div className="flex gap-1.5">
             <input
               value={gestiuneNoua}
@@ -218,7 +219,7 @@ export default function CatalogTab() {
           placeholder="Caută după denumire sau cod..."
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent sm:w-80"
         />
-        <select
+        <Alegere
           value={filtruGestiune}
           onChange={(e) => setFiltruGestiune(e.target.value)}
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
@@ -227,7 +228,7 @@ export default function CatalogTab() {
           {gestiuni.map((g) => (
             <option key={g.id} value={g.id}>{g.name}</option>
           ))}
-        </select>
+        </Alegere>
       </div>
 
       {loading ? (

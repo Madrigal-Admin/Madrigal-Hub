@@ -6,6 +6,7 @@ import { parseBani, parseCantitate, formatBani, baniInText, formatCantitate, val
 import { azi, listaValida, eroareBaza } from '../lib/util'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
 import { Titlu } from './comun'
+import Alegere from '@shared/Alegere'
 
 let cheie = 0
 const linieGoala = () => ({
@@ -212,9 +213,9 @@ export default function ReferatForm({ role, angajat, comune, referatId, onSaved,
           {admin && !editare && (
             <div>
               <label className={labelCls}>Autor (în numele cui se face)</label>
-              <select className={inputCls} value={autorId} onChange={(e) => setAutorId(e.target.value)}>
+              <Alegere className={inputCls} value={autorId} onChange={(e) => setAutorId(e.target.value)}>
                 {angajati.map((a) => <option key={a.id} value={a.id}>{a.nume_complet}</option>)}
-              </select>
+              </Alegere>
             </div>
           )}
         </div>
@@ -247,12 +248,12 @@ export default function ReferatForm({ role, angajat, comune, referatId, onSaved,
               </div>
               <div className="sm:col-span-2">
                 <label className={labelCls}>U.M. *</label>
-                <select className={inputCls} value={l.um} disabled={!!l.lista_id} onChange={(e) => upd(l.key, 'um', e.target.value)}>
+                <Alegere className={inputCls} value={l.um} disabled={!!l.lista_id} onChange={(e) => upd(l.key, 'um', e.target.value)}>
                   <option value="">—</option>
                   {[...comune.um.filter((u) => u.activ).map((u) => u.denumire), ...(l.um && !comune.um.some((u) => u.activ && u.denumire === l.um) ? [l.um] : [])].map((u) => (
                     <option key={u} value={u}>{u}</option>
                   ))}
-                </select>
+                </Alegere>
               </div>
               <div className="sm:col-span-2">
                 <label className={labelCls}>Cantitate *</label>
@@ -277,12 +278,12 @@ export default function ReferatForm({ role, angajat, comune, referatId, onSaved,
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setLinii((ls) => [...ls, linieGoala()])} className={btnGhost}><Plus size={14} /> Linie manuală</button>
           <span className="text-xs text-slate-400">sau din listă:</span>
-          <select className={`${inputCls} max-w-xs`} value={alegeLista} onChange={(e) => setAlegeLista(e.target.value)}>
+          <Alegere className={`${inputCls} max-w-xs`} value={alegeLista} onChange={(e) => setAlegeLista(e.target.value)}>
             <option value="">— alege din lista prestabilită —</option>
             {elementeDisponibile.map((e) => (
               <option key={e.id} value={e.id}>{e.denumire} · {formatBani(e.pret_bani)} lei / {e.um}{e.mod_pret === 'plafon' ? ' (plafon)' : ''}</option>
             ))}
-          </select>
+          </Alegere>
           <button type="button" disabled={!alegeLista} onClick={adaugaDinLista} className={btnGhost}>Adaugă</button>
         </div>
         <p className="text-right text-sm text-slate-600">

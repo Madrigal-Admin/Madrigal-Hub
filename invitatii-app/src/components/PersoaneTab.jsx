@@ -6,6 +6,8 @@ import { fetchAll } from '../lib/fetchAll'
 import { useCategorii } from '../lib/useCategorii'
 import { numeComplet } from '../lib/format'
 import { PageHeader } from './ui'
+import Alegere from '@shared/Alegere'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -163,7 +165,7 @@ export default function PersoaneTab() {
         </div>
         <div>
           <label className="block text-sm text-slate-600 mb-1">Domnul / Doamna</label>
-          <select
+          <Alegere
             value={form.titlu}
             onChange={(e) => setForm({ ...form, titlu: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent bg-white"
@@ -171,7 +173,7 @@ export default function PersoaneTab() {
             <option value="">— Alege —</option>
             <option value="domnul">Domnul</option>
             <option value="doamna">Doamna</option>
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className="block text-sm text-slate-600 mb-1">Email</label>
@@ -185,7 +187,7 @@ export default function PersoaneTab() {
         </div>
         <div>
           <label className="block text-sm text-slate-600 mb-1">Categorie</label>
-          <select
+          <Alegere
             value={form.categorie}
             onChange={(e) => setForm({ ...form, categorie: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent bg-white"
@@ -199,7 +201,7 @@ export default function PersoaneTab() {
             {form.categorie && !categoriiActive.some((c) => c.nume === form.categorie) && (
               <option value={form.categorie}>{form.categorie} (arhivată)</option>
             )}
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className="block text-sm text-slate-600 mb-1">Instituție</label>
@@ -257,7 +259,7 @@ export default function PersoaneTab() {
           placeholder="Caută după nume, email, instituție..."
           className="w-full sm:w-80 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
         />
-        <select
+        <Alegere
           value={filtruCategorie}
           onChange={(e) => setFiltruCategorie(e.target.value)}
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
@@ -269,7 +271,7 @@ export default function PersoaneTab() {
               {c.arhivata ? ' (arhivată)' : ''}
             </option>
           ))}
-        </select>
+        </Alegere>
       </div>
 
       {loading ? (
@@ -378,6 +380,7 @@ function IstoricModal({ persoana, onClose }) {
 
   return (
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
+      <InchideLaInapoi onInchide={onClose} />
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <div className="mb-1 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-slate-800">
@@ -549,6 +552,7 @@ function ImportCsvModal({ categoriiActive, onClose, onImported }) {
 
   return (
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
+      <InchideLaInapoi onInchide={onClose} />
       <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-slate-800">Importă persoane din CSV</h3>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Plus, Trash2, Send, Download } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { downloadReferatDocx } from '../lib/generateReferatDocx'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -177,6 +178,7 @@ function CerereForm({ angajat, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
+      <InchideLaInapoi onInchide={onClose} />
       <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
         <h3 className="mb-1 text-lg font-semibold text-slate-800">Cerere eliberare din magazie</h3>
         <p className="mb-4 text-xs text-slate-400">

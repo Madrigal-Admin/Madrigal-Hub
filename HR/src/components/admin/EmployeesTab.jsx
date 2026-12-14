@@ -5,6 +5,8 @@ import { getHrProfil, getContracte, getContractPrincipal, etichetaContract } fro
 import { calculateVechime } from '../../lib/vechimeCalculations'
 import DataInput from '@shared/DataInput'
 import { aziIso } from '@shared/dataLocala'
+import Alegere from '@shared/Alegere'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -552,6 +554,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
 
   return (
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
+      <InchideLaInapoi onInchide={onClose} />
       <div className="w-full max-w-3xl rounded-2xl bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-100 p-6 pb-4">
           <h3 className="font-display text-lg font-semibold text-ink">Date HR — {angajat.nume_complet}</h3>
@@ -630,26 +633,26 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block text-xs font-medium text-slate-600">Departament (acest contract)</label>
-                      <select value={cf.departament_id || ''} onChange={(e) => updC('departament_id', e.target.value)}
+                      <Alegere value={cf.departament_id || ''} onChange={(e) => updC('departament_id', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring">
                         <option value="">— Alege —</option>
                         {(departments || []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                      </select>
+                      </Alegere>
                     </div>
                     <div>
                       <label className="mb-1 block text-xs font-medium text-slate-600">Funcție (acest contract)</label>
-                      <select value={cf.functie_id || ''} onChange={(e) => updC('functie_id', e.target.value)}
+                      <Alegere value={cf.functie_id || ''} onChange={(e) => updC('functie_id', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring">
                         <option value="">— Alege —</option>
                         {(positions || []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                      </select>
+                      </Alegere>
                     </div>
                   </div>
                 )}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-600">Tip contract</label>
-                    <select
+                    <Alegere
                       value={cf.tip_contract}
                       onChange={(e) => updC('tip_contract', e.target.value)}
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring"
@@ -658,7 +661,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                       <option value="determinat">CIM Determinat</option>
                       <option value="nedeterminat">CIM Nedeterminat</option>
                       <option value="colaborator">Colaborator</option>
-                    </select>
+                    </Alegere>
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-600">Numărul contractului</label>
@@ -694,7 +697,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                       <label className="mb-1 block text-xs font-medium text-slate-600">
                         Calitate <span className="text-rose-500">*</span>
                       </label>
-                      <select
+                      <Alegere
                         value={cf.calitate_contract || ''}
                         onChange={(e) => updC('calitate_contract', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring"
@@ -702,7 +705,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                         <option value="">— Alege —</option>
                         <option value="prestator">Prestator</option>
                         <option value="cedent">Cedent</option>
-                      </select>
+                      </Alegere>
                     </div>
                   )}
                   {cf.tip_contract === 'colaborator' && (
@@ -741,7 +744,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-600">Atribuție</label>
-                    <select
+                    <Alegere
                       value={cf.atributie_id}
                       onChange={(e) => updC('atributie_id', e.target.value)}
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring"
@@ -750,11 +753,11 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                       {attributions.map((a) => (
                         <option key={a.id} value={a.id}>{a.name}</option>
                       ))}
-                    </select>
+                    </Alegere>
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-600">Normă de lucru</label>
-                    <select
+                    <Alegere
                       value={cf.norma_ore}
                       onChange={(e) => updC('norma_ore', e.target.value)}
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring"
@@ -763,7 +766,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                       {[2, 4, 6, 8].map((h) => (
                         <option key={h} value={h}>{h}h</option>
                       ))}
-                    </select>
+                    </Alegere>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -787,7 +790,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-600">Fișa postului</label>
-                    <select
+                    <Alegere
                       value={cf.are_fisa_postului}
                       onChange={(e) => updC('are_fisa_postului', e.target.value)}
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring"
@@ -795,11 +798,11 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                       <option value="">— Alege —</option>
                       <option value="da">Da</option>
                       <option value="nu">Nu</option>
-                    </select>
+                    </Alegere>
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-600">Funcția de bază</label>
-                    <select
+                    <Alegere
                       value={cf.functie_de_baza}
                       onChange={(e) => updC('functie_de_baza', e.target.value)}
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring"
@@ -807,7 +810,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                       <option value="">— Alege —</option>
                       <option value="da">Da</option>
                       <option value="nu">Nu</option>
-                    </select>
+                    </Alegere>
                   </div>
                 </div>
               </div>
@@ -818,12 +821,12 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-600">Sex</label>
-                    <select value={form.sex || ''} onChange={(e) => upd('sex', e.target.value)}
+                    <Alegere value={form.sex || ''} onChange={(e) => upd('sex', e.target.value)}
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring">
                       <option value="">— Alege —</option>
                       <option value="F">Feminin</option>
                       <option value="M">Masculin</option>
-                    </select>
+                    </Alegere>
                   </div>
                   <div className="sm:col-span-2">
                     <label className="mb-1 block text-xs font-medium text-slate-600">Adresă</label>
@@ -1295,7 +1298,7 @@ function ActeAditionale({ angajat, profil, contracte, etichetaDraft, attribution
           {salvate.length > 1 && (
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-600">La ce contract se aplică (pentru câmpurile de contract)</label>
-              <select
+              <Alegere
                 value={contractAles}
                 onChange={(e) => { setContractAles(e.target.value); setValoriNoi({}); setSelectate({}) }}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus-ring"
@@ -1303,7 +1306,7 @@ function ActeAditionale({ angajat, profil, contracte, etichetaDraft, attribution
                 {salvate.map((c) => (
                   <option key={c.id} value={c.id}>{etichetaDraft(c, contracte.indexOf(c))}</option>
                 ))}
-              </select>
+              </Alegere>
             </div>
           )}
 
@@ -1327,7 +1330,7 @@ function ActeAditionale({ angajat, profil, contracte, etichetaDraft, attribution
                     {c.label} <span className="text-slate-400">(actual: {formatValoare(c.key, valoareActuala(c.key), attributions)})</span>
                   </label>
                   {c.type === 'select' && (
-                    <select
+                    <Alegere
                       value={valoriNoi[c.key] ?? ''}
                       onChange={(e) => setValoriNoi((v) => ({ ...v, [c.key]: e.target.value }))}
                       className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs focus-ring"
@@ -1336,10 +1339,10 @@ function ActeAditionale({ angajat, profil, contracte, etichetaDraft, attribution
                       {c.options.map((o) => (
                         <option key={o.value} value={o.value}>{o.label}</option>
                       ))}
-                    </select>
+                    </Alegere>
                   )}
                   {c.type === 'attributie' && (
-                    <select
+                    <Alegere
                       value={valoriNoi[c.key] ?? ''}
                       onChange={(e) => setValoriNoi((v) => ({ ...v, [c.key]: e.target.value }))}
                       className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs focus-ring"
@@ -1348,10 +1351,10 @@ function ActeAditionale({ angajat, profil, contracte, etichetaDraft, attribution
                       {attributions.map((a) => (
                         <option key={a.id} value={a.id}>{a.name}</option>
                       ))}
-                    </select>
+                    </Alegere>
                   )}
                   {c.type === 'boolean' && (
-                    <select
+                    <Alegere
                       value={valoriNoi[c.key] === true || valoriNoi[c.key] === 'da' ? 'da' : valoriNoi[c.key] === false || valoriNoi[c.key] === 'nu' ? 'nu' : ''}
                       onChange={(e) => setValoriNoi((v) => ({ ...v, [c.key]: e.target.value }))}
                       className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs focus-ring"
@@ -1359,7 +1362,7 @@ function ActeAditionale({ angajat, profil, contracte, etichetaDraft, attribution
                       <option value="">— Alege —</option>
                       <option value="da">Da</option>
                       <option value="nu">Nu</option>
-                    </select>
+                    </Alegere>
                   )}
                   {c.key === 'data_final_contract' && (
                     <div className="mb-2">

@@ -7,6 +7,7 @@ import { btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 import { Card, Eroare, StareBadge, Titlu } from './comun'
 import { LocLiber, SerieChips } from './Serii'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 const PE_PAGINA = 25
 
@@ -113,30 +114,30 @@ export default function RegistruLista({ registru, role, comune, filtre, setFiltr
           </div>
           <div>
             <label className={labelCls} htmlFor="an">An</label>
-            <select id="an" className={inputCls} value={f.an} onChange={(e) => set('an', Number(e.target.value))}>
+            <Alegere id="an" className={inputCls} value={f.an} onChange={(e) => set('an', Number(e.target.value))}>
               {ani.map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls} htmlFor="status">Status</label>
-            <select id="status" className={inputCls} value={f.status} onChange={(e) => set('status', e.target.value)}>
+            <Alegere id="status" className={inputCls} value={f.status} onChange={(e) => set('status', e.target.value)}>
               <option value="">Toate</option>
               {[...FLUX[registru], 'liber', 'anulat'].map((s) => <option key={s} value={s}>{STATUSURI[s].label}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls} htmlFor="tip">Tip document</label>
-            <select id="tip" className={inputCls} value={f.tip} onChange={(e) => set('tip', e.target.value)}>
+            <Alegere id="tip" className={inputCls} value={f.tip} onChange={(e) => set('tip', e.target.value)}>
               <option value="">Toate</option>
               {comune.tipuri.map((t) => <option key={t.id} value={t.id}>{t.denumire}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls} htmlFor="grup">Departament</label>
-            <select id="grup" className={inputCls} value={f.grup} onChange={(e) => set('grup', e.target.value)}>
+            <Alegere id="grup" className={inputCls} value={f.grup} onChange={(e) => set('grup', e.target.value)}>
               <option value="">Toate</option>
               {comune.grupuri.map((g) => <option key={g.id} value={g.id}>{g.nume}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls} htmlFor="de">De la data</label>

@@ -8,6 +8,7 @@ import { inputCls, btnPrimary } from '../lib/ui'
 import { StareBadge, Titlu } from './comun'
 import ReferatForm from './ReferatForm'
 import ReferatDetaliu from './ReferatDetaliu'
+import Alegere from '@shared/Alegere'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -93,19 +94,19 @@ function Lista({ admin, onNou, onDeschide }) {
 
       <div className="grid gap-2.5 sm:grid-cols-4">
         <input className={inputCls} placeholder={admin ? 'Caută (cod, autor, motiv)…' : 'Caută…'} value={cauta} onChange={(e) => setCauta(e.target.value)} />
-        <select className={inputCls} value={stare} onChange={(e) => setStare(e.target.value)}>
+        <Alegere className={inputCls} value={stare} onChange={(e) => setStare(e.target.value)}>
           <option value="">Toate stările</option>
           {Object.entries(STARI_REFERAT).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-        </select>
-        <select className={inputCls} value={tip} onChange={(e) => setTip(e.target.value)}>
+        </Alegere>
+        <Alegere className={inputCls} value={tip} onChange={(e) => setTip(e.target.value)}>
           <option value="">Servicii și produse</option>
           <option value="servicii">Servicii</option>
           <option value="produse">Produse</option>
-        </select>
-        <select className={inputCls} value={an} onChange={(e) => setAn(e.target.value)}>
+        </Alegere>
+        <Alegere className={inputCls} value={an} onChange={(e) => setAn(e.target.value)}>
           <option value="">Toți anii</option>
           {ani.map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
+        </Alegere>
       </div>
 
       {rows === null && <p className="text-sm text-slate-500">Se încarcă…</p>}

@@ -4,6 +4,7 @@ import { supabase } from '../../supabaseClient'
 import { inputCls, mesajEroare } from '../../lib/taskuri/ui'
 import AngajatiPicker from './AngajatiPicker'
 import { Modal, Gol } from './Mici'
+import Alegere from '@shared/Alegere'
 
 const TIPURI = [
   ['lista', 'Listă (o alegere)'],
@@ -134,9 +135,9 @@ function CampuriCategorie({ ctx, categorie, ruleaza }) {
         </div>
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-600">Tip</label>
-          <select className={inputCls} value={nou.tip} onChange={(e) => setNou({ ...nou, tip: e.target.value })}>
+          <Alegere className={inputCls} value={nou.tip} onChange={(e) => setNou({ ...nou, tip: e.target.value })}>
             {TIPURI.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
+          </Alegere>
         </div>
         <label className="flex min-h-[40px] items-center gap-1.5 text-sm text-slate-700">
           <input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={nou.obligatoriu} onChange={(e) => setNou({ ...nou, obligatoriu: e.target.checked })} /> Obligatoriu

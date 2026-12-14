@@ -5,6 +5,7 @@ import { actualizeaza, optiuniResponsabil, poateEditaInLista, poateSterge, sterg
 import TagPicker, { normalizeazaTag } from './TagPicker'
 import DataInput from '@shared/DataInput'
 import { propune } from '../../lib/taskuri/undo'
+import Alegere from '@shared/Alegere'
 
 const camp = 'rounded-md border border-white/40 bg-white px-2 py-1 text-xs text-[#26282D] focus:outline-none'
 
@@ -98,29 +99,29 @@ export default function BaraEditareMasa({ taskuri, ctx, onGata }) {
     <div className="flex flex-wrap items-center gap-2 bg-[#26282D] px-4 py-2 text-xs font-semibold text-white sm:px-5">
       <span>{taskuri.length} {taskuri.length === 1 ? 'selectat' : 'selectate'}</span>
       <label className="flex items-center gap-1.5">Modifică
-        <select className={camp} value={camp_} onChange={(e) => schimbaCamp(e.target.value)} aria-label="Câmp de modificat">
+        <Alegere className={camp} value={camp_} onChange={(e) => schimbaCamp(e.target.value)} aria-label="Câmp de modificat">
           <option value="status">Status</option>
           <option value="responsabil">Responsabil</option>
           <option value="termen">Termen</option>
           <option value="tag">Tag</option>
           <option value="prioritate">Prioritate</option>
-        </select>
+        </Alegere>
       </label>
       {camp_ === 'status' && (
-        <select className={camp} value={valoare} onChange={(e) => setValoare(e.target.value)} aria-label="Status nou">
+        <Alegere className={camp} value={valoare} onChange={(e) => setValoare(e.target.value)} aria-label="Status nou">
           {STATUSURI.map((s) => <option key={s.cod} value={s.cod}>{s.nume}</option>)}
-        </select>
+        </Alegere>
       )}
       {camp_ === 'prioritate' && (
-        <select className={camp} value={valoare} onChange={(e) => setValoare(e.target.value)} aria-label="Prioritate nouă">
+        <Alegere className={camp} value={valoare} onChange={(e) => setValoare(e.target.value)} aria-label="Prioritate nouă">
           {PRIORITATI.map((p) => <option key={p.cod} value={p.cod}>{p.nume}</option>)}
-        </select>
+        </Alegere>
       )}
       {camp_ === 'responsabil' && (
-        <select className={camp} value={valoare} onChange={(e) => setValoare(e.target.value)} aria-label="Responsabil nou">
+        <Alegere className={camp} value={valoare} onChange={(e) => setValoare(e.target.value)} aria-label="Responsabil nou">
           <option value="">— fără responsabil —</option>
           {optResp.map((a) => <option key={a.id} value={a.id}>{a.nume_complet}</option>)}
-        </select>
+        </Alegere>
       )}
       {camp_ === 'termen' && <DataInput className={camp} value={valoare} onChange={(e) => setValoare(e.target.value)} aria-label="Termen nou (gol = fără termen)" />}
       {camp_ === 'tag' && (

@@ -8,6 +8,7 @@ import BaraFiltre, { SubsolFiltre } from './BaraFiltre'
 import { aplicaFiltre, filtreExport, useFiltre } from '../../lib/taskuri/filtre'
 import { GRUPE, esteDeschis, grupa } from '../home/date'
 import { esteIntarziat, formatData, inputCls } from '../../lib/taskuri/ui'
+import Alegere from '@shared/Alegere'
 
 
 const INCHISE = 'Terminate și anulate'
@@ -106,10 +107,10 @@ export default function PrivireGenerala({ ctx, onClose }) {
         <section aria-label="Evenimente" className="rounded-[10px] border border-[#E5E6E8] bg-white px-5 py-[18px]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-[15px] font-extrabold text-[#26282D]">{arataToate ? 'Evenimente' : 'Evenimente în organizare și deschise'}</h2>
-            <select className={`${inputCls} !w-auto`} value={arataToate ? 'toate' : 'active'} onChange={(e) => setArataToate(e.target.value === 'toate')} aria-label="Evenimente afișate">
+            <Alegere className={`${inputCls} !w-auto`} value={arataToate ? 'toate' : 'active'} onChange={(e) => setArataToate(e.target.value === 'toate')} aria-label="Evenimente afișate">
               <option value="active">Doar active</option>
               <option value="toate">Toate (fără cele anulate)</option>
-            </select>
+            </Alegere>
           </div>
           {evenimente.length === 0 ? (
             <p className="py-6 text-center text-sm text-[#6B6E75]">Niciun eveniment.</p>
@@ -156,9 +157,9 @@ export default function PrivireGenerala({ ctx, onClose }) {
             </div>
             <div className="border-t border-[#E5E6E8] px-5 py-3"><BaraFiltre f={f} baza={filtrate} ctx={ctx} /></div>
             <div className="flex flex-wrap gap-2.5 border-t border-[#E5E6E8] bg-[#F8F8F9] px-5 py-3">
-              <Eticheta label="Grup"><select className={inputCls} value={fGrup} onChange={(e) => setFGrup(e.target.value)}><option value="">Toate</option>{optiuni.grupuri.map((g) => <option key={g}>{g}</option>)}</select></Eticheta>
-              <Eticheta label="Eveniment"><select className={inputCls} value={fEv} onChange={(e) => setFEv(e.target.value)}><option value="">Toate</option>{optiuni.evenimente.map((g) => <option key={g}>{g}</option>)}</select></Eticheta>
-              <Eticheta label="Responsabil"><select className={inputCls} value={fResp} onChange={(e) => setFResp(e.target.value)}><option value="">Toți</option>{optiuni.responsabili.map((g) => <option key={g}>{g}</option>)}</select></Eticheta>
+              <Eticheta label="Grup"><Alegere className={inputCls} value={fGrup} onChange={(e) => setFGrup(e.target.value)}><option value="">Toate</option>{optiuni.grupuri.map((g) => <option key={g}>{g}</option>)}</Alegere></Eticheta>
+              <Eticheta label="Eveniment"><Alegere className={inputCls} value={fEv} onChange={(e) => setFEv(e.target.value)}><option value="">Toate</option>{optiuni.evenimente.map((g) => <option key={g}>{g}</option>)}</Alegere></Eticheta>
+              <Eticheta label="Responsabil"><Alegere className={inputCls} value={fResp} onChange={(e) => setFResp(e.target.value)}><option value="">Toți</option>{optiuni.responsabili.map((g) => <option key={g}>{g}</option>)}</Alegere></Eticheta>
             </div>
             {vizibile.length === 0 ? (
               <p className="border-t border-[#E5E6E8] px-5 py-7 text-center text-sm text-[#6B6E75]">Niciun task pentru filtrele alese.</p>

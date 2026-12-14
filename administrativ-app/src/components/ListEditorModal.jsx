@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Trash2, Plus, X as XIcon } from 'lucide-react'
 import { supabase } from '../supabaseClient'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 /**
  * Modal generic pentru gestionarea unei liste simple (id, name) —
@@ -39,6 +40,7 @@ export default function ListEditorModal({ title, table, items, onClose, onChange
 
   return (
     <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
+      <InchideLaInapoi onInchide={onClose} />
       <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-slate-800">Gestionează: {title}</h3>

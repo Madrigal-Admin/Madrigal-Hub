@@ -5,6 +5,7 @@ import { formatDataOra } from '../lib/luni'
 import { MARKERI_DE_BAZA, arrayBufferToBase64, citesteMarkeri, verificaMarkeri } from '../lib/sablon'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
 import StructuraPostev from './StructuraPostev'
+import Alegere from '@shared/Alegere'
 
 const TIPURI = [
   { v: 'text', l: 'Text scurt' },
@@ -302,9 +303,9 @@ function Campuri() {
           </div>
           <div>
             <label className={labelCls}>Tip</label>
-            <select className={inputCls} value={form.tip} onChange={(e) => setForm({ ...form, tip: e.target.value })}>
+            <Alegere className={inputCls} value={form.tip} onChange={(e) => setForm({ ...form, tip: e.target.value })}>
               {TIPURI.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls}>Marker în șablonul Word (opțional, fără acolade)</label>

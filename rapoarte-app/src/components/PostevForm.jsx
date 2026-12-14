@@ -7,6 +7,7 @@ import {
   IMPLICARI, normalizeaza, campuriVizibile, valideaza, curataLocalitati, totalEvenimente,
 } from '../lib/postev'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 const contactGol = () => ({ institutie: '', persoana: '', telefon: '', email: '' })
 
@@ -154,12 +155,12 @@ export default function PostevForm({ eveniment, raport, cfg, angajatCurent, onSa
 
         <div>
           <label className={labelCls}>Responsabil de eveniment *</label>
-          <select className={inputCls} value={f.responsabil_angajat_id} onChange={(e) => set('responsabil_angajat_id', e.target.value)}>
+          <Alegere className={inputCls} value={f.responsabil_angajat_id} onChange={(e) => set('responsabil_angajat_id', e.target.value)}>
             <option value="">— Alege —</option>
             {cfg.angajati.filter((a) => a.activ || a.id === f.responsabil_angajat_id).map((a) => (
               <option key={a.id} value={a.id}>{a.nume_complet}</option>
             ))}
-          </select>
+          </Alegere>
         </div>
 
         <div>
@@ -261,10 +262,10 @@ export default function PostevForm({ eveniment, raport, cfg, angajatCurent, onSa
           )}
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="flex gap-2">
-              <select className={inputCls} value={angajatEchipa} onChange={(e) => setAngajatEchipa(e.target.value)}>
+              <Alegere className={inputCls} value={angajatEchipa} onChange={(e) => setAngajatEchipa(e.target.value)}>
                 <option value="">Angajat din Madrigal…</option>
                 {cfg.angajati.filter((a) => a.activ).map((a) => <option key={a.id} value={a.id}>{a.nume_complet}</option>)}
-              </select>
+              </Alegere>
               <button type="button" onClick={adaugaAngajat} disabled={!angajatEchipa} className={btnGhost}>Adaugă</button>
             </div>
             <div className="flex gap-2">
@@ -287,10 +288,10 @@ export default function PostevForm({ eveniment, raport, cfg, angajatCurent, onSa
 
         <div>
           <label className={labelCls}>Calitatea CNCM-MC în cadrul evenimentului *</label>
-          <select className={inputCls} value={f.implicare} onChange={(e) => set('implicare', e.target.value)}>
+          <Alegere className={inputCls} value={f.implicare} onChange={(e) => set('implicare', e.target.value)}>
             <option value="">— Alege —</option>
             {IMPLICARI.map((i) => <option key={i} value={i}>{i}</option>)}
-          </select>
+          </Alegere>
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { esteIntarziat } from '../../lib/taskuri/ui'
+import Alegere from '@shared/Alegere'
 
 // Grafice simple desenate direct în SVG/HTML (fără biblioteci), folosite de dashboardurile
 // „Evenimentele mele" și „Echipa mea".
@@ -237,11 +238,11 @@ export function TaskuriPeLuni({ titlu, taskuri, persoane, iv = null, ingust = fa
     <section className="min-w-0 rounded-[10px] border border-[#E5E6E8] bg-white p-4 sm:p-5" aria-label={titluAles}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-[13px] font-extrabold text-[#26282D]">{titluAles}</h3>
-        <select value={persoana} onChange={(e) => setPersoana(e.target.value)} aria-label="Filtru angajat"
+        <Alegere value={persoana} onChange={(e) => setPersoana(e.target.value)} aria-label="Filtru angajat"
           className="max-w-[170px] rounded-lg border border-[#E5E6E8] bg-white px-2 py-1.5 text-sm text-[#26282D]">
           <option value="">Toți angajații</option>
           {persoane.map((p) => <option key={p.id} value={p.id}>{p.nume}</option>)}
-        </select>
+        </Alegere>
       </div>
       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#6B6E75]">
         {LUNI_STATUS.map((l) => <span key={l.cod} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: l.culoare }} />{l.nume}</span>)}

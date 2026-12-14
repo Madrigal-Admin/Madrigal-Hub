@@ -4,6 +4,7 @@ import { supabase } from '../../supabaseClient'
 import { inputCls, mesajEroare } from '../../lib/taskuri/ui'
 import AngajatiPicker from './AngajatiPicker'
 import { Modal, Gol } from './Mici'
+import Alegere from '@shared/Alegere'
 
 const TIPURI = [
   ['lista', 'Listă (o alegere)'],
@@ -134,9 +135,9 @@ function CampuriCategorie({ ctx, categorie, ruleaza }) {
         </div>
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-600">Tip</label>
-          <select className={inputCls} value={nou.tip} onChange={(e) => setNou({ ...nou, tip: e.target.value })}>
+          <Alegere className={inputCls} value={nou.tip} onChange={(e) => setNou({ ...nou, tip: e.target.value })}>
             {TIPURI.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
+          </Alegere>
         </div>
         <label className="flex min-h-[40px] items-center gap-1.5 text-sm text-slate-700">
           <input type="checkbox" className="h-4 w-4 accent-[#26282D]" checked={nou.obligatoriu} onChange={(e) => setNou({ ...nou, obligatoriu: e.target.checked })} /> Obligatoriu
@@ -225,18 +226,18 @@ export default function StructuraTask({ ctx }) {
               <div className="mb-5 grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600">Departament destinatar *</label>
-                  <select className={inputCls} value={cat.grup_id || ''} onChange={(e) => ruleaza(supabase.from('tsk_categorii').update({ grup_id: e.target.value || null, responsabil_implicit_id: null }).eq('id', cat.id), 'Nu am putut salva.')}>
+                  <Alegere className={inputCls} value={cat.grup_id || ''} onChange={(e) => ruleaza(supabase.from('tsk_categorii').update({ grup_id: e.target.value || null, responsabil_implicit_id: null }).eq('id', cat.id), 'Nu am putut salva.')}>
                     <option value="">— alege departamentul —</option>
                     {grupuriActive.map((g) => <option key={g.id} value={g.id}>{g.nume}</option>)}
-                  </select>
+                  </Alegere>
                   <p className="mt-1 text-xs text-slate-400">Membrii departamentului (conturile din Hub cu acces la Taskuri) pot fi aleși ca responsabili. Departamentele se gestionează în tab-ul „Departamente”. Coordonatorul departamentului vede toate taskurile categoriei. Fără departament, categoria nu apare în „Task nou”.</p>
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600">Responsabil implicit (precompletat în formular)</label>
-                  <select className={inputCls} value={cat.responsabil_implicit_id || ''} disabled={!cat.grup_id} onChange={(e) => ruleaza(supabase.from('tsk_categorii').update({ responsabil_implicit_id: e.target.value || null }).eq('id', cat.id), 'Nu am putut salva.')}>
+                  <Alegere className={inputCls} value={cat.responsabil_implicit_id || ''} disabled={!cat.grup_id} onChange={(e) => ruleaza(supabase.from('tsk_categorii').update({ responsabil_implicit_id: e.target.value || null }).eq('id', cat.id), 'Nu am putut salva.')}>
                     <option value="">— fără implicit —</option>
                     {membriDept.map((id) => <option key={id} value={id}>{ctx.nume(id)}</option>)}
-                  </select>
+                  </Alegere>
                   {cat.grup_id && membriDept.length === 0 && <p className="mt-1 text-xs text-amber-700">Departamentul nu are încă membri cu acces la Taskuri.</p>}
                 </div>
               </div>

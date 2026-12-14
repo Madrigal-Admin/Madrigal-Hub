@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { PublicLayout } from './PublicLayout'
+import Alegere from '@shared/Alegere'
 
 const MAX_INVITATI = 2
 const FUNCTII = ['Corist', 'Organizare', 'Management']
@@ -87,7 +88,7 @@ export default function NominalizarePage() {
 
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-600">Eveniment</label>
-          <select
+          <Alegere
             value={evenimentId}
             onChange={(e) => setEvenimentId(e.target.value)}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
@@ -97,7 +98,7 @@ export default function NominalizarePage() {
                 {e.nume}
               </option>
             ))}
-          </select>
+          </Alegere>
         </div>
 
         <div>
@@ -111,7 +112,7 @@ export default function NominalizarePage() {
 
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-600">Rolul tău</label>
-          <select
+          <Alegere
             value={functie}
             onChange={(e) => setFunctie(e.target.value)}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
@@ -122,7 +123,7 @@ export default function NominalizarePage() {
                 {f}
               </option>
             ))}
-          </select>
+          </Alegere>
         </div>
 
         <div>

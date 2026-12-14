@@ -13,6 +13,8 @@ import DecalareTermene, { taskuriDecalabile } from './taskuri/DecalareTermene'
 import {
   IMPLICARE_CULORI, ZILE_SAPT, LUNI, formatData, ymd, formatOra, zileEveniment, culoareText, incarcaTot,
 } from '../lib/evenimente'
+import Alegere from '@shared/Alegere'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 const CULOARE_NECUNOSCUT = '#767A82'
 const ZILE_LUNGI = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă']
@@ -555,7 +557,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                           </div>
                           <div className="flex shrink-0 flex-col items-end gap-1">
                             {status && poateSchimbaStatus(e) ? (
-                              <select
+                              <Alegere
                                 value={e.status}
                                 onChange={(ev) => cereStatus(e, ev.target.value)}
                                 aria-label={`Status: ${e.nume}`}
@@ -564,7 +566,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
                                 style={{ backgroundColor: `${status.culoare}26`, color: culoareText(status.culoare) }}
                               >
                                 {statusuri.map((s) => <option key={s.cod} value={s.cod}>{s.nume}</option>)}
-                              </select>
+                              </Alegere>
                             ) : (
                               status && <Chip c={status.culoare}>{status.nume}</Chip>
                             )}
@@ -648,6 +650,7 @@ export default function CalendarView({ canManageCalendar, canSeeStatistici, meId
 
       {showStatistici && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-3 sm:p-6" onClick={() => setShowStatistici(false)}>
+          <InchideLaInapoi onInchide={() => setShowStatistici(false)} />
           <div role="dialog" aria-modal="true" aria-label="Statistici evenimente" className="max-h-[calc(100vh-1.5rem)] w-full max-w-6xl overflow-y-auto rounded-2xl bg-[#F8F8F9] shadow-xl sm:max-h-[calc(100vh-3rem)]" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-2xl border-b border-slate-200 bg-white px-5 py-3">
               <h2 className="text-lg font-semibold text-slate-800">Statistici evenimente</h2>

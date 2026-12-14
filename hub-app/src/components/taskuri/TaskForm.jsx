@@ -11,6 +11,7 @@ import { COD_EV, construiestePerechi, locatieEveniment, titluAuto, valideazaCamp
 import { numeAfisat } from '../../lib/taskuri/persoane'
 import DataInput from '@shared/DataInput'
 import { ChecklistNou } from './Checklist'
+import Alegere from '@shared/Alegere'
 
 const TITLU_PRIORITATE = { mica: 'Mică', medie: 'Medie', mare: 'Mare' }
 
@@ -334,10 +335,10 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
                 {responsabiliMedia.length === 0 ? (
                   <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Nu e setat niciun responsabil pentru această categorie. Adminul îl setează în Setări → Structură task.</p>
                 ) : (
-                  <select className={inputCls} value={f.responsabil[0] || ''} onChange={(e) => set('responsabil', e.target.value ? [e.target.value] : [])}>
+                  <Alegere className={inputCls} value={f.responsabil[0] || ''} onChange={(e) => set('responsabil', e.target.value ? [e.target.value] : [])}>
                     <option value="">— alege responsabilul —</option>
                     {responsabiliMedia.map((id) => <option key={id} value={id}>{ctx.nume(id)}</option>)}
-                  </select>
+                  </Alegere>
                 )}
               </div>
               {campTermen}
@@ -360,10 +361,10 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
               <div>
                 <label className={labelCls}>Responsabil</label>
-                <select className={inputCls} value={f.responsabil[0] || ''} onChange={(e) => set('responsabil', e.target.value ? [e.target.value] : [])}>
+                <Alegere className={inputCls} value={f.responsabil[0] || ''} onChange={(e) => set('responsabil', e.target.value ? [e.target.value] : [])}>
                   <option value="">— fără responsabil —</option>
                   {optiuniSelect.map((a) => <option key={a.id} value={a.id}>{a.nume}</option>)}
-                </select>
+                </Alegere>
               </div>
               {campTermen}
             </div>
@@ -387,10 +388,10 @@ export default function TaskForm({ ctx, evenimentImplicit, initial = null, onClo
                 ) : (
                   <div>
                     <label className={labelCls}>Departament {ctx.admin ? '(opțional)' : '*'}{grupDedus.ambiguu && !f.grupManual ? ' — responsabilul e în mai multe, alege unul' : ''}</label>
-                    <select className={inputCls} value={grupEfectiv} onChange={(e) => { setF((p) => ({ ...p, grup_id: e.target.value, grupManual: true })); if (e.target.value || ctx.admin) setSchimbaGrup(false) }}>
+                    <Alegere className={inputCls} value={grupEfectiv} onChange={(e) => { setF((p) => ({ ...p, grup_id: e.target.value, grupManual: true })); if (e.target.value || ctx.admin) setSchimbaGrup(false) }}>
                       <option value="">{ctx.admin ? '— fără departament —' : '— alege departamentul —'}</option>
                       {grupuriAlegere.map((g) => <option key={g.id} value={g.id}>{g.nume}</option>)}
-                    </select>
+                    </Alegere>
                   </div>
                 )}
               </div>

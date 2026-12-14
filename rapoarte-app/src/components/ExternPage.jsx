@@ -4,6 +4,7 @@ import { supabase } from '../supabaseClient'
 import { etichetaPerioada } from '../lib/luni'
 import { inputCls, labelCls, btnPrimary } from '../lib/ui'
 import CampuriExtra, { valideazaExtra } from './CampuriExtra'
+import Alegere from '@shared/Alegere'
 
 const MESAJE = {
   raspuns_gresit: 'Răspunsul la întrebarea de verificare nu este corect.',
@@ -130,32 +131,32 @@ export default function ExternPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className={labelCls}>Numele tău <span className="text-rose-500">*</span></label>
-                <select className={inputCls} value={persoanaId} onChange={(e) => setPersoanaId(e.target.value)}>
+                <Alegere className={inputCls} value={persoanaId} onChange={(e) => setPersoanaId(e.target.value)}>
                   <option value="">— Alege —</option>
                   {persoane.map((p) => <option key={p.id} value={p.id}>{p.nume}</option>)}
-                </select>
+                </Alegere>
               </div>
               <div>
                 <label className={labelCls}>Contract <span className="text-rose-500">*</span></label>
-                <select className={inputCls} value={contractId} onChange={(e) => setContractId(e.target.value)} disabled={!persoanaId}>
+                <Alegere className={inputCls} value={contractId} onChange={(e) => setContractId(e.target.value)} disabled={!persoanaId}>
                   <option value="">{persoanaId ? '— Alege —' : 'Alege întâi numele'}</option>
                   {contractePersoana.map((c) => (
                     <option key={c.contract_id} value={c.contract_id}>
                       {c.obiect}{c.numar_contract ? ` · nr. ${c.numar_contract}` : ''}
                     </option>
                   ))}
-                </select>
+                </Alegere>
               </div>
             </div>
 
             <div>
               <label className={labelCls}>Luna raportată <span className="text-rose-500">*</span></label>
-              <select className={inputCls} value={perioada} onChange={(e) => setPerioada(e.target.value)} disabled={!contractId}>
+              <Alegere className={inputCls} value={perioada} onChange={(e) => setPerioada(e.target.value)} disabled={!contractId}>
                 <option value="">{contractId ? '— Alege luna —' : 'Alege întâi contractul'}</option>
                 {perioade.map((p) => (
                   <option key={`${p.an}-${p.luna}`} value={`${p.an}-${p.luna}`}>{etichetaPerioada(p.luna, p.an)}</option>
                 ))}
-              </select>
+              </Alegere>
               {contractId && perioade.length === 0 && (
                 <p className="mt-1 text-xs text-slate-400">Nu ai nicio lună încheiată fără raport pentru acest contract.</p>
               )}

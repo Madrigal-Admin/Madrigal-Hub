@@ -4,6 +4,7 @@ import { supabase } from '../supabaseClient'
 import { etichetaPerioada } from '../lib/luni'
 import { inputCls, labelCls, btnPrimary, btnGhost } from '../lib/ui'
 import CampuriExtra, { valideazaExtra } from './CampuriExtra'
+import Alegere from '@shared/Alegere'
 
 const eticheteContract = (c) => c.obiect + (c.numar_contract ? ` · nr. ${c.numar_contract}` : '')
 
@@ -80,12 +81,12 @@ export default function RaportForm({ contracte, campuri, raport, onSaved, onCanc
           {contracte.length === 1 || editare ? (
             <input className={inputCls} disabled value={contractAles ? eticheteContract(contractAles) : ''} />
           ) : (
-            <select className={inputCls} value={contractId} onChange={(e) => setContractId(e.target.value)}>
+            <Alegere className={inputCls} value={contractId} onChange={(e) => setContractId(e.target.value)}>
               <option value="">— Alege —</option>
               {contracte.map((c) => (
                 <option key={c.id} value={c.id}>{eticheteContract(c)}</option>
               ))}
-            </select>
+            </Alegere>
           )}
         </div>
 
@@ -94,7 +95,7 @@ export default function RaportForm({ contracte, campuri, raport, onSaved, onCanc
           {editare ? (
             <input className={inputCls} disabled value={etichetaPerioada(raport.luna, raport.an)} />
           ) : (
-            <select
+            <Alegere
               className={inputCls}
               value={perioada}
               onChange={(e) => setPerioada(e.target.value)}
@@ -106,7 +107,7 @@ export default function RaportForm({ contracte, campuri, raport, onSaved, onCanc
                   {etichetaPerioada(p.luna, p.an)}
                 </option>
               ))}
-            </select>
+            </Alegere>
           )}
           {!editare && contractId && perioade.length === 0 && (
             <p className="mt-1 text-xs text-slate-400">Nu ai nicio lună încheiată fără raport pentru acest contract.</p>

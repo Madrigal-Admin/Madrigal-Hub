@@ -4,6 +4,7 @@ import { supabase } from '../supabaseClient'
 import { mesajEroare } from '../lib/util'
 import { btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 import { Eroare } from './comun'
+import Alegere from '@shared/Alegere'
 
 const curata = (t) => t.replace(/[,()*%\\:]/g, ' ').trim()
 
@@ -109,10 +110,10 @@ export function ContactPicker({ eticheta, valoare, onChange, poateAdauga }) {
             </div>
             <div>
               <label className={labelCls}>Tip</label>
-              <select className={inputCls} value={nou.tip} onChange={(e) => setNou({ ...nou, tip: e.target.value })}>
+              <Alegere className={inputCls} value={nou.tip} onChange={(e) => setNou({ ...nou, tip: e.target.value })}>
                 <option value="institutie">Instituție</option>
                 <option value="persoana">Persoană</option>
-              </select>
+              </Alegere>
             </div>
             <div>
               <label className={labelCls}>Telefon</label>
@@ -148,15 +149,15 @@ export function RespPicker({ eticheta, angajatId, grupId, onChange, comune, obli
         ))}
       </div>
       {mod === 'persoana' ? (
-        <select className={inputCls} value={angajatId || ''} onChange={(e) => onChange({ angajatId: e.target.value, grupId: '' })}>
+        <Alegere className={inputCls} value={angajatId || ''} onChange={(e) => onChange({ angajatId: e.target.value, grupId: '' })}>
           <option value="">Alege persoana…</option>
           {activi.map((a) => <option key={a.id} value={a.id}>{a.nume_complet}</option>)}
-        </select>
+        </Alegere>
       ) : (
-        <select className={inputCls} value={grupId || ''} onChange={(e) => onChange({ angajatId: '', grupId: e.target.value })}>
+        <Alegere className={inputCls} value={grupId || ''} onChange={(e) => onChange({ angajatId: '', grupId: e.target.value })}>
           <option value="">Alege departamentul…</option>
           {comune.grupuri.map((g) => <option key={g.id} value={g.id}>{g.nume}</option>)}
-        </select>
+        </Alegere>
       )}
     </div>
   )
@@ -243,10 +244,10 @@ export function AngajatiMulti({ eticheta, valoare, onChange, comune }) {
         })}
         {valoare.length === 0 && <span className="text-xs text-slate-400">Nimeni numit încă.</span>}
       </div>
-      <select className={`${inputCls} mt-2`} value={alege} onChange={(e) => { if (e.target.value) onChange([...valoare, e.target.value]); setAlege('') }}>
+      <Alegere className={`${inputCls} mt-2`} value={alege} onChange={(e) => { if (e.target.value) onChange([...valoare, e.target.value]); setAlege('') }}>
         <option value="">Adaugă o persoană…</option>
         {disponibili.map((a) => <option key={a.id} value={a.id}>{a.nume_complet}</option>)}
-      </select>
+      </Alegere>
     </div>
   )
 }

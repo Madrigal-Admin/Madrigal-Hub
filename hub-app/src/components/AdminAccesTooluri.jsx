@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import FiltruAngajati, { FILTRU_GOL, potrivesteFiltru } from './FiltruAngajati'
+import Alegere from '@shared/Alegere'
 
 // Rolurile posibile per tool. '' înseamnă "fără acces" (la Invitații: „Angajat”, rolul implicit al oricărui angajat).
 const TOOLS = [
@@ -177,7 +178,7 @@ export default function AdminAccesTooluri() {
         <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-sm">
           <span className="font-medium text-slate-700">{selectati.size} selectați</span>
           <span className="text-slate-500">dă acces la</span>
-          <select
+          <Alegere
             value={bulkTool}
             onChange={(e) => {
               setBulkTool(e.target.value)
@@ -188,14 +189,14 @@ export default function AdminAccesTooluri() {
             {TOOLS.map((t) => (
               <option key={t.key} value={t.key}>{t.label}</option>
             ))}
-          </select>
+          </Alegere>
           <span className="text-slate-500">cu rolul</span>
-          <select value={bulkRol} onChange={(e) => setBulkRol(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5">
+          <Alegere value={bulkRol} onChange={(e) => setBulkRol(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5">
             <option value="">{bulkTool === 'invitatii' ? 'Angajat (implicit, elimină rolul)' : 'Fără acces (elimină)'}</option>
             {TOOLS.find((t) => t.key === bulkTool).roles.map((r) => (
               <option key={r} value={r}>{labelRol(bulkTool, r)}</option>
             ))}
-          </select>
+          </Alegere>
           <button type="button" disabled={bulkBusy} onClick={aplicaBulk} className="rounded-lg bg-accent px-4 py-1.5 font-medium text-white hover:bg-accent-hover disabled:opacity-50">
             {bulkBusy ? 'Se aplică…' : 'Aplică'}
           </button>
@@ -247,7 +248,7 @@ export default function AdminAccesTooluri() {
                   const current = accesMap[a.id]?.[t.key] || ''
                   return (
                     <td key={t.key} className="px-4 py-3">
-                      <select
+                      <Alegere
                         value={current}
                         disabled={savingKey === key}
                         onChange={(e) => handleChange(a.id, t.key, e.target.value)}
@@ -259,7 +260,7 @@ export default function AdminAccesTooluri() {
                             {labelRol(t.key, r)}
                           </option>
                         ))}
-                      </select>
+                      </Alegere>
                     </td>
                   )
                 })}

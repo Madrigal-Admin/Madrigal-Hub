@@ -3,6 +3,7 @@ import { Send, CheckCircle2, AlertCircle } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { countLeaveDays, PUBLIC_LEAVE_TYPES } from '../lib/leaveCalculations'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 export default function PublicRequestForm({ employee }) {
   const [legalHolidays, setLegalHolidays] = useState([])
@@ -90,7 +91,7 @@ export default function PublicRequestForm({ employee }) {
       <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700">Tip concediu</label>
-          <select
+          <Alegere
             value={leaveType}
             onChange={(e) => setLeaveType(e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -100,7 +101,7 @@ export default function PublicRequestForm({ employee }) {
                 {t}
               </option>
             ))}
-          </select>
+          </Alegere>
         </div>
 
         <div className="grid grid-cols-2 gap-3">

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import * as XLSX from 'xlsx'
 import { X as XIcon, Upload } from 'lucide-react'
 import { supabase } from '../supabaseClient'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 function gasesteColoana(headerRow, cautari) {
   for (let i = 0; i < headerRow.length; i++) {
@@ -165,6 +166,7 @@ export default function ImportExcelModal({ onClose, onImported }) {
 
   return (
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
+      <InchideLaInapoi onInchide={onClose} />
       <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-slate-800">Importă din Excel</h3>

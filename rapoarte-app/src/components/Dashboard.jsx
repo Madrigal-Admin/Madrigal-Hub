@@ -9,6 +9,7 @@ import {
 } from '../lib/statistici'
 import { exportaExcel } from '../lib/exportExcel'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
+import Alegere from '@shared/Alegere'
 
 const fmt = (n) => Number(n).toLocaleString('ro-RO')
 const MAX_RANDURI = 200
@@ -87,31 +88,31 @@ export default function Dashboard() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label className={labelCls}>Perioadă (an)</label>
-            <select className={inputCls} value={f.an} onChange={(e) => setFiltru('an', e.target.value)}>
+            <Alegere className={inputCls} value={f.an} onChange={(e) => setFiltru('an', e.target.value)}>
               <option value="">Toți anii</option>
               {ani.map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls}>Oraș</label>
-            <select className={inputCls} value={f.oras} onChange={(e) => setFiltru('oras', e.target.value)}>
+            <Alegere className={inputCls} value={f.oras} onChange={(e) => setFiltru('oras', e.target.value)}>
               <option value="">Toate orașele</option>
               {orase.map((o) => <option key={o} value={o}>{o}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls}>Tip eveniment</label>
-            <select className={inputCls} value={f.tip} onChange={(e) => setFiltru('tip', e.target.value)}>
+            <Alegere className={inputCls} value={f.tip} onChange={(e) => setFiltru('tip', e.target.value)}>
               <option value="">Toate tipurile</option>
               {cfg.tipuri.map((t) => <option key={t.cod} value={t.cod}>{t.nume}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls}>Calitatea CNCM-MC</label>
-            <select className={inputCls} value={f.calitate} onChange={(e) => setFiltru('calitate', e.target.value)}>
+            <Alegere className={inputCls} value={f.calitate} onChange={(e) => setFiltru('calitate', e.target.value)}>
               <option value="">Toate</option>
               {IMPLICARI.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div className="flex items-end">
             <button onClick={reseteaza} className={btnGhost}>Resetează filtrele</button>
@@ -144,10 +145,10 @@ export default function Dashboard() {
               </div>
               <div className="w-56">
                 <label className={labelCls}>Indicator (pe luni și pe tip)</label>
-                <select className={inputCls} value={cheieMetrica} onChange={(e) => setMetrica(e.target.value)}>
+                <Alegere className={inputCls} value={cheieMetrica} onChange={(e) => setMetrica(e.target.value)}>
                   <option value="evenimente">Evenimente</option>
                   {stat.map((c) => <option key={c.cod} value={c.cod}>{c.eticheta}</option>)}
-                </select>
+                </Alegere>
               </div>
             </div>
             <Coloane date={luni} />

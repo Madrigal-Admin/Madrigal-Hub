@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { actualizeaza } from '../../lib/taskuri/editare'
 import { formatData } from '../../lib/taskuri/ui'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 const MS_ZI = 86400000
 const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))
@@ -38,6 +39,7 @@ export default function DecalareTermene({ ctx, info, onClose }) {
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Decalare termene">
+      <InchideLaInapoi onInchide={onClose} />
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <h3 className="text-lg font-extrabold text-[#26282D]">Decalezi și termenele taskurilor?</h3>
         <p className="mt-2 text-sm text-[#6B6E75]">

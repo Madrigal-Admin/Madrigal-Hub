@@ -60,9 +60,9 @@ export default function TaskuriMele({ taskuri, stare, setStare, ctx, onOpen, ved
   }
 
   const comutatorEl = comutator && (
-    <div role="group" aria-label="Alege lista" className="inline-flex overflow-hidden rounded-[8px] border border-[#DFE0E3] bg-white">
+    <div role="group" aria-label="Alege lista" className="flex w-full overflow-hidden rounded-[8px] border border-[#DFE0E3] bg-white sm:inline-flex sm:w-auto">
       {[['atribuite', 'Atribuite mie', comutator[0]], ['deschise', 'Deschise de mine', comutator[1]]].map(([k, eticheta, nr]) => (
-        <button key={k} type="button" aria-pressed={vedere === k} onClick={() => setVedere(k)} className={`min-h-[32px] whitespace-nowrap px-3 text-[13px] ${vedere === k ? 'bg-[#EEEFF1] font-medium text-[#3A3D44]' : 'text-[#6B6E75] hover:bg-[#F8F8F9]'}`}>
+        <button key={k} type="button" aria-pressed={vedere === k} onClick={() => setVedere(k)} className={`min-h-[40px] flex-1 whitespace-nowrap px-3 text-[13px] sm:min-h-[32px] sm:flex-none ${vedere === k ? 'bg-[#EEEFF1] font-medium text-[#3A3D44]' : 'text-[#6B6E75] hover:bg-[#F8F8F9]'}`}>
           {eticheta} · {nr}
         </button>
       ))}

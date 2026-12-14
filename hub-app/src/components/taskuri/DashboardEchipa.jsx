@@ -6,6 +6,7 @@ import { felii } from './DashboardTaskuri'
 import TaskLista from './TaskLista'
 import BandaKpi from './BandaKpi'
 import { numeAfisat } from '../../lib/taskuri/persoane'
+import Alegere from '@shared/Alegere'
 
 const LEGENDA = [
   { nume: 'De făcut', culoare: CULORI_STATUS.de_facut },
@@ -115,9 +116,9 @@ export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ct
   }, [taskuri, terminate, nrIntarziate, peOameni])
 
   const selectPerioada = (
-    <select value={perioada} onChange={(e) => setPerioada(e.target.value)} aria-label="Perioadă" title="Perioadă (după termen)" className="h-[34px] rounded-[7px] border border-[#DFE0E3] bg-white px-3 text-[13px] text-[#26282D]">
+    <Alegere value={perioada} onChange={(e) => setPerioada(e.target.value)} aria-label="Perioadă" title="Perioadă (după termen)" className="h-[34px] rounded-[7px] border border-[#DFE0E3] bg-white px-3 text-[13px] text-[#26282D]">
       {PERIOADE.map(([cod, nume]) => <option key={cod} value={cod}>{cod === 'toate' ? 'Perioadă: Toate' : nume}</option>)}
-    </select>
+    </Alegere>
   )
 
   return (
@@ -126,9 +127,9 @@ export default function DashboardEchipa({ taskuri: toate, membri, afara = {}, ct
         activ={cardActiv}
         onClick={clickCard}
         elemente={[
-          { cod: 'deschise', eticheta: 'Taskuri deschise', n: deschise.length, subtitlu: 'nefinalizate' },
+          { cod: 'deschise', eticheta: 'Taskuri deschise', scurt: 'Deschise', n: deschise.length, subtitlu: 'nefinalizate' },
           { cod: 'intarziate', eticheta: 'Întârziate', n: nrIntarziate, subtitlu: 'au depășit termenul', culoare: nrIntarziate ? 'text-[#C4352B]' : '' },
-          { cod: 'fara', eticheta: 'Fără responsabil', n: nrFaraResp, subtitlu: 'de atribuit', culoare: nrFaraResp ? 'text-[#C4352B]' : '' },
+          { cod: 'fara', eticheta: 'Fără responsabil', scurt: 'Fără resp.', n: nrFaraResp, subtitlu: 'de atribuit', culoare: nrFaraResp ? 'text-[#C4352B]' : '' },
           { cod: 'terminat', eticheta: 'Terminate', n: terminate, subtitlu: 'finalizate', culoare: 'text-[#1F8A5B]' },
         ]}
       />

@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react'
+import Alegere from '@shared/Alegere'
 
 export const FILTRU_GOL = { q: '', departament: '', functie: '' }
 
@@ -37,18 +38,18 @@ export default function FiltruAngajati({ value, onChange, departments, positions
           className={`${cls} w-full pl-9`}
         />
       </div>
-      <select value={value.departament} onChange={(e) => set('departament', e.target.value)} className={cls}>
+      <Alegere value={value.departament} onChange={(e) => set('departament', e.target.value)} className={cls}>
         <option value="">Toate departamentele</option>
         {departments.map((d) => (
           <option key={d.id} value={d.id}>{d.name}</option>
         ))}
-      </select>
-      <select value={value.functie} onChange={(e) => set('functie', e.target.value)} className={cls}>
+      </Alegere>
+      <Alegere value={value.functie} onChange={(e) => set('functie', e.target.value)} className={cls}>
         <option value="">Toate funcțiile</option>
         {positions.map((p) => (
           <option key={p.id} value={p.id}>{p.name}</option>
         ))}
-      </select>
+      </Alegere>
       {activ && (
         <button onClick={() => onChange(FILTRU_GOL)} className="text-sm text-slate-500 underline hover:text-slate-700">
           Șterge filtrele

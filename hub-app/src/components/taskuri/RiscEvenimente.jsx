@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { riscEveniment, NIVELE, textZile, deAlocat } from '../../lib/taskuri/risc'
 import { actualizeaza, optiuniResponsabil } from '../../lib/taskuri/editare'
 import { dataScurta } from '../home/date'
+import Alegere from '@shared/Alegere'
 
 export function ChipRisc({ nivel, mic = false }) {
   const n = NIVELE[nivel]
@@ -81,7 +82,7 @@ export function ListaDeAlocat({ ctx, evenimente, taskuri, onOpen }) {
                   <span className="block truncate text-xs text-[#6B6E75]">{evNume(t.eveniment_id)} · {t.termen ? `termen ${dataScurta(t.termen)}` : 'fără termen'}</span>
                 </button>
                 {poate ? (
-                  <select
+                  <Alegere
                     aria-label={`Atribuie responsabil pentru ${t.titlu}`}
                     value=""
                     disabled={lucreaza === t.id}
@@ -92,7 +93,7 @@ export function ListaDeAlocat({ ctx, evenimente, taskuri, onOpen }) {
                     {optiuniResponsabil(ctx, t).map((a) => (
                       <option key={a.id} value={a.id}>{a.nume_complet}</option>
                     ))}
-                  </select>
+                  </Alegere>
                 ) : (
                   <span className="text-xs text-[#6B6E75]">Doar PM-ul poate atribui</span>
                 )}

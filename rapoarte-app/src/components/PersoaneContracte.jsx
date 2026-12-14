@@ -4,6 +4,7 @@ import { supabase } from '../supabaseClient'
 import { formatData } from '../lib/luni'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -136,11 +137,11 @@ export default function PersoaneContracte() {
           </div>
           <div>
             <label className={labelCls}>Calitate *</label>
-            <select className={inputCls} value={f.calitate || ''} onChange={(e) => setF('calitate', e.target.value)}>
+            <Alegere className={inputCls} value={f.calitate || ''} onChange={(e) => setF('calitate', e.target.value)}>
               <option value="">— Alege —</option>
               <option value="prestator">Prestator</option>
               <option value="cedent">Cedent</option>
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls}>Obiect (etichetă scurtă, ex. „Comunicare") *</label>
@@ -213,11 +214,11 @@ export default function PersoaneContracte() {
           </div>
           <div>
             <label className={labelCls}>Sex *</label>
-            <select className={inputCls} value={extern.sex} onChange={(e) => setExtern({ ...extern, sex: e.target.value })}>
+            <Alegere className={inputCls} value={extern.sex} onChange={(e) => setExtern({ ...extern, sex: e.target.value })}>
               <option value="">— Alege —</option>
               <option value="F">Feminin</option>
               <option value="M">Masculin</option>
-            </select>
+            </Alegere>
           </div>
           <div className="sm:col-span-4">
             <button type="submit" disabled={busy} className={btnPrimary}>Adaugă colaboratorul</button>

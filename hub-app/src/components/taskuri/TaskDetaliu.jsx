@@ -9,8 +9,10 @@ import { Modal } from './Mici'
 import AngajatiPicker from './AngajatiPicker'
 import TagPicker, { normalizeazaTag } from './TagPicker'
 import Checklist from './Checklist'
+import { numeAfisat } from '../../lib/taskuri/persoane'
 import { CampComentariu, IstoricTask, TextComentariu, mentiuniRamase } from './Mentiuni'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 const TITLU_PRIORITATE = { mica: 'Mică', medie: 'Medie', mare: 'Mare' }
 const CULOARE_STATUS = {
@@ -98,7 +100,32 @@ function Livrare({ task, ctx, poate, onEroare }) {
 // Eticheta mică „modificat” lângă un câmp schimbat și nesalvat
 const Modificat = ({ da }) => (da ? <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-2 py-px text-[11px] font-medium text-[#8A5A00]">modificat</span> : null)
 
-// Butoane segmentate (status, prioritate) — același aspect ca în fereastra „Task nou”
+// Statusul: butoane colorate (aceleași culori ca etichetele din liste); cel ales e umplut cu culoarea lui
+const CULORI_STATUS = {
+  de_facut: { fond: '#ECEDEF', text: '#26282D', punct: '#7A7D84' },
+  in_lucru: { fond: '#FFF1D6', text: '#7A4F06', punct: '#E08A12' },
+  terminat: { fond: '#E4F5EC', text: '#1F6E4A', punct: '#2F8F5B' },
+  anulat: { fond: '#FDE9E7', text: '#B42318', punct: '#D2432F' },
+}
+function SegmentStatus({ optiuni, valoare, onChange, modificat }) {
+  return (
+    <div role="radiogroup" aria-label="Status" className={`flex w-full gap-1 rounded-[10px] border bg-white p-1 sm:inline-flex sm:w-auto ${modificat ? 'border-[#E0A83A]' : 'border-[#DFE0E3]'}`}>
+      {optiuni.map((o) => {
+        const c = CULORI_STATUS[o.cod]
+        const ales = valoare === o.cod
+        return (
+          <button key={o.cod} type="button" role="radio" aria-checked={ales} onClick={() => onChange(o.cod)}
+            style={ales ? { background: c.fond, color: c.text, boxShadow: `inset 0 0 0 1.5px ${c.punct}` } : undefined}
+            className={`inline-flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[7px] px-2 text-[13px] sm:min-h-[34px] sm:flex-none sm:px-3 ${ales ? 'font-semibold' : 'text-[#44464B] hover:bg-[#F8F8F9]'}`}>
+            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: c.punct }} />{o.nume}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+// Butoane segmentate (prioritate) — același aspect ca în fereastra „Task nou”
 function Segment({ optiuni, valoare, onChange, eticheta, modificat }) {
   return (
     <div role="radiogroup" aria-label={eticheta} className={`inline-flex max-w-full flex-wrap overflow-hidden rounded-[8px] border ${modificat ? 'border-[#E0A83A]' : 'border-[#DFE0E3]'}`}>
@@ -126,7 +153,11 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
   const [statusNou, setStatusNou] = useState(null)
   const [colabNou, setColabNou] = useState(null) // null = nemodificat
   const [salvez, setSalvez] = useState(false)
-  const [detalii, setDetalii] = useState(true)
+  // pe telefon „Mai multe detalii” și comentariile pornesc închise, ca primul ecran să arate doar ce contează
+  const lat = typeof window === 'undefined' || window.innerWidth >= 640
+  const [detalii, setDetalii] = useState(lat)
+  const [discutie, setDiscutie] = useState(lat)
+  const [meniu, setMeniu] = useState(false)
   const [editCampuri, setEditCampuri] = useState(false)
   const [sugestieTerminat, setSugestieTerminat] = useState(false)
   useEffect(() => { setDraft({}); setStatusNou(null); setColabNou(null); setSugestieTerminat(false) }, [taskId])
@@ -305,7 +336,21 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
   )
 
   return (
-    <Modal titlu={task.titlu} onClose={inchide}>
+    <Modal
+      titlu={task.titlu}
+      onClose={inchide}
+      subtitlu={<span className="sm:hidden">{{ operational: 'Task operațional', eveniment: 'Task de eveniment', solicitare: 'Task Media' }[task.tip]}{!esteSol && task.tip !== 'eveniment' && ctx.grupMap?.[task.grup_id]?.nume ? ` · ${ctx.grupMap[task.grup_id].nume}` : ''}</span>}
+      actiuni={gestioneaza && (
+        <span className="relative sm:hidden">
+          <button type="button" onClick={() => setMeniu((v) => !v)} aria-expanded={meniu} aria-label="Mai multe acțiuni" className="min-h-[40px] min-w-[40px] rounded-full text-[20px] leading-none text-[#26282D] hover:bg-slate-100">⋯</button>
+          {meniu && (
+            <span className="absolute right-0 top-11 z-10 block w-44 rounded-[10px] border border-[#E6E7EA] bg-white py-1 shadow-[0_12px_28px_rgba(38,40,45,0.16)]">
+              <button type="button" onClick={() => { setMeniu(false); stergeTask() }} className="flex min-h-[44px] w-full items-center gap-2 px-3 text-left text-sm text-rose-600 hover:bg-rose-50"><Trash2 size={15} /> Șterge taskul</button>
+            </span>
+          )}
+        </span>
+      )}
+    >
       <div className="space-y-4">
         {(esteIntarziat(task) || evAnulat) && (
           <div className="flex flex-wrap items-center gap-2">
@@ -315,7 +360,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
         )}
 
         {/* tipul (nu se mai schimbă după creare) */}
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tipul taskului">
+        <div className="hidden flex-wrap items-center gap-2 sm:flex" role="group" aria-label="Tipul taskului">
           {tipuri.map((t) => (
             <span key={t.cod} aria-current={task.tip === t.cod ? 'true' : undefined} title={task.tip === t.cod ? undefined : 'Tipul nu se poate schimba după creare'} className={pastila(task.tip === t.cod)}>{t.nume}</span>
           ))}
@@ -332,13 +377,13 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
 
         {/* status */}
         {camp('Status', null, poateStatus ? (
-          <span className="flex items-center gap-2">
-            <Segment eticheta="Status" optiuni={optiuniStatus} valoare={tm.status} modificat={statusNou !== null}
+          <span className="flex flex-wrap items-center gap-2">
+            <SegmentStatus optiuni={optiuniStatus} valoare={tm.status} modificat={statusNou !== null}
               onChange={(st) => setStatusNou(st === task.status ? null : st)} />
             {statusNou !== null && <Modificat da />}
           </span>
         ) : (
-          <span className={`inline-flex min-h-[30px] items-center rounded-[7px] px-3 text-[13px] font-medium ${CULOARE_STATUS[task.status]}`}>● {STATUSURI.find((s) => s.cod === task.status)?.nume}</span>
+          <span className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium ${CULOARE_STATUS[task.status]}`}><span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: CULORI_STATUS[task.status]?.punct }} />{STATUSURI.find((s) => s.cod === task.status)?.nume}</span>
         ))}
         {sugestieTerminat && tm.status !== 'terminat' && poateStatus && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-[#EAF6F0] px-3 py-2 text-[13px] text-[#1F6E4A]">
@@ -351,12 +396,12 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
         )}
 
         {/* responsabil · termen */}
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] sm:gap-3">
           {camp('Responsabil', 'responsabil_id', gestioneaza ? (
-            <select className={cls('responsabil_id')} value={tm.responsabil_id || ''} onChange={(e) => inDraft({ responsabil_id: e.target.value || null })}>
+            <Alegere className={cls('responsabil_id')} value={tm.responsabil_id || ''} onChange={(e) => inDraft({ responsabil_id: e.target.value || null })}>
               {!esteSol && <option value="">— fără responsabil —</option>}
-              {optiuniResponsabil(ctx, task).map((a) => <option key={a.id} value={a.id}>{a.id === ctx.me.id ? `Eu (${a.nume_complet})` : a.nume_complet}</option>)}
-            </select>
+              {optiuniResponsabil(ctx, task).map((a) => <option key={a.id} value={a.id}>{a.id === ctx.me.id ? `Eu (${numeAfisat(a.nume_complet)})` : a.nume_complet}</option>)}
+            </Alegere>
           ) : text_(task.responsabil_id ? ctx.nume(task.responsabil_id) : '', 'Fără responsabil'))}
           {camp('Termen', 'termen', gestioneaza ? (
             <DataInput className={cls('termen')} value={tm.termen || ''} onChange={(e) => inDraft({ termen: e.target.value || null })} />
@@ -371,7 +416,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
         {/* departament / eveniment */}
         {task.tip === 'eveniment' || (esteSol && task.eveniment_id)
           ? camp('Eveniment', null, text_(ev ? `${ev.nume} · ${formatData(ev.data)}` : ''))
-          : camp('Departament', null, text_(ctx.grupMap?.[task.grup_id]?.nume, 'Fără departament'))}
+          : <div className="hidden sm:block">{camp('Departament', null, text_(ctx.grupMap?.[task.grup_id]?.nume, 'Fără departament'))}</div>}
 
         {/* checklist (nu la taskurile Media) */}
         {!esteSol && (
@@ -439,7 +484,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
           <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEDEF] bg-white/95 px-1 py-3 backdrop-blur">
             <span className="flex items-center gap-3">
               {gestioneaza && (
-                <button type="button" onClick={stergeTask} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-rose-600 hover:bg-rose-50">
+                <button type="button" onClick={stergeTask} className="hidden items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-rose-600 hover:bg-rose-50 sm:inline-flex">
                   <Trash2 size={14} /> Șterge
                 </button>
               )}
@@ -453,7 +498,12 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
         )}
       </div>
 
-      <div className="mt-6 border-t border-slate-100 pt-4">
+      {!discutie && (
+        <button type="button" onClick={() => setDiscutie(true)} className="mt-4 flex min-h-[44px] w-full items-center justify-between rounded-[10px] border border-[#E6E7EA] px-3 text-[14px] text-[#26282D]">
+          <span>Comentarii ({comentarii.length}) · Istoric</span><span aria-hidden="true" className="text-[#6B6E75]">▸</span>
+        </button>
+      )}
+      {discutie && <div className="mt-6 border-t border-slate-100 pt-4">
         <p className="mb-3 text-sm font-semibold text-slate-800">Comentarii ({comentarii.length})</p>
         <ul className="mb-3 space-y-3">
           {comentarii.map((c) => (
@@ -476,7 +526,7 @@ export default function TaskDetaliu({ taskId, ctx, onClose }) {
           </button>
         </form>
         <IstoricTask ctx={ctx} task={task} />
-      </div>
+      </div>}
       {editCampuri && <EditorCampuri task={task} ctx={ctx} onClose={() => setEditCampuri(false)} onEroare={setEroare} />}
     </Modal>
   )

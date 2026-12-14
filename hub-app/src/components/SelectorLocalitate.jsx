@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { STRAINATATE, cauta, etichetaLocalitate, incarcaSiruta, potriveste } from '../lib/siruta'
+import Alegere from '@shared/Alegere'
 
 // Județ + localitate din lista oficială (SIRUTA). Valoare: { judet, localitate, siruta, scris }.
 //  - `scris` = text tastat care nu a fost ales din listă (formularul nu se salvează cât timp e nenul)
@@ -78,11 +79,11 @@ export default function SelectorLocalitate({ valoare, onChange, inputCls, labelC
     <>
       <div>
         <label className={labelCls}>Județ</label>
-        <select className={inputCls} value={valoare.judet || ''} onChange={(e) => schimbaJudet(e.target.value)}>
+        <Alegere className={inputCls} value={valoare.judet || ''} onChange={(e) => schimbaJudet(e.target.value)}>
           <option value="">— alege —</option>
           {(date?.judete || []).map((j) => <option key={j} value={j}>{j}</option>)}
           <option value={STRAINATATE}>{STRAINATATE}</option>
-        </select>
+        </Alegere>
       </div>
       <div ref={radacina} className="relative">
         <label className={labelCls}>{strain ? 'Oraș, țară' : 'Localitate'}</label>

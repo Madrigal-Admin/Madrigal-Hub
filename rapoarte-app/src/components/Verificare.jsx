@@ -8,6 +8,7 @@ import { inputCls, labelCls, btnGhost, btnPrimary, btnDanger } from '../lib/ui'
 import RaportCard from './RaportCard'
 import RaportForm from './RaportForm'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -133,26 +134,26 @@ export default function Verificare() {
       <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-4">
         <div>
           <label className={labelCls}>Stare</label>
-          <select className={inputCls} value={filtruStare} onChange={(e) => setFiltruStare(e.target.value)}>
+          <Alegere className={inputCls} value={filtruStare} onChange={(e) => setFiltruStare(e.target.value)}>
             <option value="">Toate</option>
             {Object.entries(STARI).map(([k, v]) => (
               <option key={k} value={k}>{v.label}</option>
             ))}
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className={labelCls}>An</label>
-          <select className={inputCls} value={filtruAn} onChange={(e) => setFiltruAn(e.target.value)}>
+          <Alegere className={inputCls} value={filtruAn} onChange={(e) => setFiltruAn(e.target.value)}>
             <option value="">Toți</option>
             {ani.map((a) => <option key={a} value={a}>{a}</option>)}
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className={labelCls}>Luna</label>
-          <select className={inputCls} value={filtruLuna} onChange={(e) => setFiltruLuna(e.target.value)}>
+          <Alegere className={inputCls} value={filtruLuna} onChange={(e) => setFiltruLuna(e.target.value)}>
             <option value="">Toate</option>
             {LUNI.map((l, i) => <option key={l} value={i + 1}>{l}</option>)}
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className={labelCls}>Caută după nume</label>

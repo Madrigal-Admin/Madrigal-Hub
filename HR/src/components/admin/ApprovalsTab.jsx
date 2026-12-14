@@ -23,6 +23,7 @@ import {
   templateSupportsType,
 } from '../../lib/generateLeaveDocx'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 // căutare fără diacritice și fără majuscule
 function norm(s) {
@@ -453,21 +454,21 @@ export default function ApprovalsTab() {
             </label>
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-slate-600">Status</span>
-              <select value={filtre.status} onChange={setF('status')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
+              <Alegere value={filtre.status} onChange={setF('status')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
                 <option value="">Toate</option>
                 <option value="approved">Aprobată</option>
                 <option value="rejected">Respinsă</option>
                 <option value="cancelled">Anulată</option>
-              </select>
+              </Alegere>
             </label>
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-slate-600">Tip</span>
-              <select value={filtre.tip} onChange={setF('tip')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
+              <Alegere value={filtre.tip} onChange={setF('tip')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
                 <option value="">Toate</option>
                 {LEAVE_TYPES.map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
-              </select>
+              </Alegere>
             </label>
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-slate-600">Perioadă de la</span>
@@ -479,20 +480,20 @@ export default function ApprovalsTab() {
             </label>
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-slate-600">Departament</span>
-              <select value={filtre.dept} onChange={setF('dept')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
+              <Alegere value={filtre.dept} onChange={setF('dept')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
                 <option value="">Toate</option>
                 {departamente.map((d) => (
                   <option key={d} value={d}>{d}</option>
                 ))}
-              </select>
+              </Alegere>
             </label>
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-slate-600">Sortare</span>
-              <select value={filtre.sort} onChange={setF('sort')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
+              <Alegere value={filtre.sort} onChange={setF('sort')} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus-ring">
                 {SORTARI.map(([v, l]) => (
                   <option key={v} value={v}>{l}</option>
                 ))}
-              </select>
+              </Alegere>
             </label>
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -918,7 +919,7 @@ function CreateRequestForm({ onCreated }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-600">Angajat</label>
-              <select
+              <Alegere
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -929,11 +930,11 @@ function CreateRequestForm({ onCreated }) {
                     {e.nume_complet}
                   </option>
                 ))}
-              </select>
+              </Alegere>
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-600">Tip concediu</label>
-              <select
+              <Alegere
                 value={leaveType}
                 onChange={(e) => setLeaveType(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -943,7 +944,7 @@ function CreateRequestForm({ onCreated }) {
                     {t}
                   </option>
                 ))}
-              </select>
+              </Alegere>
             </div>
           </div>
 

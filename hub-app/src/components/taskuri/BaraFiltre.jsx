@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, Search, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import {
   CAMPURI_SORTARE, FARA_TAG, STARI, TIPURI, dupaTipTagText, esteFiltrat, esteStareExtra, etichetaStare, etichetaTip, nrAscunse, potrivesteStare,
 } from '../../lib/taskuri/filtre'
@@ -61,6 +61,9 @@ const optCls = (sel) => `flex min-h-[36px] w-full cursor-pointer items-center ga
 // Bara de filtre: Stare · Tip task · Tag · Sortare · căutare. `baza` = TOATE taskurile listei (înainte de orice filtru).
 export default function BaraFiltre({ f, baza, ctx, stariExtra = [], dreapta = null, inceput = null, arataTipuri = true }) {
   const [cautTag, setCautTag] = useState('')
+  // pe telefon, Stare / Tip / Tag / Sortare / Export stau într-un panou care se desface sub căutare
+  const [panou, setPanou] = useState(false)
+  const nrActive = (f.stare !== f.stareImplicita ? 1 : 0) + (f.tipuri?.length ? 1 : 0) + (f.taguri?.length ? 1 : 0) + (f.sortare ? 1 : 0)
   const dupaTip = useMemo(() => dupaTipTagText(baza, { ...f, text: f.text }, ctx), [baza, f.tipuri, f.taguri, f.text, ctx]) // eslint-disable-line react-hooks/exhaustive-deps
   const nrStare = (cod) => dupaTip.filter((t) => potrivesteStare(t, cod, ctx)).length
 
@@ -87,10 +90,14 @@ export default function BaraFiltre({ f, baza, ctx, stariExtra = [], dreapta = nu
     <div>
       <div className="flex flex-wrap items-center gap-2">
         {inceput}
-        <div className="relative min-w-[170px] flex-1 sm:max-w-[280px]">
+        <div className="relative min-w-[150px] flex-1 sm:max-w-[280px]">
           <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#767A82]" />
           <input value={f.text} onChange={(e) => f.setText(e.target.value)} placeholder="Caută după titlu sau eveniment…" aria-label="Caută după titlu sau eveniment" className="min-h-[34px] w-full rounded-[8px] border border-[#DFE0E3] bg-white pl-8 pr-2 text-[13px] focus:border-[#26282D] focus:outline-none" />
         </div>
+        <button type="button" onClick={() => setPanou((v) => !v)} aria-expanded={panou} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-[8px] border bg-white px-3 text-[13px] text-[#26282D] sm:hidden ${nrActive ? 'border-[#26282D]' : 'border-[#DFE0E3]'}`}>
+          <SlidersHorizontal size={15} aria-hidden="true" /> Filtre{nrActive > 0 && <span className="rounded-full bg-[#26282D] px-1.5 text-[11px] text-white">{nrActive}</span>}
+        </button>
+        <div className={`${panou ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2 sm:contents`}>
         <Dropdown eticheta="Stare:" valoare={etichetaStare(f.stare).replace(/ \(.*\)$/, '')} activ={f.stare !== f.stareImplicita}>
           {(inchide) => stariAfisate.map(([cod, eticheta]) => (
             <button key={cod} type="button" onClick={() => { f.setStare(cod); inchide() }} className={optCls(f.stare === cod)}>
@@ -153,7 +160,8 @@ export default function BaraFiltre({ f, baza, ctx, stariExtra = [], dreapta = nu
           )}
         </Dropdown>
 
-        {dreapta && <div className="ml-auto flex flex-wrap items-center gap-2">{dreapta}</div>}
+        {dreapta && <div className="flex flex-wrap items-center gap-2 sm:ml-auto">{dreapta}</div>}
+        </div>
       </div>
 
     </div>

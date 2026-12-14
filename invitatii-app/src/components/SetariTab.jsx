@@ -3,6 +3,7 @@ import { supabase } from '../supabaseClient'
 import { fetchAll } from '../lib/fetchAll'
 import { formatData, profilul } from '../lib/format'
 import { Btn, Card, PageHeader } from './ui'
+import Alegere from '@shared/Alegere'
 
 const INPUT = 'rounded-[7px] border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent'
 
@@ -164,7 +165,7 @@ function SectiuneLimite() {
       ))}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <select
+        <Alegere
           value={angajatNou}
           onChange={(e) => setAngajatNou(e.target.value)}
           aria-label="Alege angajat"
@@ -174,7 +175,7 @@ function SectiuneLimite() {
           {disponibili.map((a) => (
             <option key={a.id} value={a.id}>{a.nume_complet}</option>
           ))}
-        </select>
+        </Alegere>
         <input
           type="number"
           min="0"

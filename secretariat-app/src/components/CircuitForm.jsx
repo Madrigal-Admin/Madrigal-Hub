@@ -8,6 +8,7 @@ import { SerieSelect } from './Serii'
 import { AngajatiMulti, DocPicker, RespPicker } from './Pickere'
 import SemnatariEditor from './SemnatariEditor'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 // Formular pentru un document din Circuitul de semnare: înregistrare nouă (doc = null) sau modificare în Ciornă.
 export default function CircuitForm({ doc, prefill, serieImplicita, role, comune, onSalvat, onRenunta }) {
@@ -148,10 +149,10 @@ export default function CircuitForm({ doc, prefill, serieImplicita, role, comune
           </div>
           <div>
             <label className={labelCls} htmlFor="tip">Tip document</label>
-            <select id="tip" className={inputCls} value={f.tip_id} onChange={(e) => set('tip_id', e.target.value)}>
+            <Alegere id="tip" className={inputCls} value={f.tip_id} onChange={(e) => set('tip_id', e.target.value)}>
               <option value="">—</option>
               {tipuriActive.map((t) => <option key={t.id} value={t.id}>{t.denumire}</option>)}
-            </select>
+            </Alegere>
           </div>
           <RespPicker
             eticheta={info.resp}

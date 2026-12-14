@@ -8,6 +8,7 @@ import { azi, eroareBaza } from '../lib/util'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
 import { Titlu } from './comun'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 const TIPURI = { servicii: 'Servicii', produse: 'Produse', ambele: 'Ambele' }
 const MODURI = { fix: 'Fix', plafon: 'Plafon' }
@@ -242,10 +243,10 @@ export default function ListePrestabilite({ comune, reload }) {
             </div>
             <div>
               <label className={labelCls}>U.M. *</label>
-              <select className={inputCls} value={form.um} onChange={(e) => setForm({ ...form, um: e.target.value })}>
+              <Alegere className={inputCls} value={form.um} onChange={(e) => setForm({ ...form, um: e.target.value })}>
                 <option value="">— Alege —</option>
                 {comune.um.filter((u) => u.activ || u.denumire === form.um).map((u) => <option key={u.id} value={u.denumire}>{u.denumire}</option>)}
-              </select>
+              </Alegere>
             </div>
             <div>
               <label className={labelCls}>Preț fără TVA (lei) *</label>
@@ -253,18 +254,18 @@ export default function ListePrestabilite({ comune, reload }) {
             </div>
             <div>
               <label className={labelCls}>Preț</label>
-              <select className={inputCls} value={form.mod_pret} onChange={(e) => setForm({ ...form, mod_pret: e.target.value })}>
+              <Alegere className={inputCls} value={form.mod_pret} onChange={(e) => setForm({ ...form, mod_pret: e.target.value })}>
                 <option value="fix">Fix (exact acesta)</option>
                 <option value="plafon">Plafon (cel mult acesta)</option>
-              </select>
+              </Alegere>
             </div>
             <div>
               <label className={labelCls}>Folosit la</label>
-              <select className={inputCls} value={form.tip} onChange={(e) => setForm({ ...form, tip: e.target.value })}>
+              <Alegere className={inputCls} value={form.tip} onChange={(e) => setForm({ ...form, tip: e.target.value })}>
                 <option value="ambele">Servicii și produse</option>
                 <option value="servicii">Doar servicii</option>
                 <option value="produse">Doar produse</option>
-              </select>
+              </Alegere>
             </div>
             <div>
               <label className={labelCls}>Valabil de la *</label>
@@ -292,12 +293,12 @@ export default function ListePrestabilite({ comune, reload }) {
 
       <div className="flex flex-wrap items-center gap-3">
         <input className={`${inputCls} max-w-xs`} placeholder="Caută…" value={cauta} onChange={(e) => setCauta(e.target.value)} />
-        <select className={`${inputCls} max-w-[200px]`} value={filtruTip} onChange={(e) => setFiltruTip(e.target.value)}>
+        <Alegere className={`${inputCls} max-w-[200px]`} value={filtruTip} onChange={(e) => setFiltruTip(e.target.value)}>
           <option value="">Toate tipurile</option>
           <option value="servicii">Servicii</option>
           <option value="produse">Produse</option>
           <option value="ambele">Ambele</option>
-        </select>
+        </Alegere>
         <label className="flex items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={arataIstoric} onChange={(e) => setArataIstoric(e.target.checked)} /> Arată și versiunile vechi / inactive
         </label>

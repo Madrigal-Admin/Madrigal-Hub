@@ -8,6 +8,7 @@ import { inputCls, btnPrimary } from '../lib/ui'
 import { StareBadge, Titlu } from './comun'
 import DecontForm from './DecontForm'
 import DecontDetaliu from './DecontDetaliu'
+import Alegere from '@shared/Alegere'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -76,10 +77,10 @@ function Lista({ admin, onNou, onDeschide }) {
       </Titlu>
       <div className="grid gap-2.5 sm:grid-cols-3">
         <input className={inputCls} placeholder="Caută (cod, autor, referat)…" value={cauta} onChange={(e) => setCauta(e.target.value)} />
-        <select className={inputCls} value={stare} onChange={(e) => setStare(e.target.value)}>
+        <Alegere className={inputCls} value={stare} onChange={(e) => setStare(e.target.value)}>
           <option value="">Toate stările</option>
           {Object.entries(STARI_DECONT).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-        </select>
+        </Alegere>
       </div>
       {rows === null && <p className="text-sm text-slate-500">Se încarcă…</p>}
       {rows && vizibile.length === 0 && <p className="text-sm text-slate-500">Niciun decont găsit.</p>}

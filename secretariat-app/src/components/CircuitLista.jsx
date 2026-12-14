@@ -9,6 +9,7 @@ import { Card, Eroare, ModSemnareBadge, StareBadge, Titlu } from './comun'
 import { numeResponsabil } from './RegistruLista'
 import { LocLiber, SerieChips } from './Serii'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 const PE_PAGINA = 25
 const STATUSURI_CIRCUIT = ['ciorna', 'in_circuit', 'semnat', 'refuzat', 'liber', 'anulat']
@@ -96,23 +97,23 @@ export default function CircuitLista({ role, comune, filtre, setFiltre, versiune
           </div>
           <div>
             <label className={labelCls} htmlFor="an">An</label>
-            <select id="an" className={inputCls} value={f.an} onChange={(e) => set('an', Number(e.target.value))}>
+            <Alegere id="an" className={inputCls} value={f.an} onChange={(e) => set('an', Number(e.target.value))}>
               {ani.map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls} htmlFor="status">Status</label>
-            <select id="status" className={inputCls} value={f.status} onChange={(e) => set('status', e.target.value)}>
+            <Alegere id="status" className={inputCls} value={f.status} onChange={(e) => set('status', e.target.value)}>
               <option value="">Toate</option>
               {STATUSURI_CIRCUIT.map((s) => <option key={s} value={s}>{STATUSURI[s].label}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls} htmlFor="mod">Mod de semnare</label>
-            <select id="mod" className={inputCls} value={f.mod} onChange={(e) => set('mod', e.target.value)}>
+            <Alegere id="mod" className={inputCls} value={f.mod} onChange={(e) => set('mod', e.target.value)}>
               <option value="">Toate</option>
               {Object.entries(MOD_SEMNARE_SCURT).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls} htmlFor="de">De la data</label>

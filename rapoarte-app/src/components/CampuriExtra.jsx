@@ -1,5 +1,6 @@
 import { inputCls, labelCls } from '../lib/ui'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 // Afișează câmpurile adăugate de Admin general (tipurile motorului de formulare).
 export default function CampuriExtra({ campuri, valori, onChange }) {
@@ -21,19 +22,19 @@ export default function CampuriExtra({ campuri, valori, onChange }) {
           <DataInput className={inputCls} value={v} onChange={(e) => onChange(c.cod, e.target.value)} />
         )}
         {c.tip === 'da_nu' && (
-          <select className={inputCls} value={v} onChange={(e) => onChange(c.cod, e.target.value)}>
+          <Alegere className={inputCls} value={v} onChange={(e) => onChange(c.cod, e.target.value)}>
             <option value="">— Alege —</option>
             <option value="da">Da</option>
             <option value="nu">Nu</option>
-          </select>
+          </Alegere>
         )}
         {c.tip === 'alegere' && (
-          <select className={inputCls} value={v} onChange={(e) => onChange(c.cod, e.target.value)}>
+          <Alegere className={inputCls} value={v} onChange={(e) => onChange(c.cod, e.target.value)}>
             <option value="">— Alege —</option>
             {(c.optiuni || []).map((o) => (
               <option key={o} value={o}>{o}</option>
             ))}
-          </select>
+          </Alegere>
         )}
         {c.ajutor && <p className="mt-1 text-xs text-slate-400">{c.ajutor}</p>}
       </div>

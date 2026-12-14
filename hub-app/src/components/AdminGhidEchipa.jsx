@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
+import Alegere from '@shared/Alegere'
 
 const EMPTY_FORM = { nume: '', rol: '', ordine: 0, parinte_id: '' }
 
@@ -154,7 +155,7 @@ export default function AdminGhidEchipa() {
 
         <div>
           <label className="block text-sm text-slate-600 mb-1">Superior (opțional)</label>
-          <select
+          <Alegere
             value={form.parinte_id}
             onChange={(e) => setForm({ ...form, parinte_id: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent bg-white"
@@ -165,7 +166,7 @@ export default function AdminGhidEchipa() {
                 {p.nume} ({p.rol})
               </option>
             ))}
-          </select>
+          </Alegere>
           <p className="text-xs text-slate-400 mt-1">
             Lasă necompletat dacă e pe primul nivel al organigramei (ex: Manager General).
           </p>

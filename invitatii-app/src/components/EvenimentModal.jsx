@@ -6,6 +6,7 @@ import { Btn } from './ui'
 import TabInvitati from './TabInvitati'
 import TabContinut from './TabContinut'
 import TabSolicitari from './TabSolicitari'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 const TABURI = [
   { cod: 'invitati', label: 'Invitați' },
@@ -39,6 +40,7 @@ export default function EvenimentModal({ eveniment, tipuri, angajati, session, o
 
   return (
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
+      <InchideLaInapoi onInchide={onClose} />
       <div className="w-full max-w-3xl rounded-[20px] bg-white shadow-xl" role="dialog" aria-label={eveniment.nume}>
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-7 pb-4 pt-6">
           <div className="min-w-0">

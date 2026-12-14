@@ -5,6 +5,7 @@ import {
   activeaza, dezactiveaza, esteIOS, esteInstalata, inregistreazaSW, instaleaza, laSchimbareInstalare,
   poateInstala, seteazaInsigna, sincronizeaza, stareDispozitiv, suportPush,
 } from './push'
+import { InchideLaInapoi } from './inapoi'
 
 // Clopoțelul de notificări din antet (același în Hub și în toate tool-urile).
 // Notificările le creează baza de date (migrarea 26); aici doar le afișăm, le marcăm citite și mergem la ce ne interesează.
@@ -364,6 +365,7 @@ export default function NotificariBell({ supabase, onLink }) {
 
       {fereastra && !push.abonat && createPortal(
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4" onKeyDown={(e) => e.key === 'Escape' && inchideFereastra(true)}>
+          <InchideLaInapoi onInchide={() => inchideFereastra(true)} />
           <div role="dialog" aria-modal="true" aria-labelledby="push-titlu" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-[0_20px_50px_rgba(15,27,45,0.3)]">
             <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#EEEFF1] text-[#26282D]"><Icon name="bell" size={22} /></span>
             <h2 id="push-titlu" className="text-lg font-bold text-[#26282D]">Primește notificările și când aplicația e închisă</h2>

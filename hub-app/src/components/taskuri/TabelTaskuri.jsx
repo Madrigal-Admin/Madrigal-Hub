@@ -274,15 +274,17 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
     const celula = (tip) => <CelulaEditabila tip={tip} task={t} ctx={ctx} poate={editabil} onEroare={onEroare} />
     return (
       <div key={t.id}>
-        {/* telefon: card compact */}
-        <div className="border-t border-[#F0F0F2] px-4 py-2 sm:hidden">
-          <div className="flex items-start justify-between gap-3">
-            <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} className={`text-left text-[13px] font-semibold leading-snug ${doarCitire ? 'cursor-default' : 'hover:underline'} ${inchis ? 'text-[#767A82] line-through' : 'text-[#26282D]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu} <ProgresPasi ctx={ctx} t={t} /></button>
-            <span className={`shrink-0 text-[13px] font-bold ${esteIntarziat(t) ? 'text-[#C4352B]' : 'text-[#26282D]'}`}>{t.termen ? formatTermen(t.termen) : '—'}</span>
-          </div>
-          <div className="mt-1.5 flex items-center justify-between gap-2">
-            <span className="flex min-w-0 flex-wrap gap-1"><Eticheta t={t} ctx={ctx} arataEveniment={arataEveniment} arataTag={!coloaneFixe} /></span>
-            <span className="flex shrink-0 items-center gap-1">{dd}{butonSterge}</span>
+        {/* telefon: titlul pe un rând, dedesubt statusul (etichetă care deschide un meniu lipit) + termen · tag · checklist · prioritate */}
+        <div className="border-t border-[#F0F0F2] px-4 py-3 sm:hidden">
+          <button type="button" disabled={doarCitire} onClick={() => onOpen(t)} className={`block w-full text-left text-[15px] font-medium leading-snug ${doarCitire ? 'cursor-default' : ''} ${inchis ? 'text-[#767A82] line-through' : 'text-[#26282D]'}`}><EtichetaNou ctx={ctx} t={t} />{t.titlu}</button>
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[12px] text-[#6B6E75]">
+            <StatusDropdown pastila status={t.status} poate={!doarCitire && ctx.poateSchimbaStatus(t) && !ctx.inghetat(t) && !ctx.evenimentAnulat(t.eveniment_id)} poateAnula={!doarCitire && ctx.poateAnula(t)} onChange={(s) => seteaza(t, s)} onDeschide={doarCitire ? undefined : () => onOpen(t)} />
+            {[
+              t.termen && <span key="t" className={esteIntarziat(t) ? 'font-semibold text-[#C4352B]' : ''}>{formatTermen(t.termen)}</span>,
+              (() => { const e = t.tip === 'solicitare' ? ctx.eticheta(t) : t.tip === 'eveniment' ? (arataEveniment ? ctx.evMap[t.eveniment_id]?.nume : null) : t.tag; return e ? <span key="e" className="max-w-[160px] truncate">{e}</span> : null })(),
+              ctx.progresPasi?.(t) && <ProgresPasi key="p" ctx={ctx} t={t} />,
+              t.prioritate === 'mare' && <span key="m" className="font-semibold text-[#C4352B]">▲ Mare</span>,
+            ].filter(Boolean).map((x, i) => <span key={i} className="inline-flex items-center gap-2">{i > 0 && <span aria-hidden="true">·</span>}{x}</span>)}
           </div>
         </div>
         {/* desktop: rând de tabel */}

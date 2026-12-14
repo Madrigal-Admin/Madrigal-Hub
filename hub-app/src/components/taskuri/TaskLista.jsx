@@ -6,6 +6,7 @@ import TabelTaskuri, { SelectorColoane } from './TabelTaskuri'
 import { useColoane } from '../../lib/taskuri/editare'
 import ButonExport from './ButonExport'
 import BaraFiltre, { SubsolFiltre } from './BaraFiltre'
+import Alegere from '@shared/Alegere'
 
 // Lista de taskuri cu filtre (aceleași reguli ca în „Taskurile mele"). Statusul se schimbă direct din listă.
 // `stareImplicita`: ce se vede la deschidere (implicit „Active"; „Toate" în Setări).
@@ -31,11 +32,11 @@ export default function TaskLista({ taskuri, ctx, onOpen, arataEveniment = true,
   const vizibile = useMemo(() => aplicaFiltre(baza, f, ctx), [baza, stare, f0.tipuri, f0.taguri, f0.text, ctx]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const selectResp = arataResponsabil && (
-    <select className={`${inputCls} !w-auto !min-h-[34px] !rounded-[8px]`} value={resp} onChange={(e) => setResp(e.target.value)} aria-label="Responsabil">
+    <Alegere className={`${inputCls} !w-auto !min-h-[34px] !rounded-[8px]`} value={resp} onChange={(e) => setResp(e.target.value)} aria-label="Responsabil">
       <option value="">Toți responsabilii</option>
       <option value="__nimeni">Fără responsabil</option>
       {responsabili.map((r) => <option key={r.id} value={r.id}>{r.nume}</option>)}
-    </select>
+    </Alegere>
   )
 
   return (

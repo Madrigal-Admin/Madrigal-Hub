@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx'
 import { supabase } from '../../supabaseClient'
 import { formatDate, calculateBalance } from '../../lib/leaveCalculations'
 import { aziIso } from '@shared/dataLocala'
+import Alegere from '@shared/Alegere'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -100,7 +101,7 @@ export default function RecoveriesTab() {
         <h3 className="font-display text-lg font-semibold text-ink">Adaugă recuperare</h3>
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-600">Angajat</label>
-          <select
+          <Alegere
             value={employeeId}
             onChange={(e) => setEmployeeId(e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -111,7 +112,7 @@ export default function RecoveriesTab() {
                 {e.nume_complet}
               </option>
             ))}
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-600">

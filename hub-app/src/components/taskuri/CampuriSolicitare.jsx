@@ -3,6 +3,7 @@ import { esteAltul, optiuniCamp } from '../../lib/taskuri/solicitari'
 import AngajatiPicker from './AngajatiPicker'
 import SelectieMultipla from './SelectieMultipla'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 // Câmpurile din șablonul unei categorii (Design grafic, Foto-video…), în ordinea din Setări.
 export default function CampuriSolicitare({ campuri, valori, setValoare, ctx, eveniment }) {
@@ -18,10 +19,10 @@ export default function CampuriSolicitare({ campuri, valori, setValoare, ctx, ev
           <div key={c.id}>
             <label htmlFor={id} className={labelCls}>{c.eticheta}{c.obligatoriu ? ' *' : ''}</label>
             {c.tip === 'lista' && (
-              <select id={id} className={inputCls} value={v || ''} onChange={(e) => setValoare(c.cheie, e.target.value)}>
+              <Alegere id={id} className={inputCls} value={v || ''} onChange={(e) => setValoare(c.cheie, e.target.value)}>
                 <option value="">— alege —</option>
                 {optiuni.map((o) => <option key={o.cod} value={o.cod}>{o.eticheta}</option>)}
-              </select>
+              </Alegere>
             )}
             {c.tip === 'multi' && <SelectieMultipla id={id} optiuni={optiuni} valoare={v || []} onChange={(x) => setValoare(c.cheie, x)} />}
             {c.tip === 'persoana' && <AngajatiPicker single angajati={angajati} valoare={v ? [v] : []} onChange={(x) => setValoare(c.cheie, x[0] || '')} />}

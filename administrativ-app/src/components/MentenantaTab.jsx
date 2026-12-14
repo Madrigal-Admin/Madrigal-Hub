@@ -4,6 +4,7 @@ import { supabase } from '../supabaseClient'
 import ListEditorModal from './ListEditorModal'
 import DataInput from '@shared/DataInput'
 import { aziIso } from '@shared/dataLocala'
+import Alegere from '@shared/Alegere'
 
 const EMPTY_FORM = { categorie_id: '', locatie_id: '', denumire: '', data_ultima_verificare: '', data_urmatoarea_verificare: '' }
 const AZI = aziIso()
@@ -143,7 +144,7 @@ export default function MentenantaTab() {
       <form onSubmit={handleSubmit} className="mb-6 grid grid-cols-1 gap-4 rounded-xl bg-white p-5 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm text-slate-600">Categorie</label>
-          <select
+          <Alegere
             value={form.categorie_id}
             onChange={(e) => setForm({ ...form, categorie_id: e.target.value })}
             className="mb-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
@@ -152,7 +153,7 @@ export default function MentenantaTab() {
             {categorii.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
-          </select>
+          </Alegere>
           <div className="flex gap-1.5">
             <input
               value={categorieNoua}
@@ -176,7 +177,7 @@ export default function MentenantaTab() {
 
         <div>
           <label className="mb-1 block text-sm text-slate-600">Locație</label>
-          <select
+          <Alegere
             value={form.locatie_id}
             onChange={(e) => setForm({ ...form, locatie_id: e.target.value })}
             className="mb-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
@@ -185,7 +186,7 @@ export default function MentenantaTab() {
             {locatii.map((l) => (
               <option key={l.id} value={l.id}>{l.name}</option>
             ))}
-          </select>
+          </Alegere>
           <div className="flex gap-1.5">
             <input
               value={locatieNoua}

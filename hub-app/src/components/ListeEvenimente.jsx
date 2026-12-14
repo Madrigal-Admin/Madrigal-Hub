@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { X as XIcon, Plus, Trash2, Lock } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { PALETA, slug } from '../lib/evenimente'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 const inputCls = 'w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm focus:border-accent focus:outline-none'
 
@@ -62,6 +63,7 @@ export default function ListeEvenimente({ tipuri, statusuri, evenimente, onClose
 
   return (
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
+      <InchideLaInapoi onInchide={onClose} />
       <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-slate-800">Liste editabile</h3>

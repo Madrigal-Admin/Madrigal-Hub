@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { X, ArrowLeft } from 'lucide-react'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 // Structura (shell) comună pentru toate pop-up-urile din "Ghidul
 // angajatului". Fiecare categorie (Despre, Echipa, Info, Documente)
@@ -83,6 +84,7 @@ export default function GhidModal({ title, icon: Icon, tabs, activeTab, onTabCha
       className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center sm:p-6"
       onMouseDown={handleBackdropClick}
     >
+        <InchideLaInapoi onInchide={onClose} />
       <div
         ref={dialogRef}
         role="dialog"

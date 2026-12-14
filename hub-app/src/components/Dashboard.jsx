@@ -76,8 +76,8 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
   // Banda de cifre e și filtru: click = filtrează lista de mai jos, click din nou = înapoi la „Toate"
   const casete = [
     { cod: 'intarziate', eticheta: 'Întârziate', n: ctx ? nrIntarziate : '–', subtitlu: vedere === 'deschise' ? 'taskuri date de tine, în întârziere' : 'au nevoie de atenție', culoare: nrIntarziate ? 'text-[#C4352B]' : '' },
-    { cod: 'azi', eticheta: 'Scadente azi', n: ctx ? nrAzi : '–', subtitlu: 'de făcut sau în lucru' },
-    { cod: 'sapte', eticheta: 'Următoarele 7 zile', n: ctx ? nr7 : '–', subtitlu: 'încă deschise' },
+    { cod: 'azi', eticheta: 'Scadente azi', scurt: 'Azi', n: ctx ? nrAzi : '–', subtitlu: 'de făcut sau în lucru' },
+    { cod: 'sapte', eticheta: 'Următoarele 7 zile', scurt: '7 zile', n: ctx ? nr7 : '–', subtitlu: 'încă deschise' },
     { cod: 'terminat', eticheta: 'Terminate', n: ctx ? nrTerminate : '–', subtitlu: 'finalizate, toate', culoare: 'text-[#1F8A5B]' },
   ]
   const comutaFiltru = (f) => setFiltru((cur) => (cur === f ? 'active' : f))
@@ -141,8 +141,11 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
 
       {privire && ctx && <PrivireGenerala ctx={ctx} onClose={() => setPrivire(false)} />}
 
-      {poateCrea &&
-        butonTaskNou('fixed bottom-[84px] right-4 z-20 inline-flex min-h-[52px] items-center gap-2 rounded-[10px] bg-accent px-5 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(23,32,54,0.3)] sm:hidden')}
+      {poateCrea && (
+        <button type="button" onClick={() => acte.taskNou()} aria-label="Task nou" title="Task nou" className="fixed bottom-[84px] right-4 z-20 inline-flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-[0_6px_16px_rgba(23,32,54,0.28)] sm:hidden">
+          <Plus size={24} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      )}
     </main>
   )
 }

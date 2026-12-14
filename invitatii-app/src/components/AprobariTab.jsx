@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { formatDataScurta, mesajEroare, esteEroareCod, profilul } from '../lib/format'
 import { BaraLocuri, Btn, Card, FilterChip, LegendaLocuri, PageHeader, Pill, totalLocuri } from './ui'
+import Alegere from '@shared/Alegere'
 
 const STATUS = {
   in_asteptare: { label: 'În așteptare', culoare: 'galben' },
@@ -122,7 +123,7 @@ export default function AprobariTab({ onChanged }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <label htmlFor="ev-aprobari" className="mb-1 block text-xs font-bold text-slate-600">Eveniment</label>
-                <select
+                <Alegere
                   id="ev-aprobari"
                   value={evenimentId}
                   onChange={(e) => setEvenimentId(e.target.value)}
@@ -135,7 +136,7 @@ export default function AprobariTab({ onChanged }) {
                       {e.asteptare > 0 ? ` — ${e.asteptare} în așteptare` : ''}
                     </option>
                   ))}
-                </select>
+                </Alegere>
               </div>
               {locuri && (
                 <div className="text-right">

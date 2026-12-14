@@ -6,6 +6,7 @@ import { formatDate, STATUS_LABELS_ADMIN, LEAVE_TYPES } from '../../lib/leaveCal
 import EmployeeMultiSelect from './EmployeeMultiSelect'
 import DataInput from '@shared/DataInput'
 import { aziIso } from '@shared/dataLocala'
+import Alegere from '@shared/Alegere'
 
 export default function ReportSection() {
   const [employees, setEmployees] = useState([])
@@ -200,7 +201,7 @@ export default function ReportSection() {
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">Tip concediu</label>
-            <select
+            <Alegere
               value={leaveType}
               onChange={(e) => setLeaveType(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -211,7 +212,7 @@ export default function ReportSection() {
                   {t}
                 </option>
               ))}
-            </select>
+            </Alegere>
           </div>
         </div>
 

@@ -5,6 +5,8 @@ import { IMPLICARI, culoareText } from '../lib/evenimente'
 import AngajatiPicker from './AngajatiPicker'
 import SelectorLocalitate from './SelectorLocalitate'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 const inputCls = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-accent focus:outline-none'
 const labelCls = 'mb-1 block text-xs font-medium text-slate-600'
@@ -113,6 +115,7 @@ export default function EvenimentForm({ eveniment, tipuri, statusuri, angajati, 
 
   return (
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-8">
+      <InchideLaInapoi onInchide={onClose} />
       <form onSubmit={salveaza} className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-slate-800">{editare ? 'Editează evenimentul' : 'Eveniment nou'}</h3>
@@ -188,28 +191,28 @@ export default function EvenimentForm({ eveniment, tipuri, statusuri, angajati, 
             </div>
             <div>
               <label className={labelCls}>Implicare</label>
-              <select className={inputCls} value={f.implicare} onChange={(e) => set('implicare', e.target.value)}>
+              <Alegere className={inputCls} value={f.implicare} onChange={(e) => set('implicare', e.target.value)}>
                 <option value="">— nespecificat —</option>
                 {IMPLICARI.map((i) => (
                   <option key={i} value={i}>{i}</option>
                 ))}
-              </select>
+              </Alegere>
             </div>
             <div>
               <label className={labelCls}>Vânzare bilete</label>
-              <select className={inputCls} value={f.bilete} onChange={(e) => set('bilete', e.target.value)}>
+              <Alegere className={inputCls} value={f.bilete} onChange={(e) => set('bilete', e.target.value)}>
                 <option value="">— nespecificat —</option>
                 <option value="da">Da</option>
                 <option value="nu">Nu</option>
-              </select>
+              </Alegere>
             </div>
             <div>
               <label className={labelCls}>Status</label>
-              <select className={inputCls} value={f.status} onChange={(e) => set('status', e.target.value)}>
+              <Alegere className={inputCls} value={f.status} onChange={(e) => set('status', e.target.value)}>
                 {statusuri.map((s) => (
                   <option key={s.cod} value={s.cod}>{s.nume}</option>
                 ))}
-              </select>
+              </Alegere>
             </div>
           </div>
 

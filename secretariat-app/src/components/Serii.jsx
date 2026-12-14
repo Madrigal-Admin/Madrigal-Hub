@@ -5,6 +5,7 @@ import { azi, mesajEroare } from '../lib/util'
 import { btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 import { Eroare, Fereastra } from './comun'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 // „INT RU 7/2026” — același format ca în baza de date
 export function numarDin(registru, doc, serii) {
@@ -35,10 +36,10 @@ export function SerieSelect({ serii, valoare, onChange, dezactivat = false, id =
   return (
     <div>
       <label className={labelCls} htmlFor={id}>Serie *</label>
-      <select id={id} className={inputCls} value={valoare} disabled={dezactivat} onChange={(e) => onChange(e.target.value)}>
+      <Alegere id={id} className={inputCls} value={valoare} disabled={dezactivat} onChange={(e) => onChange(e.target.value)}>
         <option value="">Alege seria…</option>
         {vizibile.map((s) => <option key={s.id} value={s.id}>{s.cod} — {s.denumire}</option>)}
-      </select>
+      </Alegere>
     </div>
   )
 }

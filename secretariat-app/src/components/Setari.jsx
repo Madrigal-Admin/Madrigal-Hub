@@ -5,6 +5,7 @@ import { formatData, mesajEroare } from '../lib/util'
 import { btnDanger, btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
 import { Card, Eroare, Info, Titlu } from './comun'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 // Listă editabilă simplă (canale, tipuri de document). Nu se șterge nimic: se dezactivează.
 function ListEditor({ tabel, titlu, descriere, reload }) {
@@ -224,9 +225,9 @@ function Numerotare({ admin, serii }) {
         </p>
         <div className="mt-3 max-w-xs">
           <label className={labelCls} htmlFor="serie_start">Serie</label>
-          <select id="serie_start" className={inputCls} value={serieId} onChange={(e) => setSerieId(e.target.value)}>
+          <Alegere id="serie_start" className={inputCls} value={serieId} onChange={(e) => setSerieId(e.target.value)}>
             {serii.map((x) => <option key={x.id} value={x.id}>{x.cod} — {x.denumire}</option>)}
-          </select>
+          </Alegere>
         </div>
       </div>
       <Eroare>{eroare}</Eroare>

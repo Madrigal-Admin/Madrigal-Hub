@@ -5,6 +5,7 @@ import TagPicker, { normalizeazaTag } from './TagPicker'
 import { Avatar, numeAfisat } from '../../lib/taskuri/persoane'
 import { propune } from '../../lib/taskuri/undo'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 const PUNCT = { mare: '#C4352B', medie: '#C77700', mica: '#767A82' }
 const camp = 'w-full rounded-md border border-[#767A82] bg-white px-2 py-1 text-[13px] text-[#26282D] focus:border-accent focus:outline-none'
@@ -83,17 +84,17 @@ export default function CelulaEditabila({ tip, task, ctx, poate, onEroare, clasa
   }
   if (tip === 'prioritate') {
     return (
-      <select className={camp} defaultValue={task.prioritate} {...comun} onChange={(e) => salveaza({ prioritate: e.target.value })} onBlur={renunta}>
+      <Alegere className={camp} deschisInitial defaultValue={task.prioritate} {...comun} onChange={(e) => salveaza({ prioritate: e.target.value })} onBlur={renunta}>
         {PRIORITATI.map((p) => <option key={p.cod} value={p.cod}>{p.nume}</option>)}
-      </select>
+      </Alegere>
     )
   }
   if (tip === 'responsabil') {
     return (
-      <select className={camp} defaultValue={task.responsabil_id || ''} {...comun} onChange={(e) => salveaza({ responsabil_id: e.target.value || null })} onBlur={renunta}>
+      <Alegere className={camp} deschisInitial defaultValue={task.responsabil_id || ''} {...comun} onChange={(e) => salveaza({ responsabil_id: e.target.value || null })} onBlur={renunta}>
         <option value="">— fără responsabil —</option>
         {optiuniResponsabil(ctx, task).map((a) => <option key={a.id} value={a.id}>{a.nume_complet}</option>)}
-      </select>
+      </Alegere>
     )
   }
   if (tip === 'tag') {

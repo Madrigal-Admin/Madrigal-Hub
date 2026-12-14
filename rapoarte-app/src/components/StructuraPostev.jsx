@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Plus, Pencil } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { inputCls, labelCls, btnPrimary, btnGhost, cardCls } from '../lib/ui'
+import Alegere from '@shared/Alegere'
 
 const MODURI = [
   { v: '', l: '— nu apare' },
@@ -96,9 +97,9 @@ export default function StructuraPostev() {
         {f.nou && (
           <div>
             <label className={labelCls}>Tip</label>
-            <select className={inputCls} value={f.tip} onChange={(e) => setCampEditat({ ...f, tip: e.target.value })}>
+            <Alegere className={inputCls} value={f.tip} onChange={(e) => setCampEditat({ ...f, tip: e.target.value })}>
               {TIPURI_CAMP.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}
-            </select>
+            </Alegere>
           </div>
         )}
         <div>
@@ -180,7 +181,7 @@ export default function StructuraPostev() {
                   </td>
                   {tipuri.filter((t) => t.activ).map((t) => (
                     <td key={t.cod} className="px-1 py-2">
-                      <select
+                      <Alegere
                         className="w-full rounded-lg border border-slate-300 bg-white px-1 py-1 text-xs focus-ring"
                         value={matrice.find((m) => m.camp_cod === c.cod && m.tip_cod === t.cod)?.mod || ''}
                         onChange={(e) => seteazaMod(c.cod, t.cod, e.target.value)}
@@ -188,7 +189,7 @@ export default function StructuraPostev() {
                         {MODURI.map((m) => (
                           <option key={m.v} value={m.v}>{m.l}</option>
                         ))}
-                      </select>
+                      </Alegere>
                     </td>
                   ))}
                   <td className="py-2 pl-2">

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Send, CheckCircle2, AlertCircle } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { CERTIFICATE_TYPES, DELIVERY_METHODS } from '../lib/leaveCalculations'
+import Alegere from '@shared/Alegere'
 
 export default function CertificateRequestForm({ employee }) {
   const [certificateType, setCertificateType] = useState(CERTIFICATE_TYPES[0])
@@ -67,7 +68,7 @@ export default function CertificateRequestForm({ employee }) {
       <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700">Tip adeverință</label>
-          <select
+          <Alegere
             value={certificateType}
             onChange={(e) => setCertificateType(e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -77,7 +78,7 @@ export default function CertificateRequestForm({ employee }) {
                 {t}
               </option>
             ))}
-          </select>
+          </Alegere>
         </div>
 
         <div>
@@ -94,7 +95,7 @@ export default function CertificateRequestForm({ employee }) {
           <label className="mb-1 block text-sm font-medium text-slate-700">
             Doresc să intru în posesia documentului:
           </label>
-          <select
+          <Alegere
             value={deliveryMethod}
             onChange={(e) => setDeliveryMethod(e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
@@ -104,7 +105,7 @@ export default function CertificateRequestForm({ employee }) {
                 {m}
               </option>
             ))}
-          </select>
+          </Alegere>
         </div>
 
         <div>

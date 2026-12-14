@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp, Download, Lock, RotateCcw, Search, X } from 'lucide-react'
 import { supabase } from '../supabaseClient'
+import Alegere from '@shared/Alegere'
 
 // Jurnal activitate: cine a adăugat / modificat / șters ce, în toate tool-urile.
 // Rândurile le scrie baza de date (migrarea 31); le vede doar adminul Hub. Păstrare 12 luni.
@@ -196,7 +197,7 @@ export default function AdminJurnal() {
         </label>
         <label className="block">
           <span className="mb-1 block text-[11px] font-medium text-slate-600">Utilizator</span>
-          <select value={f.actor} onChange={setCamp('actor')} className={sel}>
+          <Alegere value={f.actor} onChange={setCamp('actor')} className={sel}>
             <option value="">Toți</option>
             {ACTORI_SPECIALI.map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
@@ -204,33 +205,33 @@ export default function AdminJurnal() {
             {angajati.map((a) => (
               <option key={a.id} value={a.id}>{a.nume_complet}</option>
             ))}
-          </select>
+          </Alegere>
         </label>
         <label className="block">
           <span className="mb-1 block text-[11px] font-medium text-slate-600">Tool</span>
-          <select value={f.tool} onChange={setCamp('tool')} className={sel}>
+          <Alegere value={f.tool} onChange={setCamp('tool')} className={sel}>
             <option value="">Toate</option>
             {TOOLURI.map((t) => (
               <option key={t} value={t}>{t}</option>
             ))}
-          </select>
+          </Alegere>
         </label>
         <label className="block">
           <span className="mb-1 block text-[11px] font-medium text-slate-600">Acțiune</span>
-          <select value={f.actiune} onChange={setCamp('actiune')} className={sel}>
+          <Alegere value={f.actiune} onChange={setCamp('actiune')} className={sel}>
             <option value="">Toate</option>
             {Object.entries(ACTIUNI).map(([k, a]) => (
               <option key={k} value={k}>{a.nume}</option>
             ))}
-          </select>
+          </Alegere>
         </label>
         <label className="block">
           <span className="mb-1 block text-[11px] font-medium text-slate-600">Perioadă</span>
-          <select value={f.perioada} onChange={setCamp('perioada')} className={sel}>
+          <Alegere value={f.perioada} onChange={setCamp('perioada')} className={sel}>
             {PERIOADE.map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
             ))}
-          </select>
+          </Alegere>
         </label>
       </div>
 

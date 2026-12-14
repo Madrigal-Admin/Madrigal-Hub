@@ -8,6 +8,7 @@ import { Eroare, Info } from './comun'
 import { SerieSelect } from './Serii'
 import { AngajatiMulti, ContactPicker, DocPicker, RespPicker } from './Pickere'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 const FARA_NUMAR = 'fără număr'
 
@@ -181,17 +182,17 @@ export default function DocumentForm({ registru, doc, prefill, serieImplicita, r
 
           <div>
             <label className={labelCls} htmlFor="canal">{info.canal} *</label>
-            <select id="canal" className={inputCls} value={f.canal_id} onChange={(e) => set('canal_id', e.target.value)}>
+            <Alegere id="canal" className={inputCls} value={f.canal_id} onChange={(e) => set('canal_id', e.target.value)}>
               <option value="">Alege…</option>
               {canaleActive.map((c) => <option key={c.id} value={c.id}>{c.denumire}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div>
             <label className={labelCls} htmlFor="tip">Tip document</label>
-            <select id="tip" className={inputCls} value={f.tip_id} onChange={(e) => set('tip_id', e.target.value)}>
+            <Alegere id="tip" className={inputCls} value={f.tip_id} onChange={(e) => set('tip_id', e.target.value)}>
               <option value="">—</option>
               {tipuriActive.map((t) => <option key={t.id} value={t.id}>{t.denumire}</option>)}
-            </select>
+            </Alegere>
           </div>
 
           <RespPicker
@@ -222,10 +223,10 @@ export default function DocumentForm({ registru, doc, prefill, serieImplicita, r
             <>
               <div>
                 <label className={labelCls} htmlFor="semnatar">Semnatar (opțional)</label>
-                <select id="semnatar" className={inputCls} value={f.semnatar_id} onChange={(e) => set('semnatar_id', e.target.value)}>
+                <Alegere id="semnatar" className={inputCls} value={f.semnatar_id} onChange={(e) => set('semnatar_id', e.target.value)}>
                   <option value="">—</option>
                   {activi.map((a) => <option key={a.id} value={a.id}>{a.nume_complet}</option>)}
-                </select>
+                </Alegere>
               </div>
               <div>
                 <label className={labelCls} htmlFor="data_tr">Data transmiterii efective (opțional)</label>

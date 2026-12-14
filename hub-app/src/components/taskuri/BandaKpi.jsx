@@ -2,7 +2,7 @@
 // elemente: [{ cod, eticheta, n, subtitlu, culoare?, ascunsPeTelefon? }]. Fiecare casetă filtrează lista de dedesubt (aria-pressed).
 export default function BandaKpi({ elemente, activ = null, onClick }) {
   return (
-    <div className="grid grid-cols-2 overflow-hidden rounded-[10px] border border-[#E5E6E8] bg-white sm:grid-cols-4" role="group" aria-label="Cifre rapide">
+    <div className="grid grid-cols-4 overflow-hidden rounded-[10px] border border-[#E5E6E8] bg-white" role="group" aria-label="Cifre rapide">
       {elemente.map((e, i) => (
         <button
           key={e.cod}
@@ -10,12 +10,12 @@ export default function BandaKpi({ elemente, activ = null, onClick }) {
           aria-pressed={activ === e.cod}
           title={activ === e.cod ? 'Apasă din nou ca să scoți filtrul' : 'Filtrează lista de mai jos'}
           onClick={() => onClick?.(e.cod)}
-          className={`relative px-4 py-3.5 text-left transition-colors hover:bg-[#F8F8F9] sm:px-[18px] ${i < elemente.length - 1 ? 'sm:border-r sm:border-[#E8E9EB]' : ''} ${i % 2 === 0 ? 'border-r border-[#E8E9EB] sm:border-r' : ''} ${i < 2 ? 'border-b border-[#E8E9EB] sm:border-b-0' : ''} ${activ === e.cod ? 'bg-[#F8F8F9] shadow-[inset_0_0_0_2px_#26282D]' : ''}`}
+          className={`relative min-w-0 px-2.5 py-2.5 text-left transition-colors hover:bg-[#F8F8F9] sm:px-[18px] sm:py-3.5 ${i < elemente.length - 1 ? 'border-r border-[#E8E9EB]' : ''} ${activ === e.cod ? 'bg-[#F8F8F9] shadow-[inset_0_0_0_2px_#26282D]' : ''}`}
         >
-          {activ === e.cod && <span aria-hidden="true" title="Scoate filtrul" className="absolute right-2 top-1.5 text-[15px] leading-none text-[#26282D]">×</span>}
-          <div className="text-xs text-[#6B6E75]">{e.eticheta}</div>
-          <div className={`my-1 text-[22px] font-semibold leading-tight ${e.culoare || ''}`}>{e.n}</div>
-          <div className="text-xs text-[#767A82]">{e.subtitlu}</div>
+          {activ === e.cod && <span aria-hidden="true" title="Scoate filtrul" className="absolute right-1.5 top-1 text-[15px] leading-none text-[#26282D]">×</span>}
+          <div className="truncate text-[11px] text-[#6B6E75] sm:text-xs">{e.scurt ? <><span className="sm:hidden">{e.scurt}</span><span className="hidden sm:inline">{e.eticheta}</span></> : e.eticheta}</div>
+          <div className={`text-[19px] font-semibold leading-tight sm:my-1 sm:text-[22px] ${e.culoare || ''}`}>{e.n}</div>
+          <div className="hidden text-xs text-[#767A82] sm:block">{e.subtitlu}</div>
         </button>
       ))}
     </div>

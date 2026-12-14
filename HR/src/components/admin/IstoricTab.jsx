@@ -4,6 +4,7 @@ import { supabase } from '../../supabaseClient'
 import { formatDate } from '../../lib/leaveCalculations'
 import { ultima, scadenta, statusScadenta, normText, parseNota, formatNota, eticheta, CALIFICATIVE } from '../../lib/istoricHr'
 import DataInput from '@shared/DataInput'
+import Alegere from '@shared/Alegere'
 
 const inputCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring'
 const btnPrimary = 'flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus-ring disabled:opacity-50'
@@ -20,10 +21,10 @@ function Pastila({ st }) {
 function Camp({ def, value, onChange }) {
   if (def.type === 'select') {
     return (
-      <select className={inputCls} value={value || ''} onChange={(e) => onChange(e.target.value)}>
+      <Alegere className={inputCls} value={value || ''} onChange={(e) => onChange(e.target.value)}>
         <option value="">— Alege —</option>
         {def.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+      </Alegere>
     )
   }
   return <input className={inputCls} value={value ?? ''} placeholder={def.placeholder || ''} onChange={(e) => onChange(e.target.value)} />
@@ -180,10 +181,10 @@ export default function IstoricTab({ config }) {
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input value={cauta} onChange={(e) => setCauta(e.target.value)} placeholder="Caută după nume…" className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus-ring" />
             </div>
-            <select value={dept} onChange={(e) => setDept(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring">
+            <Alegere value={dept} onChange={(e) => setDept(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring">
               <option value="">Toate departamentele</option>
               {departamente.map((d) => <option key={d} value={d}>{d}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
             {vizibili.length === 0 && <p className="p-4 text-sm text-slate-500">Niciun angajat găsit.</p>}
@@ -347,10 +348,10 @@ function BulkForm({ config, angajati, departamente, randuri, onClose, onDone }) 
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={cauta} onChange={(e) => setCauta(e.target.value)} placeholder="Caută după nume…" className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus-ring" />
           </div>
-          <select value={dept} onChange={(e) => setDept(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring">
+          <Alegere value={dept} onChange={(e) => setDept(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-ring">
             <option value="">Toate departamentele</option>
             {departamente.map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
+          </Alegere>
           <button onClick={toggleToate} className={btnGhost}>{toateVizibile ? 'Deselectează lista' : 'Selectează toți din listă'}</button>
         </div>
         <div className="max-h-80 overflow-y-auto rounded-lg border border-slate-100">
@@ -434,9 +435,9 @@ function Rezultate({ config, angajati, randuri, onClose }) {
         <>
           <div className="max-w-xs">
             <label className="mb-1 block text-xs font-medium text-slate-600">Data evaluării</label>
-            <select className={inputCls} value={data} onChange={(e) => setData(e.target.value)}>
+            <Alegere className={inputCls} value={data} onChange={(e) => setData(e.target.value)}>
               {date.map((d) => <option key={d} value={d}>{formatDate(d)}</option>)}
-            </select>
+            </Alegere>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-sm">
@@ -448,10 +449,10 @@ function Rezultate({ config, angajati, randuri, onClose }) {
                   <tr key={r.id} className="border-t border-slate-100">
                     <td className="px-4 py-2 font-medium text-slate-800">{nume}</td>
                     <td className="px-4 py-2">
-                      <select className={inputCls} value={vals[r.id]?.calificativ || ''} onChange={(e) => setVals({ ...vals, [r.id]: { ...vals[r.id], calificativ: e.target.value } })}>
+                      <Alegere className={inputCls} value={vals[r.id]?.calificativ || ''} onChange={(e) => setVals({ ...vals, [r.id]: { ...vals[r.id], calificativ: e.target.value } })}>
                         <option value="">—</option>
                         {CALIFICATIVE.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                      </select>
+                      </Alegere>
                     </td>
                     <td className="px-4 py-2">
                       <input className={`${inputCls} max-w-[110px]`} value={vals[r.id]?.nota ?? ''} placeholder="ex. 4,6" onChange={(e) => setVals({ ...vals, [r.id]: { ...vals[r.id], nota: e.target.value } })} />

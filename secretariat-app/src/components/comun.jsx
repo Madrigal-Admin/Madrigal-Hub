@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { MOD_SEMNARE_SCURT, STARE_SEMNATAR, STATUSURI } from '../lib/roluri'
 import { btnGhost, btnPrimary, inputCls, labelCls } from '../lib/ui'
+import { InchideLaInapoi } from '@shared/inapoi'
 
 export function StareBadge({ stare }) {
   const s = STATUSURI[stare] || { label: stare, clasa: 'bg-slate-100 text-slate-600' }
@@ -137,6 +138,7 @@ export function Fereastra({ titlu, subtitlu, children, onInchide, latime = 'max-
   }, [onInchide])
   return (
     <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/45 p-3 md:p-10">
+      <InchideLaInapoi onInchide={onInchide} />
       <div role="dialog" aria-modal="true" aria-label={titlu} className={`w-full ${latime} rounded-2xl bg-white shadow-2xl`}>
         <div className="flex items-start gap-3 border-b border-slate-100 px-6 py-4">
           <div>

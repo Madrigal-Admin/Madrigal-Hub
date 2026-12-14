@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import FiltruAngajati, { FILTRU_GOL, potrivesteFiltru } from './FiltruAngajati'
 import { supabase } from '../supabaseClient'
+import Alegere from '@shared/Alegere'
 
 const EMPTY_FORM = {
   nume_complet: '',
@@ -136,7 +137,7 @@ export default function AdminAngajati() {
 
         <div>
           <label className="block text-sm text-slate-600 mb-1">Departament</label>
-          <select
+          <Alegere
             value={form.departament_id}
             onChange={(e) => setForm({ ...form, departament_id: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent bg-white"
@@ -147,12 +148,12 @@ export default function AdminAngajati() {
                 {d.name}
               </option>
             ))}
-          </select>
+          </Alegere>
         </div>
 
         <div>
           <label className="block text-sm text-slate-600 mb-1">Funcție</label>
-          <select
+          <Alegere
             value={form.functie_id}
             onChange={(e) => setForm({ ...form, functie_id: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent bg-white"
@@ -163,7 +164,7 @@ export default function AdminAngajati() {
                 {p.name}
               </option>
             ))}
-          </select>
+          </Alegere>
         </div>
 
         <label className="flex items-center gap-2 text-sm text-slate-600">

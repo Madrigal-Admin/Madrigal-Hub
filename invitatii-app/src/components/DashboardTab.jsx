@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { formatData, mesajEroare, profilul } from '../lib/format'
 import { Card, PageHeader, Pill } from './ui'
+import Alegere from '@shared/Alegere'
 
 const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0)
 
@@ -123,23 +124,23 @@ export default function DashboardTab() {
             </div>
             <label className="flex items-center gap-1.5 text-[#6B6E75]">
               An
-              <select value={an} onChange={(e) => setAn(e.target.value)} className={SELECT_CLS}>
+              <Alegere value={an} onChange={(e) => setAn(e.target.value)} className={SELECT_CLS}>
                 <option value="toti">Toți anii</option>
                 {ani.map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
+              </Alegere>
             </label>
             <label className="flex items-center gap-1.5 text-[#6B6E75]">
               Oraș
-              <select value={oras} onChange={(e) => setOras(e.target.value)} className={SELECT_CLS}>
+              <Alegere value={oras} onChange={(e) => setOras(e.target.value)} className={SELECT_CLS}>
                 <option value="toate">Toate orașele</option>
                 {orase.map((o) => <option key={o} value={o}>{o}</option>)}
-              </select>
+              </Alegere>
             </label>
             <label className="flex items-center gap-1.5 text-[#6B6E75]">
               Sortare
-              <select value={sortare} onChange={(e) => setSortare(e.target.value)} className={SELECT_CLS}>
+              <Alegere value={sortare} onChange={(e) => setSortare(e.target.value)} className={SELECT_CLS}>
                 {SORTARI.map((o) => <option key={o.cod} value={o.cod}>{o.eticheta}</option>)}
-              </select>
+              </Alegere>
             </label>
             <div className="inline-flex overflow-hidden rounded-[7px] border border-[#DFE0E3] bg-white" role="group" aria-label="Stare">
               {STARI.map((o, i) => (

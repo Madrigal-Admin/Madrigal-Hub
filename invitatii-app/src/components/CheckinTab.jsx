@@ -3,6 +3,7 @@ import { Check } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { azi, formatData, mesajEroare, profilul } from '../lib/format'
 import { Pill, PageHeader } from './ui'
+import Alegere from '@shared/Alegere'
 
 const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -104,7 +105,7 @@ export default function CheckinTab() {
           <div className="mb-4 flex flex-wrap items-end gap-3">
             <div>
               <label htmlFor="ev-checkin" className="mb-1 block text-xs font-bold text-slate-600">Eveniment</label>
-              <select
+              <Alegere
                 id="ev-checkin"
                 value={evenimentId}
                 onChange={(e) => setEvenimentId(e.target.value)}
@@ -113,7 +114,7 @@ export default function CheckinTab() {
                 {evenimente.map((e) => (
                   <option key={e.id} value={e.id}>{e.nume} — {formatData(e.data)}</option>
                 ))}
-              </select>
+              </Alegere>
             </div>
             <input
               value={cautare}
@@ -124,7 +125,7 @@ export default function CheckinTab() {
             />
             <div>
               <label htmlFor="sort-checkin" className="mb-1 block text-xs font-bold text-slate-600">Sortează după</label>
-              <select
+              <Alegere
                 id="sort-checkin"
                 value={sortare}
                 onChange={(e) => setSortare(e.target.value)}
@@ -132,7 +133,7 @@ export default function CheckinTab() {
               >
                 <option value="nume">Nume</option>
                 <option value="categorie">Categorie</option>
-              </select>
+              </Alegere>
             </div>
           </div>
 

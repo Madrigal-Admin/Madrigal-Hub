@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { LUNI } from '../lib/luni'
 import { inputCls, labelCls } from '../lib/ui'
+import Alegere from '@shared/Alegere'
 
 export default function Nedepuse() {
   const acum = new Date()
@@ -29,15 +30,15 @@ export default function Nedepuse() {
       <div className="grid max-w-md gap-3 sm:grid-cols-2">
         <div>
           <label className={labelCls}>Luna</label>
-          <select className={inputCls} value={luna} onChange={(e) => setLuna(Number(e.target.value))}>
+          <Alegere className={inputCls} value={luna} onChange={(e) => setLuna(Number(e.target.value))}>
             {LUNI.map((l, i) => <option key={l} value={i + 1}>{l}</option>)}
-          </select>
+          </Alegere>
         </div>
         <div>
           <label className={labelCls}>An</label>
-          <select className={inputCls} value={an} onChange={(e) => setAn(Number(e.target.value))}>
+          <Alegere className={inputCls} value={an} onChange={(e) => setAn(Number(e.target.value))}>
             {ani.map((a) => <option key={a} value={a}>{a}</option>)}
-          </select>
+          </Alegere>
         </div>
       </div>
 

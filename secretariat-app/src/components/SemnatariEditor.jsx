@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
 import { ORDINE_SEMNARE } from '../lib/roluri'
 import { inputCls, labelCls } from '../lib/ui'
+import Alegere from '@shared/Alegere'
 
 // Lista semnatarilor (angajați din Hub), în ordinea în care vor semna, plus ordinea de semnare.
 export default function SemnatariEditor({ valoare, onChange, ordine, onOrdine, comune }) {
@@ -55,11 +56,11 @@ export default function SemnatariEditor({ valoare, onChange, ordine, onOrdine, c
           </ol>
         )}
         <label className="sr-only" htmlFor="adauga_semnatar">Adaugă un semnatar</label>
-        <select id="adauga_semnatar" className={`${inputCls} mt-2`} value={alege}
+        <Alegere id="adauga_semnatar" className={`${inputCls} mt-2`} value={alege}
           onChange={(e) => { if (e.target.value) onChange([...valoare, e.target.value]); setAlege('') }}>
           <option value="">Adaugă un semnatar…</option>
           {disponibili.map((a) => <option key={a.id} value={a.id}>{a.nume_complet}</option>)}
-        </select>
+        </Alegere>
       </div>
     </div>
   )
