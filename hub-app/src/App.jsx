@@ -8,7 +8,8 @@ import Shell from './components/Shell'
 import EcranIncarcare from '@shared/EcranIncarcare'
 import { construiesteTooluri } from '@shared/tooluri'
 import { TaskuriProvider } from './components/taskuri/TaskuriContext'
-import { PaginaDepartament, PaginaEvenimente, PaginaSetari } from './components/taskuri/Pagini'
+import { PaginaDepartament, PaginaEvenimente } from './components/taskuri/Pagini'
+import PaginaAdministrare from './components/taskuri/Administrare'
 
 export default function App() {
   const [session, setSession] = useState(undefined) // undefined = încă neverificat
@@ -199,7 +200,7 @@ export default function App() {
         {viewEfectiv === 'admin' && <AdminLayout />}
         {viewEfectiv === 'evenimente' && <PaginaEvenimente onNavigate={navigateTo} />}
         {viewEfectiv === 'departament' && <PaginaDepartament onNavigate={navigateTo} />}
-        {viewEfectiv === 'setari' && <PaginaSetari />}
+        {viewEfectiv === 'setari' && <PaginaAdministrare />}
       </Shell>
     </TaskuriProvider>
   )

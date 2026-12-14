@@ -17,12 +17,14 @@ const CHEI_SORTARE = {
   deadline: (t) => t.termen || '9999-99-99',
   responsabil: (t, ctx) => (t.responsabil_id ? ctx.nume(t.responsabil_id).toLowerCase() : '~'),
   tag: (t) => (t.tag || '~').toLowerCase(),
-  grup: (t, ctx) => (ctx.grupMap?.[t.grup_id]?.nume || t.tag || '~').toLowerCase(),
+  grup: (t, ctx) => numeDepartament(t, ctx).toLowerCase() || '~',
   deschis: (t, ctx) => (t.creat_de ? ctx.nume(t.creat_de).toLowerCase() : '~'),
   prioritate: (t) => ORDINE_PRIORITATE[t.prioritate],
   tip: (t) => (t.tip === 'eveniment' ? 'Task de eveniment' : t.tip === 'solicitare' ? 'Solicitare Media' : 'Task operațional').toLowerCase(),
   creat: (t) => t.created_at || '',
 }
+// Coloana „Departament": departamentul real; taskurile de eveniment scriu „Eveniment", cele Media eticheta lor. Tagul nu se folosește aici.
+export const numeDepartament = (t, ctx) => (t.tip === 'solicitare' ? ctx.eticheta(t) : t.tip === 'eveniment' ? 'Eveniment' : ctx.grupMap?.[t.grup_id]?.nume || '')
 const LATIMI = { deadline: '92px', responsabil: '120px', tag: '100px', grup: '120px', deschis: '104px', prioritate: '84px', tip: '124px', creat: '92px' }
 const ETICHETE = { status: 'Status', titlu: 'Titlu', deadline: 'Deadline', responsabil: 'Responsabil', tag: 'Tag', grup: 'Departament', deschis: 'Deschis de', prioritate: 'Prioritate', tip: 'Tip task', creat: 'Creat la' }
 
@@ -166,7 +168,7 @@ function RandAdaugare({ adauga, onEroare }) {
 }
 
 // coloaneFixe: lista exactă de coloane afișate (fără selectorul „Coloane").
-// doarCitire: fără status, editare, selecție, ștergere si fără deschiderea taskului (pentru Privire Generală).
+// doarCitire: fără status, editare, selecție, ștergere si fără deschiderea taskului (vederi doar pentru citire).
 // Tabel de taskuri folosit peste tot: sortare pe coloane, coloane la alegere, selecție multiplă cu
 // editare în masă și editare directă (doar la taskurile deschise de tine).
 // `grupare` (opțional): { ordine: [eticheta...], fn: (task) => eticheta } pentru secțiuni.
@@ -301,7 +303,7 @@ export default function TabelTaskuri({ taskuri, ctx, onOpen, onEroare, arataEven
               {k === 'deadline' && <CelulaEditabila tip="data" task={t} ctx={ctx} poate={editabil} onEroare={onEroare} scurt />}
               {k === 'responsabil' && <CelulaEditabila tip="responsabil" task={t} ctx={ctx} poate={editabil} onEroare={onEroare} scurt />}
               {k === 'tag' && celula('tag')}
-              {k === 'grup' && <span title={ctx.grupMap?.[t.grup_id]?.nume || t.tag || ''}>{t.tip === 'solicitare' ? ctx.eticheta(t) : ctx.grupMap?.[t.grup_id]?.nume || t.tag || '—'}</span>}
+              {k === 'grup' && <span title={numeDepartament(t, ctx)}>{numeDepartament(t, ctx) || '—'}</span>}
               {k === 'prioritate' && <CelulaEditabila tip="prioritate" task={t} ctx={ctx} poate={editabil} onEroare={onEroare} scurt />}
               {k === 'tip' && <span title={CHEI_SORTARE.tip(t)}>{t.tip === 'eveniment' ? 'Task de eveniment' : t.tip === 'solicitare' ? 'Solicitare Media' : 'Task operațional'}</span>}
               {k === 'creat' && <span>{formatData(t.created_at)}</span>}

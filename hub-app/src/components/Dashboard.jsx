@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react'
-import { Eye, Plus, Settings } from 'lucide-react'
+import { LayoutDashboard, Plus } from 'lucide-react'
 import TaskuriMele from './home/TaskuriMele'
 import BandaKpi, { TaburiAcasa } from './taskuri/BandaKpi'
 import { azi, dataAzi, esteDeschis, grupa, plusZile, prenume } from './home/date'
 import FaraTaskuri from './home/FaraTaskuri'
 import { useTaskuri } from './taskuri/TaskuriContext'
-import PrivireGenerala from './taskuri/PrivireGenerala'
 
 // Homepage orientat pe taskuri. Task nou / detaliu task / checklist se deschid ca ferestre deasupra paginii.
 export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCalendar }) {
   const { ctx, acte, eroare: eroareIncarcare, areTaskuri } = useTaskuri()
   const [filtru, setFiltru] = useState('active') // starea listei (aceeași cu dropdown-ul „Stare")
-  const [privire, setPrivire] = useState(false)
   const [vedere, setVedere] = useState('atribuite') // 'atribuite' = ale mele | 'deschise' = deschise de mine, atribuite altora
 
   // Nu mai ascundem nimic aici: lista își alege singură vederea (implicit „Active"), iar „Terminate" arată TOATE taskurile terminate.
@@ -95,18 +93,13 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
           <h1 className="text-[20px] font-semibold tracking-tight">Bună, {prenume(angajat.nume_complet)}</h1>
           <p className="mt-1 text-[13px] text-[#6B6E75]">{dataAzi()} · {rezumat}</p>
         </div>
-        <div className="hidden items-center gap-3 sm:flex">
+        <div className="flex items-center gap-3">
           {esteAdminTaskuri && (
-            <button type="button" onClick={() => onNavigate('setari')} className="inline-flex h-[34px] items-center gap-2 rounded-[7px] border border-[#DFE0E3] bg-white px-3.5 text-[13px] font-medium text-[#44464B] hover:bg-[#F4F4F5]">
-              <Settings size={15} aria-hidden="true" /> Setări
+            <button type="button" onClick={() => onNavigate('setari')} className="inline-flex h-11 items-center gap-2 rounded-[7px] border border-[#DFE0E3] bg-white px-3.5 text-[13px] font-medium text-[#44464B] hover:bg-[#F4F4F5] sm:h-[34px]">
+              <LayoutDashboard size={15} aria-hidden="true" /> Administrare
             </button>
           )}
-          {esteAdminTaskuri && (
-            <button type="button" onClick={() => setPrivire(true)} className="inline-flex h-[34px] items-center gap-2 rounded-[7px] border border-[#DFE0E3] bg-white px-3.5 text-[13px] font-medium text-[#44464B] hover:bg-[#F4F4F5]">
-              <Eye size={15} aria-hidden="true" /> Privire Generală
-            </button>
-          )}
-          {poateCrea && butonTaskNou('inline-flex h-[34px] items-center gap-2 rounded-[7px] bg-accent px-3.5 text-[13px] font-medium text-white hover:bg-accent-hover')}
+          {poateCrea && butonTaskNou('hidden h-[34px] items-center sm:inline-flex gap-2 rounded-[7px] bg-accent px-3.5 text-[13px] font-medium text-white hover:bg-accent-hover')}
         </div>
       </div>
 
@@ -138,8 +131,6 @@ export default function Dashboard({ angajat, tooluri = [], onNavigate, onOpenCal
           </div>
         </>
       )}
-
-      {privire && ctx && <PrivireGenerala ctx={ctx} onClose={() => setPrivire(false)} />}
 
       {poateCrea && (
         <button type="button" onClick={() => acte.taskNou()} aria-label="Task nou" title="Task nou" className="fixed bottom-[84px] right-4 z-20 inline-flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-[0_6px_16px_rgba(23,32,54,0.28)] sm:hidden">
