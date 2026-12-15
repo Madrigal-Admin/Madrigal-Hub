@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Save, X as XIcon, Plus, Trash2, ArrowRight, Search } from 'lucide-react'
+import { Pencil, Save, X as XIcon, Plus, ArrowRight, Search } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
-import { getHrProfil, getContracte, getContractPrincipal, etichetaContract } from '../../lib/leaveCalculations'
+import { getContracte, getContractPrincipal, etichetaContract } from '../../lib/leaveCalculations'
 import { calculateVechime } from '../../lib/vechimeCalculations'
 import DataInput from '@shared/DataInput'
 import { aziIso } from '@shared/dataLocala'
 import Alegere from '@shared/Alegere'
 import { InchideLaInapoi } from '@shared/inapoi'
 import Taburi from '@shared/Taburi'
+import VechimeAnterioara from './VechimeAnterioara'
 
 const CURRENT_YEAR = new Date().getFullYear()
-
-const emptyVechime = { angajator: '', data_inceput: '', data_sfarsit: '', durata_luni: '' }
 
 // Câmpurile pe care adminul le poate selecta la un "Act adițional" — practic
 // toată fișa HR editabilă, exact cum a fost cerut ("din fișa completă").
@@ -358,11 +357,10 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
   const esteNou = String(cf.id).startsWith('nou-')
 
   const [vechime, setVechime] = useState(angajat.hr_vechime_anterioara || [])
-  const [newVechime, setNewVechime] = useState(emptyVechime)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  const vechimeCalc = calculateVechime(angajat, [])
+  const vechimeCalc = calculateVechime({ ...angajat, hr_vechime_anterioara: vechime }, [])
 
   function upd(key, value) {
     setForm((f) => ({ ...f, [key]: value }))
@@ -526,31 +524,6 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
 
     setSaving(false)
     onSaved()
-  }
-
-  async function addVechime(e) {
-    e.preventDefault()
-    if (!newVechime.angajator.trim()) return
-    const { data, error } = await supabase
-      .from('hr_vechime_anterioara')
-      .insert({
-        angajat_id: angajat.id,
-        angajator: newVechime.angajator.trim(),
-        data_inceput: newVechime.data_inceput || null,
-        data_sfarsit: newVechime.data_sfarsit || null,
-        durata_luni: newVechime.durata_luni ? Number(newVechime.durata_luni) : null,
-      })
-      .select()
-      .single()
-    if (!error && data) {
-      setVechime((v) => [...v, data])
-      setNewVechime(emptyVechime)
-    }
-  }
-
-  async function removeVechime(id) {
-    await supabase.from('hr_vechime_anterioara').delete().eq('id', id)
-    setVechime((v) => v.filter((row) => row.id !== id))
   }
 
   return (
@@ -971,67 +944,7 @@ function HrProfileEditor({ angajat, attributions, departments, positions, onClos
                   </div>
                 </div>
 
-                <div>
-                  <p className="mb-2 text-xs font-semibold text-slate-600">Vechime anterioară</p>
-                  <div className="space-y-1.5">
-                    {vechime.map((v) => (
-                      <div
-                        key={v.id}
-                        className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-1.5 text-xs"
-                      >
-                        <span>
-                          {v.angajator}
-                          {v.data_inceput ? ` · ${v.data_inceput}` : ''}
-                          {v.data_sfarsit ? ` → ${v.data_sfarsit}` : ''}
-                          {v.durata_luni ? ` · ${v.durata_luni} luni` : ''}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => removeVechime(v.id)}
-                          className="rounded-full p-1 text-rose-500 hover:bg-rose-50 focus-ring"
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
-                    ))}
-                    {vechime.length === 0 && (
-                      <p className="text-xs text-slate-400">Nicio vechime anterioară adăugată.</p>
-                    )}
-                  </div>
-
-                  <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                    <input
-                      placeholder="Angajator"
-                      value={newVechime.angajator}
-                      onChange={(e) => setNewVechime({ ...newVechime, angajator: e.target.value })}
-                      className="col-span-2 rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus-ring sm:col-span-1"
-                    />
-                    <DataInput
-                      value={newVechime.data_inceput}
-                      onChange={(e) => setNewVechime({ ...newVechime, data_inceput: e.target.value })}
-                      className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus-ring"
-                    />
-                    <DataInput
-                      value={newVechime.data_sfarsit}
-                      onChange={(e) => setNewVechime({ ...newVechime, data_sfarsit: e.target.value })}
-                      className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus-ring"
-                    />
-                    <input
-                      type="number"
-                      placeholder="Luni"
-                      value={newVechime.durata_luni}
-                      onChange={(e) => setNewVechime({ ...newVechime, durata_luni: e.target.value })}
-                      className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus-ring"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={addVechime}
-                    className="mt-2 flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-ring"
-                  >
-                    <Plus size={13} /> Adaugă vechime
-                  </button>
-                </div>
+                <VechimeAnterioara angajat={angajat} randuri={vechime} onSchimbat={setVechime} />
               </div>
             )}
 

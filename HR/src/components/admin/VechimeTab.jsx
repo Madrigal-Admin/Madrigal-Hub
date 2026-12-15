@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react'
-import { Search } from 'lucide-react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Search, ChevronDown, ChevronRight } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
 import { calculateVechime, formatYMD } from '../../lib/vechimeCalculations'
-
+import VechimeAnterioara from './VechimeAnterioara'
 
 const norm = (t) => (t || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export default function VechimeTab() {
-  const [rows, setRows] = useState([])
+  const [angajati, setAngajati] = useState([])
+  const [suspendari, setSuspendari] = useState({})
   const [loading, setLoading] = useState(true)
   const [expandedId, setExpandedId] = useState(null)
   const [cauta, setCauta] = useState('')
@@ -20,7 +20,7 @@ export default function VechimeTab() {
   async function load() {
     setLoading(true)
 
-    const [{ data: angajati }, { data: suspendari }] = await Promise.all([
+    const [{ data: dateAngajati }, { data: dateSuspendari }] = await Promise.all([
       supabase
         .from('angajati')
         .select('*, hr_profil_angajat(*), hr_contracte(*, attribution:attributions(name)), hr_vechime_anterioara(*)')
@@ -34,19 +34,27 @@ export default function VechimeTab() {
     ])
 
     const suspendariPerAngajat = {}
-    for (const s of suspendari || []) {
+    for (const s of dateSuspendari || []) {
       if (!suspendariPerAngajat[s.angajat_id]) suspendariPerAngajat[s.angajat_id] = []
       suspendariPerAngajat[s.angajat_id].push(s)
     }
 
-    const computed = (angajati || []).map((a) => ({
-      angajat: a,
-      rezultat: calculateVechime(a, suspendariPerAngajat[a.id] || []),
-    }))
-
-    setRows(computed)
+    setAngajati(dateAngajati || [])
+    setSuspendari(suspendariPerAngajat)
     setLoading(false)
   }
+
+  // După o modificare a vechimii anterioare, doar rândul acelui angajat se actualizează (fără reîncărcarea paginii).
+  function actualizeazaVechime(angajatId, randuriNoi) {
+    setAngajati((lista) => lista.map((a) => (a.id === angajatId ? { ...a, hr_vechime_anterioara: randuriNoi } : a)))
+  }
+
+  const rows = useMemo(
+    () => angajati.map((a) => ({ angajat: a, rezultat: calculateVechime(a, suspendari[a.id] || []) })),
+    [angajati, suspendari]
+  )
+
+  const vizibile = rows.filter(({ angajat }) => !cauta.trim() || norm(angajat.nume_complet).includes(norm(cauta.trim())))
 
   if (loading) return <p className="text-sm text-slate-500">Se încarcă…</p>
 
@@ -54,7 +62,7 @@ export default function VechimeTab() {
     <div>
       <p className="mb-4 text-sm text-slate-500">
         Vechime totală = suma perioadelor anterioare + vechimea la Corul Madrigal, din care se scad
-        zilele de concediu fără plată aprobate. Click pe un rând pentru detaliile de calcul.
+        zilele de concediu fără plată aprobate. Click pe un rând pentru detaliile de calcul și pentru a adăuga, modifica sau șterge vechimea anterioară.
       </p>
 
       <div className="relative mb-3">
@@ -66,7 +74,7 @@ export default function VechimeTab() {
           className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus-ring"
         />
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white sm:block">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-slate-500">
             <tr>
@@ -77,12 +85,11 @@ export default function VechimeTab() {
             </tr>
           </thead>
           <tbody>
-            {rows.filter(({ angajat }) => !cauta.trim() || norm(angajat.nume_complet).includes(norm(cauta.trim()))).map(({ angajat, rezultat }) => {
+            {vizibile.map(({ angajat, rezultat }) => {
               const isOpen = expandedId === angajat.id
               return (
-                <>
+                <Fragment key={angajat.id}>
                   <tr
-                    key={angajat.id}
                     onClick={() => setExpandedId(isOpen ? null : angajat.id)}
                     className="cursor-pointer border-t border-slate-100 hover:bg-slate-50"
                   >
@@ -99,16 +106,21 @@ export default function VechimeTab() {
                   </tr>
 
                   {isOpen && (
-                    <tr key={`${angajat.id}-detail`} className="border-t border-slate-100 bg-slate-50/60">
+                    <tr className="border-t border-slate-100 bg-slate-50/60">
                       <td colSpan={4} className="px-4 py-4">
-                        <VechimeDetail rezultat={rezultat} />
+                        <VechimeAnterioara
+                          angajat={angajat}
+                          randuri={angajat.hr_vechime_anterioara || []}
+                          suspendari={suspendari[angajat.id] || []}
+                          onSchimbat={(noi) => actualizeazaVechime(angajat.id, noi)}
+                        />
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               )
             })}
-            {rows.length === 0 && (
+            {vizibile.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-4 py-6 text-center text-sm text-slate-400">
                   Niciun angajat activ găsit.
@@ -118,47 +130,39 @@ export default function VechimeTab() {
           </tbody>
         </table>
       </div>
-    </div>
-  )
-}
-
-function VechimeDetail({ rezultat }) {
-  const { surse, totalCalendaristic, zileFaraPlata, total } = rezultat
-
-  return (
-    <div className="space-y-3 text-xs">
-      <div>
-        <p className="mb-1.5 font-semibold text-slate-600">Surse de vechime</p>
-        {surse.length === 0 && <p className="text-slate-400">Nicio sursă de vechime introdusă încă.</p>}
-        <div className="space-y-1">
-          {surse.map((s, i) => (
-            <div
-              key={i}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2"
-            >
-              <div>
-                <span className="font-medium text-ink">{s.label}</span>
-                <span className="ml-2 text-slate-400">{s.metoda}</span>
-              </div>
-              <span className="font-medium text-slate-700">{formatYMD(s.ymd)}</span>
+      {/* Telefon: carduri în loc de tabel, ca formularul de editare să încapă pe lățimea ecranului */}
+      <div className="space-y-2 sm:hidden">
+        {vizibile.map(({ angajat, rezultat }) => {
+          const isOpen = expandedId === angajat.id
+          return (
+            <div key={angajat.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <button
+                type="button"
+                onClick={() => setExpandedId(isOpen ? null : angajat.id)}
+                aria-expanded={isOpen}
+                className={`flex min-h-[56px] w-full items-center gap-3 px-3.5 py-2.5 text-left focus-ring ${isOpen ? 'bg-slate-50' : ''}`}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-ink">{angajat.nume_complet}</span>
+                  <span className="block text-xs text-slate-500">{formatYMD(rezultat.total)}</span>
+                </span>
+                <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700">Gradația {rezultat.gradatie}</span>
+                <span className="text-slate-400">{isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}</span>
+              </button>
+              {isOpen && (
+                <div className="border-t border-slate-100 bg-slate-50/60 p-3">
+                  <VechimeAnterioara
+                    angajat={angajat}
+                    randuri={angajat.hr_vechime_anterioara || []}
+                    suspendari={suspendari[angajat.id] || []}
+                    onSchimbat={(noi) => actualizeazaVechime(angajat.id, noi)}
+                  />
+                </div>
+              )}
             </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-white px-3 py-2">
-        <span>
-          <span className="text-slate-500">Total calendaristic (surse însumate): </span>
-          <span className="font-medium text-ink">{formatYMD(totalCalendaristic)}</span>
-        </span>
-        <span>
-          <span className="text-slate-500">Zile concediu fără plată scăzute: </span>
-          <span className="font-medium text-ink">{zileFaraPlata} zile</span>
-        </span>
-        <span>
-          <span className="text-slate-500">Vechime finală: </span>
-          <span className="font-semibold text-brand-700">{formatYMD(total)}</span>
-        </span>
+          )
+        })}
+        {vizibile.length === 0 && <p className="py-6 text-center text-sm text-slate-400">Niciun angajat activ găsit.</p>}
       </div>
     </div>
   )

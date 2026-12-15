@@ -1,4 +1,7 @@
 import { aziIso, isoLocal } from '@shared/dataLocala'
+
+// 2026-12-15 → 15.12.2026 (cum se arată datele în tot Hub-ul)
+const ro = (iso) => (/^\d{4}-\d{2}-\d{2}/.test(iso || '') ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : iso)
 // Calculul vechimii, conform algoritmului legal descris:
 // - pentru fiecare perioadă (angajator anterior sau Corul Madrigal), se
 //   scade data de început din data de sfârșit, cu împrumut: luna = 30 zile
@@ -6,10 +9,6 @@ import { aziIso, isoLocal } from '@shared/dataLocala'
 // - rezultatele tuturor perioadelor se însumează (ani + luni + zile).
 // - din total se scad zilele de concediu fără plată (suspendări), tot cu
 //   împrumut, în sens invers.
-
-function pad(n) {
-  return String(n).padStart(2, '0')
-}
 
 /** A - B, cu împrumut (lună=30 zile, an=12 luni). A trebuie să fie după B. */
 function diffYMD(startStr, endStr) {
@@ -137,6 +136,23 @@ export function gradatieDupaAni(ani) {
 }
 
 /**
+ * Durata unei perioade anterioare (rând din hr_vechime_anterioara): din date exacte (cu împrumut lună=30 zile)
+ * sau, dacă nu există date, din numărul de luni introdus manual. Întoarce null dacă nu se poate calcula.
+ * Folosit și de previzualizarea din formularul de editare.
+ */
+export function perioadaYMD(v) {
+  if (v?.data_inceput && v?.data_sfarsit) {
+    return { ymd: diffYMD(v.data_inceput, v.data_sfarsit), metoda: `${ro(v.data_inceput)} → ${ro(v.data_sfarsit)}` }
+  }
+  if (v?.durata_luni) {
+    const luni = Number(v.durata_luni)
+    if (!Number.isFinite(luni) || luni <= 0) return null
+    return { ymd: { years: Math.floor(luni / 12), months: luni % 12, days: 0 }, metoda: `${luni} luni (introdus manual, fără date exacte)` }
+  }
+  return null
+}
+
+/**
  * Calculează vechimea completă a unui angajat.
  * angajat = rând din `angajati`, cu hr_contracte(*) și
  * hr_vechime_anterioara(*) incluse (join).
@@ -148,21 +164,10 @@ export function calculateVechime(angajat, leaveRequestsFaraPlata) {
   let totalCalendaristic = { years: 0, months: 0, days: 0 }
 
   for (const v of angajat.hr_vechime_anterioara || []) {
-    let ymd = null
-    let metoda = ''
-
-    if (v.data_inceput && v.data_sfarsit) {
-      ymd = diffYMD(v.data_inceput, v.data_sfarsit)
-      metoda = `${v.data_inceput} → ${v.data_sfarsit}`
-    } else if (v.durata_luni) {
-      const luni = Number(v.durata_luni)
-      ymd = { years: Math.floor(luni / 12), months: luni % 12, days: 0 }
-      metoda = `${luni} luni (introdus manual, fără date exacte)`
-    }
-
-    if (ymd) {
-      surse.push({ tip: 'anterior', label: v.angajator, metoda, ymd })
-      totalCalendaristic = addYMD(totalCalendaristic, ymd)
+    const p = perioadaYMD(v)
+    if (p) {
+      surse.push({ tip: 'anterior', label: v.angajator, metoda: p.metoda, ymd: p.ymd, id: v.id })
+      totalCalendaristic = addYMD(totalCalendaristic, p.ymd)
     }
   }
 
@@ -195,7 +200,7 @@ export function calculateVechime(angajat, leaveRequestsFaraPlata) {
     surse.push({
       tip: 'institutie',
       label: 'Corul Madrigal',
-      metoda: `${i.inceput} → ${i.final === azi ? `azi (${azi})` : i.final}`,
+      metoda: `${ro(i.inceput)} → ${i.final === azi ? `azi (${ro(azi)})` : ro(i.final)}`,
       ymd,
     })
     totalCalendaristic = addYMD(totalCalendaristic, ymd)
