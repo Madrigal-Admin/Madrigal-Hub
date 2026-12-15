@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, X, Pencil, Save, X as XIcon, Plus, ChevronDown, FileDown, ArrowRight, Search, Download, FileText } from 'lucide-react'
+import { Check, X, Pencil, Save, X as XIcon, Plus, FileDown, ArrowRight, Search, Download, FileText } from 'lucide-react'
 import { supabase } from '../../supabaseClient'
 import {
   formatDate,
@@ -24,6 +24,7 @@ import {
 } from '../../lib/generateLeaveDocx'
 import DataInput from '@shared/DataInput'
 import Alegere from '@shared/Alegere'
+import Fereastra from './ui/Fereastra'
 
 // căutare fără diacritice și fără majuscule
 function norm(s) {
@@ -50,7 +51,8 @@ const YEAR_Y2 = CURRENT_YEAR - 2
 const YEAR_Y1 = CURRENT_YEAR - 1
 const YEAR_Y = CURRENT_YEAR
 
-export default function ApprovalsTab() {
+// `comutator`: bara cu cele 3 taburi (Concedii / Adeverințe / Rapoarte), afișată în rândul de sus, lângă „Adaugă cerere".
+export default function ApprovalsTab({ comutator }) {
   const [requests, setRequests] = useState([])
   const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(true)
@@ -356,7 +358,10 @@ export default function ApprovalsTab() {
 
   return (
     <div className="space-y-8">
-      <CreateRequestForm onCreated={load} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {comutator || <span />}
+        <CreateRequestForm onCreated={load} />
+      </div>
 
       <section>
         <h3 className="mb-3 font-display text-lg font-semibold text-ink">
@@ -897,20 +902,44 @@ function CreateRequestForm({ onCreated }) {
     onCreated()
   }
 
+  function inchide() {
+    setOpen(false)
+    resetForm()
+  }
+
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white">
+    <>
       <button
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between px-4 py-3 text-sm font-semibold text-ink focus-ring"
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex min-h-[44px] items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-[13px] font-semibold text-white hover:bg-brand-700 focus-ring sm:min-h-[40px]"
       >
-        <span className="flex items-center gap-1.5">
-          <Plus size={15} /> Adaugă cerere nouă
-        </span>
-        <ChevronDown size={16} className={`text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
+        <Plus size={14} /> Adaugă cerere
       </button>
 
       {open && (
-        <form onSubmit={handleSubmit} className="space-y-3 border-t border-slate-200 p-4">
+        <Fereastra
+          titlu="Adaugă cerere"
+          ariaLabel="Adaugă cerere"
+          latime="max-w-[620px]"
+          onClose={inchide}
+          subsol={
+            <>
+              <button type="button" onClick={inchide} className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-600 hover:bg-slate-50 focus-ring sm:min-h-[38px]">
+                Anulează
+              </button>
+              <button
+                type="submit"
+                form="form-adauga-cerere"
+                disabled={saving}
+                className="flex min-h-[44px] items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50 focus-ring sm:min-h-[38px]"
+              >
+                <Plus size={14} /> {saving ? 'Se salvează…' : 'Creează cererea (În așteptare)'}
+              </button>
+            </>
+          }
+        >
+        <form id="form-adauga-cerere" onSubmit={handleSubmit} className="space-y-3 p-4 sm:p-5">
           <p className="text-xs text-slate-500">
             Folosește acest formular pentru cereri introduse direct de tine — de exemplu concedii
             medicale, care nu pot fi trimise de angajați prin formularul lor.
@@ -1008,16 +1037,9 @@ function CreateRequestForm({ onCreated }) {
           </div>
 
           {error && <p className="text-xs text-rose-600">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={saving}
-            className="flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50 focus-ring"
-          >
-            <Plus size={14} /> {saving ? 'Se salvează…' : 'Creează cererea (În așteptare)'}
-          </button>
         </form>
+        </Fereastra>
       )}
-    </div>
+    </>
   )
 }

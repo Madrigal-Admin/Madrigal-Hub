@@ -55,3 +55,14 @@ Stabilite cu Doble pe 14 dec 2026. Se aplică în TOATE aplicațiile (hub-app, H
 - Acțiunile secundare ale unui card pe telefon stau în meniul „⋯”, într-o foaie de jos (ca foaia „Tool-uri”).
 
 Mockup de referință: https://claude.ai/artifact/SdgMNYo5kGysgCQRN4RdpL (Taskuri pe mobil). Nota de predare: `claude/mobil-taskuri-reguli-ui-nota-de-predare.md` (proiect).
+
+## 11. Liste de angajați în HR (Recuperări, Vechime, Medicina muncii, Evaluări)
+- **Un singur tipar:** `HR/src/components/admin/ui/ListaAngajati.jsx`. Titlu + descriere + butoane de acțiune sus, căutare, filtru de departament, chipuri de stare (dacă lista are stări), tabel pe tot ecranul (carduri pe telefon). Coloanele: Angajat, Departament, apoi cele specifice secțiunii. Nu se mai scriu liste de angajați „de mână".
+- **Click pe un angajat = fereastră plutitoare cu detaliile** (`ui/Fereastra.jsx`), nu rând care se deschide în tabel. Editarea (creion/coș) și formularele de adăugare pentru acel angajat sunt în fereastră, inline (nu o a doua fereastră peste ea).
+- **Date noi = un singur buton principal care deschide un pop-up** (`Fereastra`), ca la „Task nou": „Adaugă recuperare", „Adaugă evaluare", „Adaugă control", „Adaugă cerere". Butoanele secundare (Export Excel, Completează rezultate) sunt albe, cu contur.
+- **Pagina „Aprobări cereri"** are 3 taburi proprii (Concedii, Adeverințe, Rapoarte), cu insigne de cereri în așteptare; nu mai există meniu dropdown în bara principală.
+
+## 12. Stări Evaluări și Medicina muncii (`HR/src/lib/istoricHr.js`)
+Aceleași 3 stări și culori în ambele secțiuni: **La zi** (verde), **În lucru** (galben), **Întârziat** (roșu). Se calculează automat (`stareEvaluare`, `stareControl`), nu se introduc.
+- **Evaluări** (o dată pe an, campania 1 februarie – 31 martie, constanta `CAMPANIE_EVALUARI`): evaluat în anul cerut → La zi; în campanie și neevaluat → În lucru; după 31 martie (sau în ianuarie) fără evaluare în anul cerut → Întârziat. Anul cerut = anul curent din 1 februarie, anul trecut în ianuarie. Angajat fără nicio evaluare, angajat după campania anului cerut → La zi până la prima campanie de după angajare.
+- **Medicina muncii** (o dată pe an de la ultima vizită): scadență = ultimul control + 12 luni. Peste 30 de zile → La zi; în ≤ 30 de zile → În lucru; depășită → Întârziat. Aceeași regulă ca avertizările din „Privire generală".

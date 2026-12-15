@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Download, Search, ChevronRight } from 'lucide-react'
+import { Plus, Download } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { supabase } from '../../supabaseClient'
 import { calculateBalance } from '../../lib/leaveCalculations'
 import { aziIso } from '@shared/dataLocala'
 import Alegere from '@shared/Alegere'
 import IstoricRecuperari, { optiuniEvenimente } from './IstoricRecuperari'
-
-const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+import ListaAngajati from './ui/ListaAngajati'
+import Fereastra from './ui/Fereastra'
 
 export default function RecoveriesTab() {
   const [employees, setEmployees] = useState([])
@@ -20,7 +20,7 @@ export default function RecoveriesTab() {
   const [days, setDays] = useState('')
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
-  const [search, setSearch] = useState('')
+  const [adauga, setAdauga] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -63,6 +63,7 @@ export default function RecoveriesTab() {
     setDays('')
     setNote('')
     setEvenimentId('')
+    setAdauga(false)
     load()
   }
 
@@ -74,8 +75,17 @@ export default function RecoveriesTab() {
         const balance = calculateBalance(emp, empRequests, empRecoveries)
         return { emp, recoveries: balance.recoveries }
       })
-      .filter(({ emp }) => norm(emp.nume_complet).includes(norm(search.trim().toLowerCase())))
-  }, [employees, approvedRequests, recoveryEntries, search])
+  }, [employees, approvedRequests, recoveryEntries])
+
+  const randuri = useMemo(
+    () => situation.map(({ emp, recoveries }) => ({ id: emp.id, nume: emp.nume_complet, departament: emp.department?.name || '', functie: emp.position?.name || '', recuperari: recoveries })),
+    [situation]
+  )
+
+  function deschideAdauga() {
+    setError('')
+    setAdauga(true)
+  }
 
   const angajatIstoric = istoricId ? employees.find((e) => e.id === istoricId) : null
 
@@ -94,166 +104,93 @@ export default function RecoveriesTab() {
     XLSX.writeFile(workbook, `recuperari-${today}.xlsx`)
   }
 
+  const camp = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring'
+  const fmt = (n) => String(n).replace('.', ',')
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
-      <form
-        onSubmit={handleSubmit}
-        className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white p-5"
-      >
-        <h3 className="font-display text-lg font-semibold text-ink">Adaugă recuperare</h3>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">Angajat</label>
-          <Alegere
-            value={employeeId}
-            onChange={(e) => setEmployeeId(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
-          >
-            <option value="">Selectează…</option>
-            {employees.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.nume_complet}
-              </option>
-            ))}
-          </Alegere>
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">
-            Zile (poate fi zecimal, ex. 0.5)
-          </label>
-          <input
-            type="number"
-            step="0.5"
-            value={days}
-            onChange={(e) => setDays(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">
-            Notă (explicație) <span className="text-rose-600">*</span>
-          </label>
-          <input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
-            placeholder="ex: repetiție weekend 14-15 martie"
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">
-            Eveniment din calendar <span className="text-slate-400">(opțional)</span>
-          </label>
-          <Alegere
-            value={evenimentId}
-            onChange={(e) => setEvenimentId(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring"
-            cautare
-          >
-            {optiuniEvenimente(evenimente)}
-          </Alegere>
-          <p className="mt-1 text-xs text-slate-500">Alege evenimentul pentru care s-a muncit peste program, dacă e cazul.</p>
-        </div>
-        {error && <p className="text-xs text-rose-600">{error}</p>}
-        <button
-          type="submit"
-          className="flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus-ring"
-        >
-          <Plus size={14} /> Adaugă
-        </button>
-      </form>
-
-      <div>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-lg font-semibold text-ink">Situația recuperărilor</h3>
-          <button
-            onClick={handleExportExcel}
-            disabled={situation.length === 0}
-            className="flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 focus-ring"
-          >
-            <Download size={14} /> Export Excel
-          </button>
-        </div>
-
-        <div className="relative mb-3">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Caută după nume…"
-            className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus-ring"
-          />
-        </div>
-
-        <p className="mb-2 text-[13px] text-slate-500">Apasă pe un angajat ca să vezi tot istoricul recuperărilor.</p>
-
-        {loading ? (
-          <p className="text-sm text-slate-500">Se încarcă…</p>
-        ) : (
+    <div>
+      <ListaAngajati
+        titlu="Gestiune recuperări"
+        descriere="Sold de zile libere din recuperări, pe angajat. Apasă pe un angajat ca să vezi tot istoricul."
+        actiuni={
           <>
-            <div className="hidden max-h-[460px] overflow-y-auto overflow-x-auto rounded-xl border border-slate-200 bg-white sm:block">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
-                    <th className="px-4 py-2.5">Angajat</th>
-                    <th className="px-4 py-2.5">Departament</th>
-                    <th className="px-4 py-2.5">Funcție</th>
-                    <th className="px-4 py-2.5 text-right">Recuperări</th>
-                    <th className="w-8 px-2 py-2.5" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {situation.map(({ emp, recoveries }) => (
-                    <tr
-                      key={emp.id}
-                      onClick={() => setIstoricId(emp.id)}
-                      onKeyDown={(e) => e.key === 'Enter' && setIstoricId(emp.id)}
-                      tabIndex={0}
-                      aria-label={`Istoric recuperări, ${emp.nume_complet}`}
-                      className="group cursor-pointer border-b border-slate-100 last:border-0 hover:bg-slate-50 focus-ring"
-                    >
-                      <td className="whitespace-nowrap px-4 py-2.5 font-medium text-ink">{emp.nume_complet}</td>
-                      <td className="px-4 py-2.5 text-slate-500">{emp.department?.name || '—'}</td>
-                      <td className="px-4 py-2.5 text-slate-500">{emp.position?.name || '—'}</td>
-                      <td className="px-4 py-2.5 text-right font-semibold">{String(recoveries).replace('.', ',')}</td>
-                      <td className="px-2 text-slate-300 group-hover:text-[#876B44]"><ChevronRight size={16} /></td>
-                    </tr>
-                  ))}
-                  {situation.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-400">
-                        Niciun angajat găsit.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Telefon: listă cu 2 rânduri pe angajat și zilele mari la dreapta */}
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white sm:hidden">
-              {situation.map(({ emp, recoveries }) => (
-                <button
-                  key={emp.id}
-                  type="button"
-                  onClick={() => setIstoricId(emp.id)}
-                  className="flex min-h-[62px] w-full items-center gap-2.5 border-b border-slate-100 px-3.5 py-2 text-left last:border-0 focus-ring"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[14.5px] font-semibold text-ink">{emp.nume_complet}</span>
-                    <span className="block text-xs text-slate-500">{[emp.department?.name, emp.position?.name].filter(Boolean).join(' · ') || '—'}</span>
-                  </span>
-                  <span className="text-right">
-                    <span className="block text-base font-extrabold leading-tight text-ink">{String(recoveries).replace('.', ',')}</span>
-                    <span className="block text-[11.5px] text-slate-500">zile</span>
-                  </span>
-                  <ChevronRight size={16} className="text-slate-300" />
-                </button>
-              ))}
-              {situation.length === 0 && <p className="px-4 py-6 text-center text-sm text-slate-400">Niciun angajat găsit.</p>}
-            </div>
+            <button onClick={handleExportExcel} disabled={situation.length === 0} className="flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-[13px] font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 focus-ring">
+              <Download size={14} /> Export Excel
+            </button>
+            <button onClick={deschideAdauga} className="flex min-h-[40px] items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-[13px] font-semibold text-white hover:bg-brand-700 focus-ring">
+              <Plus size={14} /> Adaugă recuperare
+            </button>
           </>
-        )}
-      </div>
+        }
+        randuri={randuri}
+        incarca={loading}
+        eticheta="Istoric recuperări"
+        coloane={[
+          { antet: 'Funcție', celula: (r) => r.functie || '—' },
+          { antet: 'Sold recuperări', dreapta: true, celula: (r) => <b className="text-ink">{fmt(r.recuperari)}</b> },
+        ]}
+        telefon={{
+          secundar: (r) => [r.departament, r.functie].filter(Boolean).join(' · ') || '—',
+          dreapta: (r) => (
+            <>
+              <span className="block text-base font-extrabold leading-tight text-ink">{fmt(r.recuperari)}</span>
+              <span className="block text-[11.5px] text-slate-500">zile</span>
+            </>
+          ),
+        }}
+        onAlege={(r) => setIstoricId(r.id)}
+      />
+
+      {adauga && (
+        <Fereastra
+          titlu="Adaugă recuperare"
+          ariaLabel="Adaugă recuperare"
+          onClose={() => setAdauga(false)}
+          subsol={
+            <>
+              <button type="button" onClick={() => setAdauga(false)} className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-600 hover:bg-slate-50 focus-ring sm:min-h-[38px]">Anulează</button>
+              <button type="submit" form="form-adauga-recuperare" className="flex min-h-[44px] items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-ring sm:min-h-[38px]">
+                <Plus size={14} /> Adaugă
+              </button>
+            </>
+          }
+        >
+          <form id="form-adauga-recuperare" onSubmit={handleSubmit} className="space-y-3.5 p-4 sm:p-5">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">Angajat</label>
+              <Alegere value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} className={camp} cautare>
+                <option value="">Selectează…</option>
+                {employees.map((e) => (
+                  <option key={e.id} value={e.id}>{e.nume_complet}</option>
+                ))}
+              </Alegere>
+            </div>
+            <div className="grid gap-3.5 sm:grid-cols-[150px_1fr]">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">Zile</label>
+                <input type="number" step="0.5" value={days} onChange={(e) => setDays(e.target.value)} className={camp} placeholder="0,5" />
+                <p className="mt-1 text-xs text-slate-500">poate fi zecimal</p>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">
+                  Notă (explicație) <span className="text-rose-600">*</span>
+                </label>
+                <input value={note} onChange={(e) => setNote(e.target.value)} className={camp} placeholder="ex: repetiție weekend 14-15 martie" />
+              </div>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">
+                Eveniment din calendar <span className="text-slate-400">(opțional)</span>
+              </label>
+              <Alegere value={evenimentId} onChange={(e) => setEvenimentId(e.target.value)} className={camp} cautare>
+                {optiuniEvenimente(evenimente)}
+              </Alegere>
+              <p className="mt-1 text-xs text-slate-500">Alege evenimentul pentru care s-a muncit peste program, dacă e cazul.</p>
+            </div>
+            {error && <p className="text-xs text-rose-600">{error}</p>}
+          </form>
+        </Fereastra>
+      )}
 
       {angajatIstoric && (
         <IstoricRecuperari

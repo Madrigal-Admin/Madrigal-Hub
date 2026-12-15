@@ -1,28 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { CLASA_BARA_TABURI, clasaTab } from '@shared/Taburi'
-import ApprovalsTab from './admin/ApprovalsTab'
-import CertificateRequestsTab from './admin/CertificateRequestsTab'
+import { supabase } from '../supabaseClient'
+import CereriTab from './admin/CereriTab'
 import RecoveriesTab from './admin/RecoveriesTab'
 import OverviewTab from './admin/OverviewTab'
-import ReportsTab from './admin/ReportsTab'
 import SettingsTab from './admin/SettingsTab'
 import VechimeTab from './admin/VechimeTab'
 import MedicinaTab from './admin/MedicinaTab'
 import EvaluariTab from './admin/EvaluariTab'
 
-// Un tab simplu sau un grup (meniu care se deschide) cu mai multe taburi.
+// Fiecare tab e un buton simplu. „Aprobări cereri" are, în pagină, 3 taburi proprii (Concedii, Adeverințe, Rapoarte).
 const MENIU = [
   { key: 'overview', label: 'Privire generală' },
-  {
-    grup: 'cereri',
-    label: 'Cereri',
-    items: [
-      { key: 'approvals', label: 'Aprobări concedii' },
-      { key: 'certificates', label: 'Cereri de adeverințe' },
-      { key: 'reports', label: 'Rapoarte cereri concediu' },
-    ],
-  },
+  { key: 'cereri', label: 'Aprobări cereri' },
   { key: 'recoveries', label: 'Gestiune Recuperări' },
   { key: 'vechime', label: 'Centralizator Vechime', fullAdminOnly: true },
   { key: 'medicina', label: 'Medicina Muncii', fullAdminOnly: true },
@@ -30,77 +20,57 @@ const MENIU = [
   { key: 'settings', label: 'Date Angajați', fullAdminOnly: true },
 ]
 
+// „Privire generală" trimite aici cu codurile vechi; fiecare duce la un tab din „Aprobări cereri".
+const SUB_DIN_COD = { approvals: 'concedii', certificates: 'adeverinte', reports: 'rapoarte' }
+
 export default function AdminDashboard({ role }) {
   const [tab, setTab] = useState('overview')
-  const [grupDeschis, setGrupDeschis] = useState(null)
-  const zona = useRef(null)
+  const [sub, setSub] = useState('concedii')
+  const [numere, setNumere] = useState({ concedii: 0, adeverinte: 0 })
   const isFullAdmin = role === 'full_admin'
   const meniu = MENIU.filter((t) => !t.fullAdminOnly || isFullAdmin)
 
-  // închide meniul când dai click în altă parte
+  // Câte cereri așteaptă (insignele de pe „Aprobări cereri"). Se reîncarcă la fiecare schimbare de tab.
   useEffect(() => {
-    const inchide = (e) => {
-      if (zona.current && !zona.current.contains(e.target)) setGrupDeschis(null)
-    }
-    document.addEventListener('mousedown', inchide)
-    return () => document.removeEventListener('mousedown', inchide)
-  }, [])
+    let anulat = false
+    Promise.all([
+      supabase.from('leave_requests').select('id', { count: 'exact', head: true }).in('status', ['submitted', 'pending']),
+      supabase.from('certificate_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    ]).then(([c, a]) => {
+      if (!anulat) setNumere({ concedii: c.count || 0, adeverinte: a.count || 0 })
+    })
+    return () => { anulat = true }
+  }, [tab, sub])
 
   function alege(key) {
+    if (SUB_DIN_COD[key]) {
+      setSub(SUB_DIN_COD[key])
+      return setTab('cereri')
+    }
     setTab(key)
-    setGrupDeschis(null)
   }
+
+  const totalCereri = numere.concedii + numere.adeverinte
 
   return (
     <div>
       <h1 className="font-display text-[20px] font-semibold tracking-tight text-ink">Panou Admin</h1>
 
-      <div ref={zona} className={`mt-5 ${CLASA_BARA_TABURI}`}>
-        {meniu.map((m) => {
-          if (!m.grup) {
-            return (
-              <button key={m.key} onClick={() => alege(m.key)} className={clasaTab(tab === m.key)}>
-                {m.label}
-              </button>
-            )
-          }
-          const subActiv = m.items.find((i) => i.key === tab)
-          return (
-            <div key={m.grup} className="relative">
-              <button
-                onClick={() => setGrupDeschis((g) => (g === m.grup ? null : m.grup))}
-                className={`${clasaTab(!!subActiv)} inline-flex items-center gap-1.5`}
-                aria-expanded={grupDeschis === m.grup}
-              >
-                {subActiv ? subActiv.label : m.label}
-                <ChevronDown size={14} />
-              </button>
-              {grupDeschis === m.grup && (
-                <div className="absolute left-0 top-full z-20 mt-1 min-w-[220px] rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
-                  {m.items.map((i) => (
-                    <button
-                      key={i.key}
-                      onClick={() => alege(i.key)}
-                      className={`block w-full rounded-lg px-3 py-2 text-left text-sm transition ${
-                        tab === i.key ? 'bg-brand-50 font-medium text-brand-700' : 'text-slate-600 hover:bg-slate-100'
-                      }`}
-                    >
-                      {i.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )
-        })}
+      <div className={`mt-5 ${CLASA_BARA_TABURI} max-sm:flex-nowrap max-sm:overflow-x-auto`}>
+        {meniu.map((m) => (
+          <button key={m.key} onClick={() => alege(m.key)} className={`${clasaTab(tab === m.key)} inline-flex items-center gap-1.5`}>
+            {m.label}
+            {m.key === 'cereri' && totalCereri > 0 && (
+              <span className="inline-block h-[18px] min-w-[18px] rounded-full bg-[#876B44] px-1.5 text-center text-[11px] font-bold leading-[18px] text-white">{totalCereri}</span>
+            )}
+          </button>
+        ))}
       </div>
 
       <div className="mt-6">
         {tab === 'overview' && <OverviewTab onNavigate={alege} />}
-        {tab === 'approvals' && <ApprovalsTab />}
-        {tab === 'certificates' && <CertificateRequestsTab />}
+        {tab === 'cereri' && <CereriTab sub={sub} onSub={setSub} numere={numere} />}
         {tab === 'recoveries' && <RecoveriesTab />}
-        {tab === 'reports' && <ReportsTab />}
         {tab === 'vechime' && isFullAdmin && <VechimeTab />}
         {tab === 'medicina' && isFullAdmin && <MedicinaTab />}
         {tab === 'evaluari' && isFullAdmin && <EvaluariTab />}
