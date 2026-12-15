@@ -69,7 +69,7 @@ export default function NominalizarePage() {
   if (done) {
     return (
       <PublicLayout>
-        <div className="bg-white rounded-2xl p-6 text-center">
+        <div className="rounded-[10px] border border-[#E5E6E8] bg-white p-5 sm:p-8 text-center">
           <p className="text-sm text-slate-600">
             Cererea ta a fost trimisă. Un administrator o va aproba în curând.
           </p>
@@ -80,8 +80,8 @@ export default function NominalizarePage() {
 
   return (
     <PublicLayout>
-      <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 space-y-4">
-        <h2 className="font-display text-lg font-semibold text-slate-800">Nominalizare invitați</h2>
+      <form onSubmit={handleSubmit} className="rounded-[10px] border border-[#E5E6E8] bg-white p-5 sm:p-8 space-y-4">
+        <h2 className="text-[20px] font-medium leading-snug text-[#26282D]">Nominalizare invitați</h2>
         <p className="text-sm text-slate-500">
           Propune persoane pe care vrei să le inviți la un eveniment viitor al corului.
         </p>
@@ -163,7 +163,7 @@ export default function NominalizarePage() {
         <button
           type="submit"
           disabled={saving}
-          className="w-full rounded-full bg-accent hover:bg-accent-hover text-white text-sm font-semibold py-2.5 transition disabled:opacity-50"
+          className="min-h-[44px] w-full rounded-[7px] bg-accent hover:bg-accent-hover text-white text-sm font-medium py-2.5 transition disabled:opacity-50"
         >
           {saving ? 'Se trimite...' : 'Trimite cererea'}
         </button>

@@ -13,21 +13,21 @@ export default function DezabonarePage({ token }) {
 
   return (
     <PublicLayout>
-      <div className="bg-white rounded-2xl p-6 text-center">
+      <div className="rounded-[10px] border border-[#E5E6E8] bg-white p-5 sm:p-8 text-center">
         {status === 'done' ? (
           <p className="text-sm text-slate-600">
             Te-ai dezabonat cu succes. Nu vei mai primi invitații viitoare din partea Corului Madrigal.
           </p>
         ) : (
           <>
-            <h2 className="font-display text-lg font-semibold text-slate-800">Dezabonare</h2>
+            <h2 className="text-[20px] font-medium leading-snug text-[#26282D]">Dezabonare</h2>
             <p className="mt-2 text-sm text-slate-500">
               Confirmi că nu mai vrei să primești invitații la evenimentele viitoare ale Corului Madrigal?
             </p>
             <button
               onClick={handleDezabonare}
               disabled={status === 'saving'}
-              className="mt-5 rounded-full bg-slate-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-900 transition disabled:opacity-50"
+              className="mt-5 min-h-[44px] rounded-[7px] bg-[#26282D] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#3A3D44] transition disabled:opacity-50"
             >
               {status === 'saving' ? 'Se procesează...' : 'Confirmă dezabonarea'}
             </button>

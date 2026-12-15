@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Check } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { PublicLayout } from './PublicLayout'
 import { formatData } from '../lib/format'
@@ -55,8 +56,8 @@ export default function RsvpPage({ token }) {
   if (info.anulat) {
     return (
       <PublicLayout>
-        <div className="bg-white rounded-2xl p-6 text-center">
-          <h2 className="font-display text-xl font-semibold text-slate-800">{info.nume_eveniment}</h2>
+        <div className="rounded-[10px] border border-[#E5E6E8] bg-white p-5 sm:p-8 text-center">
+          <h2 className="text-[20px] font-medium leading-snug text-[#26282D]">{info.nume_eveniment}</h2>
           <p className="mt-4 text-sm text-slate-600">Acest eveniment a fost anulat. Nu mai este nevoie de un răspuns.</p>
         </div>
       </PublicLayout>
@@ -66,8 +67,8 @@ export default function RsvpPage({ token }) {
   if (info.inchis) {
     return (
       <PublicLayout>
-        <div className="bg-white rounded-2xl p-6 text-center">
-          <h2 className="font-display text-xl font-semibold text-slate-800">{info.nume_eveniment}</h2>
+        <div className="rounded-[10px] border border-[#E5E6E8] bg-white p-5 sm:p-8 text-center">
+          <h2 className="text-[20px] font-medium leading-snug text-[#26282D]">{info.nume_eveniment}</h2>
           <p className="mt-4 text-sm text-slate-600">
             Evenimentul s-a încheiat, deci răspunsurile nu se mai primesc. Îți mulțumim!
           </p>
@@ -82,18 +83,18 @@ export default function RsvpPage({ token }) {
 
   return (
     <PublicLayout>
-      <div className="bg-white rounded-2xl p-6 text-center">
+      <div className="rounded-[10px] border border-[#E5E6E8] bg-white p-5 sm:p-8 text-center">
         {info.afis_url && (
-          <img src={info.afis_url} alt={info.nume_eveniment} className="mb-4 w-full rounded-xl object-cover" />
+          <img src={info.afis_url} alt={info.nume_eveniment} className="mb-5 w-full rounded-[7px] object-cover" />
         )}
 
-        <h2 className="font-display text-xl font-semibold text-slate-800">{info.nume_eveniment}</h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <h2 className="text-[20px] font-medium leading-snug text-[#26282D]">{info.nume_eveniment}</h2>
+        <p className="mt-1 text-[13px] text-[#6B6E75]">
           {formatData(info.data)}
           {info.locatie ? ` · ${info.locatie}` : ''}
         </p>
 
-        <p className="mt-4 whitespace-pre-line text-left text-sm leading-relaxed text-slate-600">{mesajPersonalizat(info)}</p>
+        <p className="mt-4 whitespace-pre-line break-words text-left text-[15px] leading-relaxed text-[#44464B]">{mesajPersonalizat(info)}</p>
 
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row" role="group" aria-label="Răspunsul tău">
           {['confirmat', 'refuzat'].map((cod) => {
@@ -105,14 +106,13 @@ export default function RsvpPage({ token }) {
                 onClick={() => setAles(cod)}
                 disabled={saving}
                 aria-pressed={selectat}
-                className={`min-h-[48px] rounded-full px-6 py-2.5 text-[15px] font-semibold transition disabled:opacity-50 ${
+                className={`flex min-h-[48px] items-center justify-center gap-2 rounded-[7px] border px-6 py-2.5 text-[15px] transition disabled:opacity-50 ${
                   selectat
-                    ? cod === 'confirmat'
-                      ? 'bg-green-700 text-white'
-                      : 'bg-[#26282D] text-white'
-                    : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#26282D] bg-[#F4F4F5] font-medium text-[#26282D] ring-1 ring-[#26282D]'
+                    : 'border-[#DFE0E3] bg-white text-[#44464B] hover:bg-[#F4F4F5]'
                 }`}
               >
+                {selectat && <Check size={16} aria-hidden="true" />}
                 {ETICHETE[cod]}
               </button>
             )
@@ -124,7 +124,7 @@ export default function RsvpPage({ token }) {
             type="button"
             onClick={() => raspunde(alesEfectiv)}
             disabled={saving}
-            className="mt-4 min-h-[48px] w-full rounded-full bg-[#26282D] px-6 py-2.5 text-[15px] font-semibold text-white transition hover:bg-[#3A3D44] disabled:opacity-50 sm:w-auto"
+            className="mt-4 min-h-[48px] w-full rounded-[7px] border border-[#26282D] bg-[#26282D] px-6 py-2.5 text-[15px] font-medium text-white transition hover:bg-[#3A3D44] disabled:opacity-50 sm:w-auto"
           >
             {saving ? 'Se salvează…' : `Confirmă răspunsul: ${ETICHETE[alesEfectiv]}`}
           </button>
@@ -133,9 +133,9 @@ export default function RsvpPage({ token }) {
         {eroareRaspuns && <p className="mt-3 text-sm text-rose-600">{eroareRaspuns}</p>}
 
         {info.status_rsvp !== 'in_asteptare' && !areDeConfirmat && (
-          <div className="mt-5 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
-            <p className="font-semibold">Răspunsul tău a fost înregistrat: {ETICHETE[info.status_rsvp]}.</p>
-            <p className="mt-1 text-xs text-green-700">Poți schimba răspunsul oricând, revenind la acest link.</p>
+          <div className="mt-5 rounded-[7px] bg-[#E4F5EC] px-4 py-3 text-sm text-[#217A4B]" role="status">
+            <p className="font-medium">Răspunsul tău a fost înregistrat: {ETICHETE[info.status_rsvp]}.</p>
+            <p className="mt-1 text-xs">Poți schimba răspunsul oricând, revenind la acest link.</p>
           </div>
         )}
       </div>
