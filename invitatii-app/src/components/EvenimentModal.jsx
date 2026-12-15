@@ -42,9 +42,9 @@ export default function EvenimentModal({ eveniment, tipuri, angajati, session, o
   }
 
   return (
-    <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
+    <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10 md:pl-[248px]">
       <InchideLaInapoi onInchide={onClose} />
-      <div className="w-full max-w-5xl rounded-[20px] bg-white shadow-xl" role="dialog" aria-label={eveniment.nume}>
+      <div className="w-full max-w-6xl rounded-[10px] bg-white shadow-xl" role="dialog" aria-label={eveniment.nume}>
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-7 pb-4 pt-6">
           <div className="min-w-0">
             <h3 className="text-xl font-extrabold text-slate-900">{eveniment.nume}</h3>

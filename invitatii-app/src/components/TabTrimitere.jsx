@@ -7,7 +7,7 @@ import { useProfil } from '../lib/useProfil'
 import { Btn, FilterChip, Pill } from './ui'
 import LinkuriManuale from './LinkuriManuale'
 import Alegere from '@shared/Alegere'
-import { adrese, construiesteEmail, valori } from '@shared/emailInvitatie'
+import { adrese, areMesajPersonalizat, construiesteEmail, profilEfectiv, valori } from '@shared/emailInvitatie'
 
 const AFISARE_INITIALA = 50
 
@@ -30,7 +30,7 @@ export default function TabTrimitere({ eveniment, inchis, session, onChanged, on
       supabase
         .from('invitatii')
         .select(
-          'id, token, status_rsvp, trimis_la, eroare_trimitere, persoana_id, persoane(id, nume, prenume, titlu, email, email_secundar, institutie, functie, abonat_invitatii)'
+          'id, token, status_rsvp, trimis_la, eroare_trimitere, persoana_id, subiect_personalizat, mesaj_personalizat, persoane(id, nume, prenume, titlu, email, email_secundar, institutie, functie, abonat_invitatii)'
         )
         .eq('eveniment_id', eveniment.id)
         .eq('sursa', 'trimitere')
@@ -77,15 +77,27 @@ export default function TabTrimitere({ eveniment, inchis, session, onChanged, on
     return stare.deTrimis.map((i) => {
       const p = i.persoane
       const val = valori(p, eveniment)
-      const { subiect, html } = construiesteEmail({ profil, eveniment, val, linkParticip: '#', linkRefuz: '#', linkDezabonare: '#' })
-      return { id: i.id, persoana: p, nume: numeComplet(p), adrese: adrese(p), salut: val.salut, subiect, html, faraTitlu: !p.titlu, dubla: adrese(p).length > 1 }
+      const { subiect, html } = construiesteEmail({ profil: profilEfectiv(profil, i), eveniment, val, linkParticip: '#', linkRefuz: '#', linkDezabonare: '#' })
+      return {
+        id: i.id,
+        persoana: p,
+        nume: numeComplet(p),
+        adrese: adrese(p),
+        salut: val.salut,
+        subiect,
+        html,
+        faraTitlu: !p.titlu,
+        dubla: adrese(p).length > 1,
+        personalizat: areMesajPersonalizat(i),
+      }
     })
   }, [stare.deTrimis, profil, eveniment])
 
   const faraTitlu = linii.filter((l) => l.faraTitlu).length
   const cuDouaAdrese = linii.filter((l) => l.dubla).length
+  const personalizate = linii.filter((l) => l.personalizat).length
   const numarAdrese = linii.reduce((s, l) => s + l.adrese.length, 0)
-  const filtrate = linii.filter((l) => filtru === 'toate' || (filtru === 'avertizari' && l.faraTitlu) || (filtru === 'doua' && l.dubla))
+  const filtrate = linii.filter((l) => filtru === 'toate' || (filtru === 'avertizari' && l.faraTitlu) || (filtru === 'doua' && l.dubla) || (filtru === 'personalizate' && l.personalizat))
 
   async function seteazaTitlu(persoanaId, titlu) {
     setEroare('')
@@ -194,6 +206,9 @@ export default function TabTrimitere({ eveniment, inchis, session, onChanged, on
             <FilterChip activ={filtru === 'toate'} onClick={() => { setFiltru('toate'); setAfisate(AFISARE_INITIALA) }}>Toate {nTrimis}</FilterChip>
             <FilterChip activ={filtru === 'avertizari'} onClick={() => { setFiltru('avertizari'); setAfisate(AFISARE_INITIALA) }}>Doar cu avertizări {faraTitlu}</FilterChip>
             <FilterChip activ={filtru === 'doua'} onClick={() => { setFiltru('doua'); setAfisate(AFISARE_INITIALA) }}>Cu 2 adrese {cuDouaAdrese}</FilterChip>
+            {(personalizate > 0 || filtru === 'personalizate') && (
+              <FilterChip activ={filtru === 'personalizate'} onClick={() => { setFiltru('personalizate'); setAfisate(AFISARE_INITIALA) }}>Personalizate {personalizate}</FilterChip>
+            )}
           </div>
           <div className="overflow-hidden rounded-[7px] border border-slate-200">
             <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,1.1fr)] gap-2.5 bg-slate-50 px-3 py-2 text-[11px] uppercase tracking-wide text-slate-500 md:grid">
@@ -241,6 +256,7 @@ export default function TabTrimitere({ eveniment, inchis, session, onChanged, on
                         <Pill culoare="verde">Gata</Pill>
                       )}
                       {l.dubla && <Pill culoare="albastru">2 adrese</Pill>}
+                      {l.personalizat && <Pill culoare="albastru">Mesaj personalizat</Pill>}
                     </span>
                   </div>
                   {extins && (
@@ -285,6 +301,7 @@ export default function TabTrimitere({ eveniment, inchis, session, onChanged, on
             <p className="mt-1 text-xs leading-relaxed">
               Fiecare persoană primește un singur mesaj, personalizat. După trimitere, mesajele nu mai pot fi retrase.
               {faraTitlu > 0 ? ` ${faraTitlu} persoane nu au Domnul/Doamna și primesc „Bună ziua, …”.` : ''}
+              {personalizate > 0 ? ` ${personalizate} persoane primesc un mesaj scris special pentru ele.` : ''}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <Btn variant="primary" onClick={() => handleTrimite(false)}>Da, trimite acum</Btn>

@@ -4,9 +4,9 @@ import { supabase } from '../supabaseClient'
 import { fetchAll } from '../lib/fetchAll'
 import { mesajEroare, numeComplet } from '../lib/format'
 import { useProfil } from '../lib/useProfil'
-import { Btn } from './ui'
+import { Btn, Pill } from './ui'
 import Alegere from '@shared/Alegere'
-import { CAMPURI, MESAJ_IMPLICIT, SUBIECT_IMPLICIT, adrese, construiesteEmail, valori } from '@shared/emailInvitatie'
+import { CAMPURI, MESAJ_IMPLICIT, SUBIECT_IMPLICIT, adrese, areMesajPersonalizat, construiesteEmail, profilEfectiv, valori } from '@shared/emailInvitatie'
 
 const INPUT = 'w-full rounded-[7px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent'
 const PERSOANA_EXEMPLU = { titlu: 'doamna', prenume: 'Maria', nume: 'Ionescu', institutie: 'Instituția Exemplu', functie: 'Director', email: 'exemplu@adresa.ro' }
@@ -27,9 +27,15 @@ function Editor({ eveniment, inchis, profil, onContinua, onInapoi }) {
   const [error, setError] = useState('')
   const [invitati, setInvitati] = useState([])
   const [indexPrevizualizare, setIndexPrevizualizare] = useState(0)
-  const campActiv = useRef('mesaj')
+  // Editarea mesajului pentru o singură persoană: null = nu se editează; altfel { subiect, mesaj } = textul din formular
+  const [editare, setEditare] = useState(null)
+  const [salveazaPersoana, setSalveazaPersoana] = useState(false)
+  const [eroarePersoana, setEroarePersoana] = useState('')
+  const campActiv = useRef('mesaj') // 'subiect' | 'mesaj' | 'p_subiect' | 'p_mesaj'
   const refSubiect = useRef(null)
   const refMesaj = useRef(null)
+  const refPSubiect = useRef(null)
+  const refPMesaj = useRef(null)
 
   // Auto-salvare: la 0,8 secunde după ultima modificare și, dacă pleci de pe pas înainte, la ieșire.
   const curent = useRef({ subiect, mesaj, afisUrl })
@@ -83,7 +89,7 @@ function Editor({ eveniment, inchis, profil, onContinua, onInapoi }) {
     fetchAll((a, b) =>
       supabase
         .from('invitatii')
-        .select('id, persoane(nume, prenume, titlu, email, email_secundar, institutie, functie)')
+        .select('id, subiect_personalizat, mesaj_personalizat, persoane(nume, prenume, titlu, email, email_secundar, institutie, functie)')
         .eq('eveniment_id', eveniment.id)
         .eq('sursa', 'trimitere')
         .order('id')
@@ -96,17 +102,19 @@ function Editor({ eveniment, inchis, profil, onContinua, onInapoi }) {
     }
   }, [eveniment.id])
 
+  // Câmpul în care se inserează: al șablonului comun sau (în timpul editării unei persoane) al formularului ei
   function insereaza(cod) {
-    const camp = campActiv.current
-    const el = camp === 'subiect' ? refSubiect.current : refMesaj.current
+    const camp = editare ? (campActiv.current === 'p_subiect' ? 'p_subiect' : 'p_mesaj') : campActiv.current === 'subiect' ? 'subiect' : 'mesaj'
+    const el = { subiect: refSubiect, mesaj: refMesaj, p_subiect: refPSubiect, p_mesaj: refPMesaj }[camp].current
     const text = `{{${cod}}}`
-    const valoare = camp === 'subiect' ? subiect : mesaj
+    const valoare = { subiect, mesaj, p_subiect: editare?.subiect ?? '', p_mesaj: editare?.mesaj ?? '' }[camp]
     const de = el?.selectionStart ?? valoare.length
     const pana = el?.selectionEnd ?? valoare.length
     const nou = valoare.slice(0, de) + text + valoare.slice(pana)
     if (camp === 'subiect') setSubiect(nou)
-    else setMesaj(nou)
-    marcheazaModificat()
+    else if (camp === 'mesaj') setMesaj(nou)
+    else setEditare((e) => ({ ...e, [camp === 'p_subiect' ? 'subiect' : 'mesaj']: nou }))
+    if (camp === 'subiect' || camp === 'mesaj') marcheazaModificat()
     setTimeout(() => {
       el?.focus()
       el?.setSelectionRange(de + text.length, de + text.length)
@@ -146,11 +154,14 @@ function Editor({ eveniment, inchis, profil, onContinua, onInapoi }) {
 
   // Previzualizarea: exact e-mailul care ar pleca, pentru persoana aleasă
   const exemplu = invitati.length === 0
-  const persoanaAleasa = exemplu ? PERSOANA_EXEMPLU : invitati[Math.min(indexPrevizualizare, invitati.length - 1)].persoane
+  const invitatieAleasa = exemplu ? null : invitati[Math.min(indexPrevizualizare, invitati.length - 1)]
+  const persoanaAleasa = exemplu ? PERSOANA_EXEMPLU : invitatieAleasa.persoane
+  const personalizat = areMesajPersonalizat(invitatieAleasa)
   const previzualizare = useMemo(() => {
     const val = valori(persoanaAleasa, eveniment)
+    const sablon = { subiect_email: subiect, mesaj_intro: mesaj, afis_url: afisUrl.split('?')[0] }
     const { subiect: sub, html } = construiesteEmail({
-      profil: { subiect_email: subiect, mesaj_intro: mesaj, afis_url: afisUrl.split('?')[0] },
+      profil: profilEfectiv(sablon, invitatieAleasa),
       eveniment,
       val,
       linkParticip: '#',
@@ -158,9 +169,54 @@ function Editor({ eveniment, inchis, profil, onContinua, onInapoi }) {
       linkDezabonare: '#',
     })
     return { subiect: sub, html, adrese: adrese(persoanaAleasa), salut: val.salut }
-  }, [persoanaAleasa, eveniment, subiect, mesaj, afisUrl])
+  }, [persoanaAleasa, invitatieAleasa, eveniment, subiect, mesaj, afisUrl])
 
   const blocat = inchis
+
+  // Mesajul doar pentru persoana aleasă: formularul pornește de la textul pe care îl primește acum (al ei sau șablonul)
+  function pornesteEditarea() {
+    const efectiv = profilEfectiv({ subiect_email: subiect, mesaj_intro: mesaj }, invitatieAleasa)
+    setEroarePersoana('')
+    campActiv.current = 'p_mesaj'
+    setEditare({
+      subiect: efectiv.subiect_email?.trim() ? efectiv.subiect_email : SUBIECT_IMPLICIT,
+      mesaj: efectiv.mesaj_intro?.trim() ? efectiv.mesaj_intro : MESAJ_IMPLICIT,
+    })
+  }
+
+  async function scrieIndividual(subiectNou, mesajNou) {
+    setSalveazaPersoana(true)
+    setEroarePersoana('')
+    const { error: eroare } = await supabase
+      .from('invitatii')
+      .update({ subiect_personalizat: subiectNou, mesaj_personalizat: mesajNou })
+      .eq('id', invitatieAleasa.id)
+    setSalveazaPersoana(false)
+    if (eroare) {
+      setEroarePersoana(mesajEroare(eroare))
+      return false
+    }
+    setInvitati((lista) => lista.map((i) => (i.id === invitatieAleasa.id ? { ...i, subiect_personalizat: subiectNou, mesaj_personalizat: mesajNou } : i)))
+    setEditare(null)
+    return true
+  }
+
+  // Dacă textul rămâne identic cu șablonul, persoana nu are nimic personalizat
+  function salveazaIndividual() {
+    const s = editare.subiect.trim()
+    const m = editare.mesaj.trim()
+    if (!s || !m) {
+      setEroarePersoana('Subiectul și mesajul nu pot fi goale. Ca să folosești șablonul, apasă „Revino la șablonul comun”.')
+      return
+    }
+    const identic = s === (subiect.trim() || SUBIECT_IMPLICIT) && m === (mesaj.trim() || MESAJ_IMPLICIT)
+    scrieIndividual(identic ? null : s, identic ? null : m)
+  }
+
+  function revinLaSablon() {
+    if (!confirm('Revii la șablonul comun? Textul scris doar pentru această persoană se șterge.')) return
+    scrieIndividual(null, null)
+  }
 
   return (
     <div className="space-y-5">
@@ -200,7 +256,7 @@ function Editor({ eveniment, inchis, profil, onContinua, onInapoi }) {
 
           {!blocat && (
             <div>
-              <p className="mb-1.5 text-xs font-medium text-slate-600">Inserează un câmp la cursor</p>
+              <p className="mb-1.5 text-xs font-medium text-slate-600">{editare ? `Inserează un câmp la cursor, în formularul pentru ${persoanaAleasa.prenume || persoanaAleasa.nume}` : 'Inserează un câmp la cursor'}</p>
               <div className="flex flex-wrap gap-1.5">
                 {CAMPURI.map((c) => (
                   <button
@@ -249,10 +305,10 @@ function Editor({ eveniment, inchis, profil, onContinua, onInapoi }) {
             <p className="text-xs font-medium text-slate-600">Previzualizare pentru</p>
             {!exemplu && (
               <div className="flex items-center gap-1">
-                <Btn variant="small" aria-label="Persoana anterioară" onClick={() => setIndexPrevizualizare((i) => Math.max(0, i - 1))} disabled={indexPrevizualizare === 0}>
+                <Btn variant="small" aria-label="Persoana anterioară" onClick={() => setIndexPrevizualizare((i) => Math.max(0, i - 1))} disabled={!!editare || indexPrevizualizare === 0}>
                   <ChevronLeft size={14} />
                 </Btn>
-                <Btn variant="small" aria-label="Persoana următoare" onClick={() => setIndexPrevizualizare((i) => Math.min(invitati.length - 1, i + 1))} disabled={indexPrevizualizare >= invitati.length - 1}>
+                <Btn variant="small" aria-label="Persoana următoare" onClick={() => setIndexPrevizualizare((i) => Math.min(invitati.length - 1, i + 1))} disabled={!!editare || indexPrevizualizare >= invitati.length - 1}>
                   <ChevronRight size={14} />
                 </Btn>
               </div>
@@ -264,23 +320,96 @@ function Editor({ eveniment, inchis, profil, onContinua, onInapoi }) {
             <Alegere
               value={String(Math.min(indexPrevizualizare, invitati.length - 1))}
               onChange={(e) => setIndexPrevizualizare(Number(e.target.value))}
+              disabled={!!editare}
               className="mb-2 w-full rounded-[7px] border border-slate-300 bg-white px-3 py-2 text-sm"
             >
               {invitati.map((i, k) => (
-                <option key={i.id} value={String(k)}>{numeComplet(i.persoane)}</option>
+                <option key={i.id} value={String(k)}>{numeComplet(i.persoane)}{areMesajPersonalizat(i) ? ' · mesaj personalizat' : ''}</option>
               ))}
             </Alegere>
           )}
-          <div className="rounded-[7px] border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
-            <p className="truncate"><span className="text-slate-400">Către:</span> {previzualizare.adrese.join(', ') || '—'}</p>
-            <p className="truncate"><span className="text-slate-400">Subiect:</span> <span className="text-slate-900">{previzualizare.subiect}</span></p>
-          </div>
-          <iframe
-            title="Previzualizarea e-mailului"
-            sandbox=""
-            srcDoc={previzualizare.html}
-            className="mt-2 h-[560px] w-full rounded-[7px] border border-slate-200 bg-[#f1f2f4]"
-          />
+
+          {editare ? (
+            <div className="space-y-3 rounded-[10px] border border-[#C9CBCF] bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[13px] font-medium text-slate-900">{numeComplet(persoanaAleasa)}</p>
+                <Pill culoare="albastru">Mesaj personalizat</Pill>
+              </div>
+              <div>
+                <label htmlFor="p-subiect" className="mb-1.5 block text-xs font-medium text-slate-600">Subiect</label>
+                <input
+                  id="p-subiect"
+                  ref={refPSubiect}
+                  value={editare.subiect}
+                  onFocus={() => (campActiv.current = 'p_subiect')}
+                  onChange={(e) => setEditare((x) => ({ ...x, subiect: e.target.value }))}
+                  maxLength={300}
+                  className={INPUT}
+                />
+              </div>
+              <div>
+                <label htmlFor="p-mesaj" className="mb-1.5 block text-xs font-medium text-slate-600">Mesaj</label>
+                <textarea
+                  id="p-mesaj"
+                  ref={refPMesaj}
+                  value={editare.mesaj}
+                  onFocus={() => (campActiv.current = 'p_mesaj')}
+                  onChange={(e) => setEditare((x) => ({ ...x, mesaj: e.target.value }))}
+                  rows={10}
+                  maxLength={5000}
+                  className={INPUT}
+                />
+              </div>
+              <p className="text-xs leading-relaxed text-slate-500">
+                Doar pentru {numeComplet(persoanaAleasa)}. Ceilalți primesc șablonul comun. Dacă schimbi șablonul mai târziu, mesajul acestei persoane nu se modifică.
+                Câmpurile {'{{…}}'} se completează tot cu datele ei.
+              </p>
+              {eroarePersoana && <p className="text-sm text-rose-600">{eroarePersoana}</p>}
+              <div className="flex flex-wrap items-center gap-2">
+                <Btn variant="primary" onClick={salveazaIndividual} disabled={salveazaPersoana}>
+                  {salveazaPersoana ? 'Se salvează…' : `Salvează pentru ${persoanaAleasa.prenume || persoanaAleasa.nume}`}
+                </Btn>
+                <Btn onClick={() => { setEditare(null); setEroarePersoana('') }} disabled={salveazaPersoana}>Anulează</Btn>
+                {personalizat && (
+                  <button type="button" onClick={revinLaSablon} disabled={salveazaPersoana} className="min-h-[36px] px-1 text-[13px] text-accent underline-offset-2 hover:underline disabled:opacity-50">
+                    Revino la șablonul comun
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="rounded-[7px] border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+                <p className="truncate"><span className="text-slate-400">Către:</span> {previzualizare.adrese.join(', ') || '—'}</p>
+                <p className="truncate"><span className="text-slate-400">Subiect:</span> <span className="text-slate-900">{previzualizare.subiect}</span></p>
+              </div>
+              <iframe
+                title="Previzualizarea e-mailului"
+                sandbox=""
+                srcDoc={previzualizare.html}
+                className="mt-2 h-[560px] w-full rounded-[7px] border border-slate-200 bg-[#f1f2f4]"
+              />
+              {!exemplu && (
+                <div className="mt-2.5 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!blocat && <Btn onClick={pornesteEditarea}>Modifică pentru {persoanaAleasa.prenume || persoanaAleasa.nume}</Btn>}
+                    {personalizat && <Pill culoare="albastru">Mesaj personalizat</Pill>}
+                    {personalizat && !blocat && (
+                      <button type="button" onClick={revinLaSablon} disabled={salveazaPersoana} className="min-h-[36px] px-1 text-[13px] text-accent underline-offset-2 hover:underline disabled:opacity-50">
+                        Revino la șablonul comun
+                      </button>
+                    )}
+                  </div>
+                  {eroarePersoana && <p className="text-sm text-rose-600">{eroarePersoana}</p>}
+                  <p className="text-xs text-slate-500">
+                    {personalizat
+                      ? 'Această persoană primește textul ei, nu șablonul din stânga.'
+                      : 'Ce scrii în stânga rămâne șablonul pentru toți invitații. Folosește butonul de mai sus doar dacă o persoană trebuie să primească alt text.'}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
 

@@ -83,6 +83,22 @@ export function adrese(p) {
   return toate
 }
 
+// Mesajul propriu al unei persoane (invitația ei are subiect/mesaj personalizat) are prioritate față de șablonul evenimentului
+export function areMesajPersonalizat(inv) {
+  return !!(text(inv?.subiect_personalizat) || text(inv?.mesaj_personalizat))
+}
+
+// Conținutul care se folosește pentru o invitație: al ei, dacă există, altfel șablonul evenimentului.
+// Dacă a personalizat doar una dintre cele două (subiect sau mesaj), cealaltă rămâne cea din șablon.
+export function profilEfectiv(profil, inv) {
+  if (!areMesajPersonalizat(inv)) return profil
+  return {
+    ...profil,
+    subiect_email: text(inv.subiect_personalizat) ? inv.subiect_personalizat : profil?.subiect_email,
+    mesaj_intro: text(inv.mesaj_personalizat) ? inv.mesaj_personalizat : profil?.mesaj_intro,
+  }
+}
+
 const BUTON_BAZA = 'display:inline-block;padding:13px 26px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;font-family:Arial,Helvetica,sans-serif;'
 
 // E-mailul complet. Răspunsul se dă pe pagina invitației: cele două butoane duc la același link personal,

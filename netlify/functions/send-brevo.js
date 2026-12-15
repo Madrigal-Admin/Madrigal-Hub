@@ -20,13 +20,15 @@
 // Fiecare persoană primește UN SINGUR e-mail personalizat (salut, nume, eveniment etc.). Dacă are și o adresă
 // secundară, același mesaj pleacă la ambele adrese, cu același link: răspunsul se numără o singură dată.
 // Conținutul e-mailului se compune în shared/emailInvitatie.js (aceeași funcție ca previzualizarea din aplicație).
+// O persoană care are mesaj personalizat (coloanele subiect_personalizat / mesaj_personalizat de pe invitația ei) primește acel text;
+// ceilalți primesc șablonul comun al evenimentului.
 //
 // Variabile de mediu necesare (setate în Netlify, fără prefix VITE_):
 //   BREVO_API_KEY, BREVO_SENDER_EMAIL, BREVO_SENDER_NAME (opțional),
 //   SITE_URL                (ex. https://madrigalhub.netlify.app)
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
 
-import { adrese, construiesteEmail, numeAfisat, valori } from '../../shared/emailInvitatie.js'
+import { adrese, construiesteEmail, numeAfisat, profilEfectiv, valori } from '../../shared/emailInvitatie.js'
 
 const LOT = 30 // invitații procesate la un apel (încape în timpul funcției)
 const PARALEL = 5 // emailuri trimise simultan către Brevo
@@ -113,10 +115,11 @@ export async function handler(event) {
   }
 
   // Corpul emailului, același pentru invitații reale și pentru testul adminului
-  function email(val, token, notaTest) {
+  // `inv` = invitația persoanei: dacă are subiect/mesaj personalizat, acela se folosește în locul șablonului comun
+  function email(val, token, notaTest, inv) {
     const baza = `${SITE_URL}/invitatii/?rsvp=${token}`
     return construiesteEmail({
-      profil,
+      profil: profilEfectiv(profil, inv),
       eveniment,
       val,
       linkParticip: `${baza}&r=confirmat`,
@@ -171,7 +174,7 @@ export async function handler(event) {
   const baza = `eveniment_id=eq.${evenimentId}&sursa=eq.trimitere&status_rsvp=eq.in_asteptare&trimis_la=is.null`
   // „Eligibil" = netrimis, fără eroare, persoană abonată (inner join exclude invitații fără persoană)
   const eligibil = `${baza}&eroare_trimitere=is.null&persoane.abonat_invitatii=eq.true`
-  const selectEligibil = 'id,token,persoane!inner(nume,prenume,titlu,email,email_secundar,institutie,functie)'
+  const selectEligibil = 'id,token,subiect_personalizat,mesaj_personalizat,persoane!inner(nume,prenume,titlu,email,email_secundar,institutie,functie)'
   const selectNumarare = 'id,persoane!inner(id)'
 
   // 3. La cerere: ștergem erorile vechi, ca invitațiile eșuate să intre din nou în coadă
@@ -205,7 +208,7 @@ export async function handler(event) {
     const destinatari = adrese(p)
     if (destinatari.length === 0) return { ok: false, eroare: 'Persoana nu are adresă de email.' }
     const nume = numeAfisat(p)
-    const { subiect, html } = email(valori(p, eveniment), inv.token)
+    const { subiect, html } = email(valori(p, eveniment), inv.token, undefined, inv)
     const dezabonareLink = `${SITE_URL}/invitatii/?dezabonare=${inv.token}`
 
     try {
