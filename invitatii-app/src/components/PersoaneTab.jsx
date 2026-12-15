@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Papa from 'papaparse'
-import { Pencil, Trash2, Save, X as XIcon, Upload, Plus } from 'lucide-react'
+import { Pencil, Trash2, Save, X as XIcon, Upload, Plus, Mail } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { fetchAll } from '../lib/fetchAll'
 import { useCategorii } from '../lib/useCategorii'
@@ -16,6 +16,7 @@ const EMPTY_FORM = {
   prenume: '',
   titlu: '',
   email: '',
+  email_secundar: '',
   institutie: '',
   functie: '',
   categorie: '',
@@ -67,6 +68,7 @@ export default function PersoaneTab() {
       prenume: p.prenume || '',
       titlu: p.titlu || '',
       email: p.email || '',
+      email_secundar: p.email_secundar || '',
       institutie: p.institutie || '',
       functie: p.functie || '',
       categorie: p.categorie || '',
@@ -82,14 +84,19 @@ export default function PersoaneTab() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    setSaving(true)
     setError('')
+    if (esteSecundarIdentic) {
+      setError('Adresa secundară trebuie să fie diferită de cea principală.')
+      return
+    }
+    setSaving(true)
 
     const payload = {
       nume: form.nume.trim(),
       prenume: form.prenume.trim(),
       titlu: form.titlu || null,
       email: form.email.trim(),
+      email_secundar: form.email_secundar.trim() || null,
       institutie: form.institutie.trim() || null,
       functie: form.functie.trim() || null,
       categorie: form.categorie.trim() || null,
@@ -115,6 +122,20 @@ export default function PersoaneTab() {
     load()
   }
 
+  // E-mailul secundar: blocăm adresa identică cu a persoanei însăși; avertizăm (fără să blocăm) dacă o folosește altcineva
+  const emailPrincipal = form.email.trim().toLowerCase()
+  const emailSecundar = form.email_secundar.trim().toLowerCase()
+  const esteSecundarIdentic = !!emailSecundar && emailSecundar === emailPrincipal
+  const altaPersoana =
+    emailSecundar && !esteSecundarIdentic
+      ? persoane.find(
+          (p) =>
+            p.id !== editingId &&
+            (String(p.email || '').trim().toLowerCase() === emailSecundar ||
+              String(p.email_secundar || '').trim().toLowerCase() === emailSecundar)
+        )
+      : null
+
   const filtrate = persoane.filter((p) => {
     const q = cautare.toLowerCase()
     const matchQ =
@@ -122,6 +143,7 @@ export default function PersoaneTab() {
       norm(p.nume).includes(norm(q)) ||
       norm(p.prenume).includes(norm(q)) ||
       norm(p.email).includes(norm(q)) ||
+      norm(p.email_secundar).includes(norm(q)) ||
       norm(p.institutie).includes(norm(q)) ||
       norm(p.categorie).includes(norm(q))
     const matchCategorie = !filtruCategorie || p.categorie === filtruCategorie
@@ -184,6 +206,29 @@ export default function PersoaneTab() {
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
           />
+        </div>
+        <div>
+          <label className="block text-sm text-slate-600 mb-1">
+            Email secundar <span className="text-slate-400">(opțional)</span>
+          </label>
+          <input
+            type="email"
+            value={form.email_secundar}
+            onChange={(e) => setForm({ ...form, email_secundar: e.target.value })}
+            aria-invalid={esteSecundarIdentic}
+            className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent ${esteSecundarIdentic ? 'border-red-400' : 'border-slate-300'}`}
+          />
+          {esteSecundarIdentic ? (
+            <p className="mt-1 text-xs text-red-600">Adresa secundară trebuie să fie diferită de cea principală.</p>
+          ) : altaPersoana ? (
+            <p className="mt-1 text-xs text-amber-700">
+              Atenție: această adresă apare și la {numeComplet(altaPersoana)}. Se poate salva, dar verifică să nu fie aceeași persoană introdusă de două ori.
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-slate-400">
+              Invitația pleacă într-un singur mesaj către ambele adrese. Răspunsul persoanei se numără o singură dată.
+            </p>
+          )}
         </div>
         <div>
           <label className="block text-sm text-slate-600 mb-1">Categorie</label>
@@ -297,6 +342,12 @@ export default function PersoaneTab() {
                   <td className="px-4 py-3">
                     <p className="text-slate-800">{numeComplet(p)}</p>
                     <p className="text-xs text-slate-400">{p.email}</p>
+                    {p.email_secundar && (
+                      <p className="flex items-center gap-1 text-xs text-slate-400">
+                        <Mail size={11} aria-hidden="true" />
+                        {p.email_secundar} <span className="text-slate-300">· secundar</span>
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-slate-500">{TITLURI[p.titlu] || '—'}</td>
                   <td className="px-4 py-3 text-slate-500">{p.institutie || '—'}</td>
@@ -390,7 +441,8 @@ function IstoricModal({ persoana, onClose }) {
             <XIcon size={16} />
           </button>
         </div>
-        <p className="mb-4 text-xs text-slate-400">{persoana.email}</p>
+        <p className="text-xs text-slate-400">{persoana.email}</p>
+        <p className="mb-4 text-xs text-slate-400">{persoana.email_secundar ? `${persoana.email_secundar} · secundar` : ''}</p>
 
         {istoric === null ? (
           <p className="text-sm text-slate-400">Se încarcă...</p>
@@ -440,6 +492,7 @@ const RSVP_LABELS = {
 }
 
 const CSV_COLOANE = ['nume', 'prenume', 'email', 'institutie', 'functie', 'categorie']
+// Coloane opționale: titlu, email_secundar
 
 const TITLURI = { domnul: 'Domnul', doamna: 'Doamna' }
 
@@ -509,10 +562,20 @@ function ImportCsvModal({ categoriiActive, onClose, onImported }) {
       )
       return
     }
+    // Coloana „email_secundar" (opțională): adresa identică cu cea principală se ignoră
+    const areSecundar = rows.some((r) => 'email_secundar' in r)
     setParseError('')
     setImporting(true)
     const payload = rows.map((r) => ({
       ...(areTitlu ? { titlu: titluDinText(r.titlu).valoare } : {}),
+      ...(areSecundar
+        ? {
+            email_secundar:
+              r.email_secundar?.trim() && r.email_secundar.trim().toLowerCase() !== r.email?.trim().toLowerCase()
+                ? r.email_secundar.trim()
+                : null,
+          }
+        : {}),
       nume: r.nume?.trim(),
       prenume: r.prenume?.trim() || '',
       email: r.email?.trim(),
@@ -563,7 +626,7 @@ function ImportCsvModal({ categoriiActive, onClose, onImported }) {
 
         <p className="text-xs text-slate-500 mb-3">
           Coloane necesare: <code>nume, email</code> (obligatorii; coloana <code>prenume</code> trebuie să existe în fișier, dar poate fi goală), plus opțional{' '}
-          <code>institutie, functie, categorie, titlu</code> (categoria trebuie să existe în Setări; titlu = Domnul sau Doamna; dacă fișierul are coloana „titlu", ea înlocuiește valoarea existentă). Persoanele cu email deja existent se actualizează, nu se
+          <code>institutie, functie, categorie, titlu, email_secundar</code> (categoria trebuie să existe în Setări; titlu = Domnul sau Doamna; dacă fișierul are coloana „titlu", ea înlocuiește valoarea existentă). Persoanele cu email deja existent se actualizează, nu se
           duplică.
         </p>
 

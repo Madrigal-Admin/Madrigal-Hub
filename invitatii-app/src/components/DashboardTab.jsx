@@ -49,7 +49,7 @@ export default function DashboardTab() {
       const [ev, st] = await Promise.all([
         supabase
           .from('evenimente')
-          .select('id, nume, data, localitate, invitatii_profil_eveniment(plafon, inchis_la)')
+          .select('id, nume, data, localitate, necesita_rsvp, invitatii_profil_eveniment(plafon, inchis_la)')
           .order('data', { ascending: false }),
         supabase.rpc('invitatii_statistici'),
       ])
@@ -280,7 +280,10 @@ function Palnie({ r, cauta = '' }) {
             {inchis ? ` · închis pe ${formatData(p.inchis_la)}` : ''}
           </p>
         </div>
-        <Pill culoare={inchis ? 'gri' : 'albastru'}>{inchis ? 'Închis' : 'Activ'}</Pill>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {r.eveniment.necesita_rsvp === false && <Pill culoare="gri">Scos din RSVP</Pill>}
+          <Pill culoare={inchis ? 'gri' : 'albastru'}>{inchis ? 'Închis' : 'Activ'}</Pill>
+        </div>
       </div>
       <div className="flex flex-col gap-1.5">
         {trepte.map((t) => (

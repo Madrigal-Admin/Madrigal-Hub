@@ -12,6 +12,8 @@ const FILTRE = [
   { cod: 'desfasurare', label: 'În desfășurare' },
   { cod: 'inchise', label: 'Închise' },
 ]
+// Evenimente care au (sau au avut) invitații, dar nu mai sunt marcate „necesită RSVP” în calendar
+const FILTRU_SCOASE = 'scoase'
 
 // Starea unui eveniment: închis (manual, de Admin) / viitor / în desfășurare (data a sosit, nu e închis)
 function stareEveniment(e, astazi) {
@@ -38,16 +40,18 @@ export default function EvenimenteTab({ session, onNavigate }) {
   const [openId, setOpenId] = useState(null)
 
   const load = useCallback(async () => {
-    const [ev, st, tp, ang] = await Promise.all([
-      supabase
-        .from('evenimente')
-        .select('*, invitatii_profil_eveniment(*), eveniment_tipuri(tip_cod), eveniment_pm(angajat_id)')
-        .eq('necesita_rsvp', true)
-        .order('data', { ascending: true }),
+    // Aceeași sursă ca Dashboardul: evenimentele marcate „necesită RSVP” + cele care au invitații chiar dacă au fost scoase din RSVP
+    const [st, tp, ang] = await Promise.all([
       supabase.rpc('invitatii_statistici'),
       supabase.from('tipuri_eveniment').select('cod, nume'),
       supabase.from('angajati').select('id, nume_complet'),
     ])
+    const ids = (st.data || []).map((r) => r.eveniment_id)
+    const ev = await supabase
+      .from('evenimente')
+      .select('*, invitatii_profil_eveniment(*), eveniment_tipuri(tip_cod), eveniment_pm(angajat_id)')
+      .or(ids.length > 0 ? `necesita_rsvp.eq.true,id.in.(${ids.join(',')})` : 'necesita_rsvp.eq.true')
+      .order('data', { ascending: true })
     if (ev.error || st.error) setEroare(mesajEroare(ev.error || st.error))
     else setEroare('')
 
@@ -71,7 +75,10 @@ export default function EvenimenteTab({ session, onNavigate }) {
     return evenimente
       .filter((e) => {
         const stare = stareEveniment(e, astazi)
+        // „Scoase din RSVP” au filtrul lor; celelalte filtre arată doar evenimentele încă marcate „necesită RSVP”
+        if ((filtru === FILTRU_SCOASE) !== (e.necesita_rsvp === false)) return false
         const potrivireFiltru =
+          filtru === FILTRU_SCOASE ||
           filtru === 'toate' ||
           (filtru === 'viitoare' && stare === 'viitor') ||
           (filtru === 'desfasurare' && stare === 'desfasurare') ||
@@ -88,6 +95,7 @@ export default function EvenimenteTab({ session, onNavigate }) {
       })
   }, [evenimente, cautare, filtru, astazi])
 
+  const numarScoase = evenimente.filter((e) => e.necesita_rsvp === false).length
   const evenimentDeschis = evenimente.find((e) => e.id === openId) || null
 
   if (loading) return <p className="text-sm text-slate-500">Se încarcă…</p>
@@ -113,7 +121,17 @@ export default function EvenimenteTab({ session, onNavigate }) {
             {f.label}
           </FilterChip>
         ))}
+        {numarScoase > 0 && (
+          <FilterChip activ={filtru === FILTRU_SCOASE} onClick={() => setFiltru(FILTRU_SCOASE)}>
+            Scoase din RSVP ({numarScoase})
+          </FilterChip>
+        )}
       </div>
+      {filtru === FILTRU_SCOASE && (
+        <p className="mb-4 text-[13px] text-slate-500">
+          Evenimente care au invitații, dar nu mai sunt marcate „necesită RSVP” în calendar. Istoricul lor rămâne vizibil și în Dashboard.
+        </p>
+      )}
 
       {vizibile.length === 0 ? (
         <p className="text-sm text-slate-400">Niciun eveniment găsit.</p>
@@ -212,7 +230,7 @@ function CardEveniment({ eveniment: e, stare, s, tipuri, angajati, onOpen }) {
             <Pill culoare={profil?.solicitari_deschise ? 'verde' : 'gri'} className="!text-xs">
               {profil?.solicitari_deschise ? 'Solicitări angajați deschise' : 'Doar lista fixă'}
             </Pill>
-            {!profil?.subiect_email && <Pill culoare="galben" className="!text-xs">Fără conținut de email încă</Pill>}
+            {e.necesita_rsvp === false && <Pill culoare="gri" className="!text-xs">Scos din RSVP</Pill>}
           </>
         )}
       </div>

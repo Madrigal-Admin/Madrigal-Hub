@@ -6,12 +6,14 @@ import { formatData, formatOra, mesajEroare, profilul, randMeta } from '../lib/f
 import { Btn } from './ui'
 import TabInvitati from './TabInvitati'
 import TabContinut from './TabContinut'
+import TabTrimitere from './TabTrimitere'
 import TabSolicitari from './TabSolicitari'
 import { InchideLaInapoi } from '@shared/inapoi'
 
 const TABURI = [
-  { cod: 'invitati', label: 'Invitați' },
-  { cod: 'continut', label: 'Conținut & trimitere' },
+  { cod: 'invitati', label: '1 · Destinatari' },
+  { cod: 'continut', label: '2 · Mesajul' },
+  { cod: 'trimitere', label: '3 · Verificare și trimitere' },
   { cod: 'solicitari', label: 'Solicitări & plafon' },
 ]
 
@@ -42,7 +44,7 @@ export default function EvenimentModal({ eveniment, tipuri, angajati, session, o
   return (
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
       <InchideLaInapoi onInchide={onClose} />
-      <div className="w-full max-w-3xl rounded-[20px] bg-white shadow-xl" role="dialog" aria-label={eveniment.nume}>
+      <div className="w-full max-w-5xl rounded-[20px] bg-white shadow-xl" role="dialog" aria-label={eveniment.nume}>
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-7 pb-4 pt-6">
           <div className="min-w-0">
             <h3 className="text-xl font-extrabold text-slate-900">{eveniment.nume}</h3>
@@ -73,9 +75,14 @@ export default function EvenimentModal({ eveniment, tipuri, angajati, session, o
             </p>
           )}
           {tab === 'invitati' && (
-            <TabInvitati eveniment={eveniment} inchis={inchis} onChanged={onChanged} onGestioneazaCategorii={onGestioneazaCategorii} />
+            <TabInvitati eveniment={eveniment} inchis={inchis} onChanged={onChanged} onGestioneazaCategorii={onGestioneazaCategorii} onContinua={() => setTab('continut')} />
           )}
-          {tab === 'continut' && <TabContinut eveniment={eveniment} inchis={inchis} session={session} onChanged={onChanged} />}
+          {tab === 'continut' && (
+            <TabContinut eveniment={eveniment} inchis={inchis} onContinua={() => setTab('trimitere')} onInapoi={() => setTab('invitati')} />
+          )}
+          {tab === 'trimitere' && (
+            <TabTrimitere eveniment={eveniment} inchis={inchis} session={session} onChanged={onChanged} onInapoi={() => setTab('continut')} />
+          )}
           {tab === 'solicitari' && <TabSolicitari eveniment={eveniment} inchis={inchis} onChanged={onChanged} onSchimbaInchiderea={schimbaInchiderea} />}
         </div>
       </div>

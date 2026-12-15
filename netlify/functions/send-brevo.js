@@ -17,10 +17,16 @@
 //
 // Un eveniment închis sau anulat nu mai trimite invitații.
 //
+// Fiecare persoană primește UN SINGUR e-mail personalizat (salut, nume, eveniment etc.). Dacă are și o adresă
+// secundară, același mesaj pleacă la ambele adrese, cu același link: răspunsul se numără o singură dată.
+// Conținutul e-mailului se compune în shared/emailInvitatie.js (aceeași funcție ca previzualizarea din aplicație).
+//
 // Variabile de mediu necesare (setate în Netlify, fără prefix VITE_):
 //   BREVO_API_KEY, BREVO_SENDER_EMAIL, BREVO_SENDER_NAME (opțional),
 //   SITE_URL                (ex. https://madrigalhub.netlify.app)
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+
+import { adrese, construiesteEmail, numeAfisat, valori } from '../../shared/emailInvitatie.js'
 
 const LOT = 30 // invitații procesate la un apel (încape în timpul funcției)
 const PARALEL = 5 // emailuri trimise simultan către Brevo
@@ -28,24 +34,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function json(status, body) {
   return { statusCode: status, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-}
-
-function formatData(dataStr) {
-  if (!dataStr) return ''
-  return new Date(dataStr).toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' })
-}
-
-function esc(t) {
-  return String(t ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
-
-// Înlocuiește {{nume}}, {{prenume}}, {{nume_familie}}, {{institutie}}, {{functie}}
-function inlocuieste(text, valori) {
-  return (text || '').replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => (k in valori ? valori[k] : m))
 }
 
 export async function handler(event) {
@@ -119,48 +107,32 @@ export async function handler(event) {
     ? eveniment.invitatii_profil_eveniment[0]
     : eveniment.invitatii_profil_eveniment
 
-  if (!profil?.subiect_email) {
-    return json(400, { error: 'Completează subiectul emailului înainte de a trimite.' })
-  }
-
   // Un eveniment închis de Admin nu mai trimite invitații (emailul de test rămâne permis)
-  if (profil.inchis_la && !test) {
+  if (profil?.inchis_la && !test) {
     return json(400, { error: 'Evenimentul este închis. Redeschide-l ca să poți trimite invitații.' })
   }
 
   // Corpul emailului, același pentru invitații reale și pentru testul adminului
-  function construiesteEmail(valori, rsvpLink, dezabonareLink, notaTest) {
-    const mesaj = esc(inlocuieste(profil.mesaj_intro, valori))
-    return {
-      subiect: inlocuieste(profil.subiect_email, valori),
-      html: `
-      <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-        ${notaTest ? `<p style="background:#fef3c7;color:#92400e;padding:10px 12px;border-radius:8px;font-size:12px;">${esc(notaTest)}</p>` : ''}
-        ${profil.afis_url ? `<img src="${esc(profil.afis_url)}" alt="" style="width:100%; border-radius: 12px; margin-bottom: 16px;" />` : ''}
-        <h2 style="margin-bottom: 4px;">${esc(eveniment.nume)}</h2>
-        <p style="color: #64748b; margin-top: 0;">${esc(formatData(eveniment.data))}${eveniment.locatie ? ` · ${esc(eveniment.locatie)}` : ''}</p>
-        <p style="white-space: pre-line;">${mesaj}</p>
-        <p style="margin-top: 24px;">
-          <a href="${rsvpLink}" style="background:#22406B;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600;">
-            Răspunde la invitație
-          </a>
-        </p>
-        <p style="margin-top: 32px; font-size: 12px; color: #94a3b8;">
-          Primești acest mesaj ca invitat al Corului Madrigal.
-          <a href="${dezabonareLink}" style="color: #94a3b8;">Nu mai doresc invitații</a>
-        </p>
-      </div>
-    `,
-    }
+  function email(val, token, notaTest) {
+    const baza = `${SITE_URL}/invitatii/?rsvp=${token}`
+    return construiesteEmail({
+      profil,
+      eveniment,
+      val,
+      linkParticip: `${baza}&r=confirmat`,
+      linkRefuz: `${baza}&r=refuzat`,
+      linkDezabonare: `${SITE_URL}/invitatii/?dezabonare=${token}`,
+      notaTest,
+    })
   }
 
-  async function trimiteBrevo(destinatar, nume, subiect, htmlContent, dezabonareLink) {
+  async function trimiteBrevo(destinatari, nume, subiect, htmlContent, dezabonareLink) {
     return fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         sender: { name: BREVO_SENDER_NAME || 'Corul Madrigal', email: BREVO_SENDER_EMAIL },
-        to: [{ email: destinatar, name: nume }],
+        to: destinatari.map((adresa) => ({ email: adresa, name: nume })),
         subject: subiect,
         htmlContent,
         headers: { 'List-Unsubscribe': `<${dezabonareLink}>` },
@@ -171,17 +143,14 @@ export async function handler(event) {
   // Emailul de test: UN singur mesaj, către adresa contului adminului; nu atinge nicio invitație
   if (test) {
     if (!user.email) return json(400, { error: 'Contul tău nu are o adresă de email.' })
-    const numeAdmin = user.email
-    const valori = { nume: numeAdmin, prenume: numeAdmin, nume_familie: '', institutie: '', functie: '' }
-    const dezabonareLink = `${SITE_URL}/invitatii/?dezabonare=test`
-    const { subiect, html } = construiesteEmail(
-      valori,
-      `${SITE_URL}/invitatii/`,
-      dezabonareLink,
-      'EMAIL DE TEST: câmpurile sunt completate cu adresa ta, iar linkurile nu sunt active pentru un invitat real.'
+    const persoanaTest = { titlu: null, prenume: '', nume: user.email, institutie: '', functie: '' }
+    const { subiect, html } = email(
+      valori(persoanaTest, eveniment),
+      'test',
+      'EMAIL DE TEST: câmpurile personale sunt completate cu adresa ta, iar linkurile nu sunt active pentru un invitat real.'
     )
     try {
-      const r = await trimiteBrevo(user.email, numeAdmin, `[TEST] ${subiect}`, html, dezabonareLink)
+      const r = await trimiteBrevo([user.email], user.email, `[TEST] ${subiect}`, html, `${SITE_URL}/invitatii/?dezabonare=test`)
       if (!r.ok) return json(502, { error: `Brevo a refuzat emailul de test (${r.status}).` })
     } catch (e) {
       return json(502, { error: `Nu am putut contacta Brevo: ${e.message}` })
@@ -202,7 +171,7 @@ export async function handler(event) {
   const baza = `eveniment_id=eq.${evenimentId}&sursa=eq.trimitere&status_rsvp=eq.in_asteptare&trimis_la=is.null`
   // „Eligibil" = netrimis, fără eroare, persoană abonată (inner join exclude invitații fără persoană)
   const eligibil = `${baza}&eroare_trimitere=is.null&persoane.abonat_invitatii=eq.true`
-  const selectEligibil = 'id,token,persoane!inner(nume,prenume,email,institutie,functie)'
+  const selectEligibil = 'id,token,persoane!inner(nume,prenume,titlu,email,email_secundar,institutie,functie)'
   const selectNumarare = 'id,persoane!inner(id)'
 
   // 3. La cerere: ștergem erorile vechi, ca invitațiile eșuate să intre din nou în coadă
@@ -233,21 +202,14 @@ export async function handler(event) {
 
   async function trimiteUna(inv) {
     const p = inv.persoane
-    if (!p.email?.trim()) return { ok: false, eroare: 'Persoana nu are adresă de email.' }
-    const nume = [p.prenume, p.nume].map((x) => String(x ?? '').trim()).filter(Boolean).join(' ')
-    const rsvpLink = `${SITE_URL}/invitatii/?rsvp=${inv.token}`
+    const destinatari = adrese(p)
+    if (destinatari.length === 0) return { ok: false, eroare: 'Persoana nu are adresă de email.' }
+    const nume = numeAfisat(p)
+    const { subiect, html } = email(valori(p, eveniment), inv.token)
     const dezabonareLink = `${SITE_URL}/invitatii/?dezabonare=${inv.token}`
-    const valori = {
-      nume,
-      prenume: p.prenume || '',
-      nume_familie: p.nume || '',
-      institutie: p.institutie || '',
-      functie: p.functie || '',
-    }
-    const { subiect, html } = construiesteEmail(valori, rsvpLink, dezabonareLink)
 
     try {
-      const r = await trimiteBrevo(p.email, nume, subiect, html, dezabonareLink)
+      const r = await trimiteBrevo(destinatari, nume, subiect, html, dezabonareLink)
       if (r.ok) return { ok: true }
       const detaliu = await r.text()
       // Limita zilnică/de ritm a contului Brevo: nu marcăm persoana ca eșuată, oprim lotul

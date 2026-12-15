@@ -5,6 +5,8 @@ import { useCategorii } from '../lib/useCategorii'
 import { mesajEroare, numeComplet } from '../lib/format'
 import { Btn, FilterChip, Pill } from './ui'
 
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 const AFISARE_INITIALA = 50
 
 // Starea unui invitat din lista fixă, ca etichetă (statusul include și faptul că emailul a plecat)
@@ -16,13 +18,13 @@ export function stareInvitat(i) {
   return { cod: 'netrimis', label: 'Netrimis', culoare: 'gri' }
 }
 
-export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneazaCategorii }) {
+export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneazaCategorii, onContinua }) {
   const { active: categoriiActive } = useCategorii()
   const [invitatii, setInvitatii] = useState([])
+  const [persoane, setPersoane] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectate, setSelectate] = useState([])
-  const [potentiali, setPotentiali] = useState([])
-  const [dezabonati, setDezabonati] = useState(0)
+  const [cautare, setCautare] = useState('')
   const [debifati, setDebifati] = useState(new Set())
   const [adaugand, setAdaugand] = useState(false)
   const [filtru, setFiltru] = useState('toti')
@@ -34,7 +36,7 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
       supabase
         .from('invitatii')
         .select(
-          'id, persoana_id, nume_complet_invitat, email_invitat, sursa, status_rsvp, trimis_la, persoane(nume, prenume, email, categorie), cereri_invitati(solicitant_nume)'
+          'id, persoana_id, nume_complet_invitat, email_invitat, sursa, status_rsvp, trimis_la, persoane(nume, prenume, email, email_secundar, categorie), cereri_invitati(solicitant_nume)'
         )
         .eq('eveniment_id', eveniment.id)
         .order('created_at', { ascending: false })
@@ -50,35 +52,23 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
     loadInvitatii()
   }, [loadInvitatii])
 
-  // Persoanele din categoriile bifate, care nu sunt deja invitate. Cele dezabonate se exclud automat.
+  // Toate persoanele (o singură citire): din ele se calculează categoriile, lista de bifat și avertizările
   useEffect(() => {
     let anulat = false
-    async function incarca() {
-      if (selectate.length === 0) {
-        setPotentiali([])
-        setDezabonati(0)
-        return
-      }
-      const dejaInvitati = new Set(invitatii.map((i) => i.persoana_id).filter(Boolean))
-      const { data } = await fetchAll((a, b) =>
-        supabase
-          .from('persoane')
-          .select('id, nume, prenume, email, categorie, abonat_invitatii')
-          .in('categorie', selectate)
-          .order('nume')
-          .order('id')
-          .range(a, b)
-      )
-      if (anulat) return
-      const noi = (data || []).filter((p) => !dejaInvitati.has(p.id))
-      setPotentiali(noi.filter((p) => p.abonat_invitatii))
-      setDezabonati(noi.filter((p) => !p.abonat_invitatii).length)
-    }
-    incarca()
+    fetchAll((a, b) =>
+      supabase
+        .from('persoane')
+        .select('id, nume, prenume, titlu, email, email_secundar, categorie, abonat_invitatii')
+        .order('nume')
+        .order('id')
+        .range(a, b)
+    ).then(({ data }) => {
+      if (!anulat) setPersoane(data || [])
+    })
     return () => {
       anulat = true
     }
-  }, [selectate, invitatii])
+  }, [])
 
   function toggleCategorie(nume) {
     setSelectate((prev) => (prev.includes(nume) ? prev.filter((x) => x !== nume) : [...prev, nume]))
@@ -94,13 +84,34 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
     })
   }
 
+  // Persoanele din categoriile alese: cine primește, cine e exclus automat și de ce
+  const { potentiali, dezabonati, faraEmail, dejaInvitati, numarPeCategorie } = useMemo(() => {
+    const invitate = new Set(invitatii.map((i) => i.persoana_id).filter(Boolean))
+    const numar = {}
+    for (const p of persoane) numar[p.categorie] = (numar[p.categorie] || 0) + 1
+    const alese = persoane.filter((p) => selectate.includes(p.categorie))
+    const ramase = alese.filter((p) => !invitate.has(p.id))
+    return {
+      potentiali: ramase.filter((p) => p.abonat_invitatii && String(p.email || '').trim()),
+      dezabonati: ramase.filter((p) => !p.abonat_invitatii).length,
+      faraEmail: ramase.filter((p) => p.abonat_invitatii && !String(p.email || '').trim()).length,
+      dejaInvitati: alese.length - ramase.length,
+      numarPeCategorie: numar,
+    }
+  }, [persoane, invitatii, selectate])
+
   const deAdaugat = potentiali.filter((p) => !debifati.has(p.id))
   const toateBifate = potentiali.length > 0 && deAdaugat.length === potentiali.length
+  const cu2Adrese = deAdaugat.filter((p) => String(p.email_secundar || '').trim()).length
+  const faraTitlu = deAdaugat.filter((p) => !p.titlu).length
+  const q = norm(cautare)
+  const vizibili = q ? potentiali.filter((p) => norm(`${numeComplet(p)} ${p.email} ${p.email_secundar}`).includes(q)) : potentiali
 
   async function handleAdauga() {
     if (deAdaugat.length === 0) return
     setAdaugand(true)
     setEroare('')
+    let reusit = true
     for (let i = 0; i < deAdaugat.length; i += 500) {
       const lot = deAdaugat.slice(i, i + 500).map((p) => ({
         eveniment_id: eveniment.id,
@@ -111,6 +122,7 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
       const { error } = await supabase.from('invitatii').insert(lot)
       if (error) {
         setEroare(mesajEroare(error))
+        reusit = false
         break
       }
     }
@@ -119,6 +131,7 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
     setDebifati(new Set())
     await loadInvitatii()
     onChanged()
+    if (reusit) onContinua()
   }
 
   async function handleSterge(i) {
@@ -144,75 +157,105 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
     <div className="space-y-6">
       {!inchis && (
         <div className="rounded-[10px] border border-slate-200 p-4">
-          <p className="mb-2.5 text-[13px] font-bold text-slate-700">Adaugă invitați din categorii</p>
-          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
+          <p className="mb-1 text-[13px] font-medium text-slate-800">Pasul 1 · Cui trimitem invitația?</p>
+          <p className="mb-3 text-xs leading-relaxed text-slate-500">
+            Alege categoriile, apoi bifează sau debifează persoanele. Cine e deja invitat, dezabonat sau fără e-mail nu apare în listă.
+          </p>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
             {categoriiActive.map((c) => (
-              <label key={c.id} className="flex items-center gap-1.5">
-                <input type="checkbox" checked={selectate.includes(c.nume)} onChange={() => toggleCategorie(c.nume)} />
-                {c.nume}
-              </label>
+              <FilterChip key={c.id} activ={selectate.includes(c.nume)} onClick={() => toggleCategorie(c.nume)}>
+                {c.nume} {numarPeCategorie[c.nume] || 0}
+              </FilterChip>
             ))}
-            <button type="button" onClick={onGestioneazaCategorii} className="text-[13px] font-semibold text-accent underline">
+            <button type="button" onClick={onGestioneazaCategorii} className="px-1 text-[13px] text-accent underline">
               Gestionează categorii
             </button>
           </div>
 
           {potentiali.length > 0 && (
-            <div className="overflow-hidden rounded-[7px] border border-slate-200">
-              <div className="grid grid-cols-[28px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.6fr)] items-center gap-2.5 bg-slate-50 px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                <input
-                  type="checkbox"
-                  aria-label="Selectează toți"
-                  checked={toateBifate}
-                  onChange={() => setDebifati(toateBifate ? new Set(potentiali.map((p) => p.id)) : new Set())}
-                />
-                <span>Nume</span>
-                <span>Categorie</span>
-                <span>Email</span>
+            <>
+              <input
+                type="search"
+                value={cautare}
+                onChange={(e) => setCautare(e.target.value)}
+                placeholder="Caută în listă după nume sau e-mail…"
+                aria-label="Caută în lista de persoane"
+                className="mb-2 w-full rounded-[7px] border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+              />
+              <div className="overflow-hidden rounded-[7px] border border-slate-200">
+                <div className="grid grid-cols-[28px_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,1.3fr)] items-center gap-2.5 bg-slate-50 px-3 py-2 text-[11px] uppercase tracking-wide text-slate-500">
+                  <input
+                    type="checkbox"
+                    aria-label="Selectează toți"
+                    checked={toateBifate}
+                    onChange={() => setDebifati(toateBifate ? new Set(potentiali.map((p) => p.id)) : new Set())}
+                  />
+                  <span>Nume</span>
+                  <span>Adrese</span>
+                  <span>Observații</span>
+                </div>
+                <div className="max-h-72 overflow-y-auto">
+                  {vizibili.map((p) => (
+                    <label
+                      key={p.id}
+                      className={`grid min-h-[44px] cursor-pointer grid-cols-[28px_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,1.3fr)] items-center gap-2.5 border-t border-slate-100 px-3 py-2 text-[13px] ${
+                        debifati.has(p.id) ? 'opacity-50' : ''
+                      }`}
+                    >
+                      <input type="checkbox" checked={!debifati.has(p.id)} onChange={() => toggleDebifat(p.id)} />
+                      <span className="truncate">{numeComplet(p)}</span>
+                      <span className="min-w-0">
+                        <span className="block truncate">{p.email}</span>
+                        {p.email_secundar && <span className="block truncate text-xs text-slate-500">{p.email_secundar}</span>}
+                      </span>
+                      <span className="flex flex-wrap justify-end gap-1">
+                        {p.email_secundar && <Pill culoare="albastru">2 adrese</Pill>}
+                        {!p.titlu && <Pill culoare="galben">fără Domnul/Doamna</Pill>}
+                      </span>
+                    </label>
+                  ))}
+                  {vizibili.length === 0 && <p className="px-3 py-3 text-sm text-slate-400">Nicio persoană nu se potrivește căutării.</p>}
+                </div>
               </div>
-              <div className="max-h-64 overflow-y-auto">
-                {potentiali.map((p) => (
-                  <label
-                    key={p.id}
-                    className={`grid cursor-pointer grid-cols-[28px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.6fr)] items-center gap-2.5 border-t border-slate-100 px-3 py-2 text-[13px] ${
-                      debifati.has(p.id) ? 'opacity-50' : ''
-                    }`}
-                  >
-                    <input type="checkbox" checked={!debifati.has(p.id)} onChange={() => toggleDebifat(p.id)} />
-                    <span className="truncate">{numeComplet(p)}</span>
-                    <span className="truncate">{p.categorie}</span>
-                    <span className="truncate">{p.email}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
+            </>
           )}
 
           {selectate.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 text-[13px] text-slate-600">
-              <span>
-                <strong>{deAdaugat.length} din {potentiali.length}</strong> selectați
-                {debifati.size > 0 ? ` · ${debifati.size} debifați de tine` : ''}
-                {dezabonati > 0 ? ` · ${dezabonati} persoane dezabonate sunt excluse automat` : ''}
-              </span>
-              <Btn variant="primary" onClick={handleAdauga} disabled={deAdaugat.length === 0 || adaugand}>
-                {adaugand ? 'Se adaugă…' : `Adaugă ${deAdaugat.length} invitați`}
-              </Btn>
+            <div className="mt-3 rounded-[7px] bg-slate-50 px-3.5 py-3 text-[13px] text-slate-700">
+              <p>
+                <strong>Vor primi invitația: {deAdaugat.length}</strong>
+                {debifati.size > 0 ? ` (din ${potentiali.length}; ${debifati.size} debifați de tine)` : ''}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                {cu2Adrese} cu două adrese (un singur mesaj către ambele) · {faraTitlu} fără Domnul/Doamna (primesc salutul „Bună ziua, …”)
+                {dezabonati > 0 ? ` · ${dezabonati} dezabonați, excluși automat` : ''}
+                {faraEmail > 0 ? ` · ${faraEmail} fără e-mail, excluși` : ''}
+                {dejaInvitati > 0 ? ` · ${dejaInvitati} deja invitați la acest eveniment` : ''}
+              </p>
             </div>
           )}
           {selectate.length > 0 && potentiali.length === 0 && (
-            <p className="text-[13px] text-slate-500">
-              Nicio persoană nouă în aceste categorii (toate sunt deja invitate sau dezabonate).
-              {dezabonati > 0 ? ` ${dezabonati} dezabonate sunt excluse automat.` : ''}
-            </p>
+            <p className="mt-3 text-[13px] text-slate-500">Nicio persoană nouă în aceste categorii (toate sunt deja invitate, dezabonate sau fără e-mail).</p>
           )}
+
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+            {deAdaugat.length > 0 ? (
+              <Btn variant="primary" onClick={handleAdauga} disabled={adaugand}>
+                {adaugand ? 'Se adaugă…' : `Adaugă ${deAdaugat.length} și continuă la mesaj`}
+              </Btn>
+            ) : (
+              <Btn variant={invitatii.length > 0 ? 'primary' : 'secondary'} onClick={onContinua} disabled={invitatii.length === 0}>
+                Continuă la mesaj
+              </Btn>
+            )}
+          </div>
         </div>
       )}
 
       {eroare && <p className="text-sm text-rose-600">{eroare}</p>}
 
       <div>
-        <p className="mb-2.5 text-[13px] font-bold text-slate-700">Invitați existenți ({invitatii.length})</p>
+        <p className="mb-2.5 text-[13px] font-medium text-slate-800">Invitați existenți ({invitatii.length})</p>
         <div className="mb-2.5 flex flex-wrap gap-1.5">
           {[
             ['toti', 'Toți'],
@@ -243,7 +286,7 @@ export default function TabInvitati({ eveniment, inchis, onChanged, onGestioneaz
             {filtrati.slice(0, afisate).map((i) => {
               const stare = stareInvitat(i)
               const nume = i.persoane ? numeComplet(i.persoane) : i.nume_complet_invitat
-              const email = i.persoane?.email || i.email_invitat
+              const email = [i.persoane?.email || i.email_invitat, i.persoane?.email_secundar].filter(Boolean).join(' · ')
               const detaliu =
                 i.sursa === 'solicitare'
                   ? `Invitat al angajatului ${i.cereri_invitati?.solicitant_nume || '—'}`
