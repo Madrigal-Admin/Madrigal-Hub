@@ -1,264 +1,147 @@
-import { useEffect, useState } from 'react'
-import { Plus, Trash2, Send, Download } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Fereastra from '@shared/Fereastra'
 import { supabase } from '../supabaseClient'
 import { downloadReferatDocx } from '../lib/generateReferatDocx'
-import { InchideLaInapoi } from '@shared/inapoi'
+import { NUME_CATEGORIE, data, mesajEroare, norm, nr } from '../lib/format'
+import { Btn, Camp, Eroare, Gol, INPUT, PageHeader, Pill, SeIncarca } from './ui'
 
-const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-
-const STATUS_BADGE = {
-  in_asteptare: { label: 'În așteptare', className: 'bg-amber-50 text-amber-700' },
-  aprobata: { label: 'Aprobată', className: 'bg-green-50 text-green-700' },
-  respinsa: { label: 'Respinsă', className: 'bg-rose-50 text-rose-600' },
-}
-
-function formatData(dataStr) {
-  return new Date(dataStr).toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' })
+export const STARE_CERERE = {
+  in_asteptare: { text: 'În așteptare', culoare: 'galben' },
+  aprobata: { text: 'Aprobată', culoare: 'verde' },
+  respinsa: { text: 'Respinsă', culoare: 'rosu' },
 }
 
 export default function CereriTab({ angajat }) {
-  const [cereri, setCereri] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [showForm, setShowForm] = useState(false)
+  const [cereri, setCereri] = useState(null)
+  const [form, setForm] = useState(false)
+  const [eroare, setEroare] = useState('')
 
-  useEffect(() => {
-    load()
-  }, [])
-
-  async function load() {
-    setLoading(true)
-    const { data } = await supabase
+  const incarca = useCallback(async () => {
+    const { data: d, error } = await supabase
       .from('cereri_eliberare')
       .select('*, cereri_eliberare_linii(*)')
       .eq('angajat_id', angajat.id)
       .order('created_at', { ascending: false })
-    setCereri(data || [])
-    setLoading(false)
-  }
+    if (error) setEroare(error.message)
+    setCereri(d || [])
+  }, [angajat.id])
 
-  async function handleDownload(cerere) {
-    await downloadReferatDocx(cerere, cerere.cereri_eliberare_linii)
-  }
+  useEffect(() => { incarca() }, [incarca])
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-slate-800">Cererile mele</h2>
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
-        >
-          <Plus size={13} /> Cerere nouă
-        </button>
-      </div>
-
-      {loading ? (
-        <p className="text-sm text-slate-500">Se încarcă…</p>
-      ) : cereri.length === 0 ? (
-        <p className="text-sm text-slate-400">Nicio cerere depusă încă.</p>
-      ) : (
+      <PageHeader titlu="Cererile mele" descriere="Ceri materiale sau obiecte din magazie. După aprobare descarci referatul de eliberare.">
+        <Btn variant="primary" onClick={() => setForm(true)}>+ Cerere nouă</Btn>
+      </PageHeader>
+      <Eroare>{eroare}</Eroare>
+      {!cereri ? <SeIncarca /> : cereri.length === 0 ? <Gol>Nicio cerere depusă încă.</Gol> : (
         <div className="space-y-2">
-          {cereri.map((c) => {
-            const badge = STATUS_BADGE[c.status]
-            return (
-              <div key={c.id} className="rounded-xl bg-white p-4">
-                <div className="mb-1 flex items-center justify-between">
-                  <p className="text-xs text-slate-400">{formatData(c.created_at)}</p>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${badge.className}`}>{badge.label}</span>
-                </div>
-                <p className="mb-2 text-sm text-slate-600">{c.motiv}</p>
-                <ul className="mb-2 space-y-0.5 text-sm text-slate-700">
-                  {c.cereri_eliberare_linii.map((l) => (
-                    <li key={l.id}>• {l.denumire_obiect} — {l.cantitate}</li>
-                  ))}
-                </ul>
-                {c.status === 'aprobata' && (
-                  <button
-                    onClick={() => handleDownload(c)}
-                    className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200"
-                  >
-                    <Download size={13} /> Descarcă documentul
-                  </button>
-                )}
+          {cereri.map((c) => (
+            <div key={c.id} className="rounded-[10px] border border-[#E5E6E8] bg-white p-4">
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-[#6B6E75]">{data(c.created_at)}</p>
+                <Pill culoare={STARE_CERERE[c.status]?.culoare}>{STARE_CERERE[c.status]?.text || c.status}</Pill>
               </div>
-            )
-          })}
+              <p className="mb-2 text-[13px] text-[#44464B]">{c.motiv}</p>
+              <ul className="mb-2 space-y-0.5 text-[13px]">
+                {c.cereri_eliberare_linii.map((l) => <li key={l.id}>• {l.denumire_obiect} — {nr(l.cantitate)}</li>)}
+              </ul>
+              {c.status === 'aprobata' && (
+                <Btn variant="small" onClick={() => downloadReferatDocx(c, c.cereri_eliberare_linii).catch((e) => setEroare(e.message))}>Descarcă referatul</Btn>
+              )}
+            </div>
+          ))}
         </div>
       )}
-
-      {showForm && (
-        <CerereForm
-          angajat={angajat}
-          onClose={() => setShowForm(false)}
-          onSaved={() => {
-            setShowForm(false)
-            load()
-          }}
-        />
-      )}
+      {form && <CerereForm angajat={angajat} onClose={() => setForm(false)} onSalvat={() => { setForm(false); incarca() }} />}
     </div>
   )
 }
 
-function CerereForm({ angajat, onClose, onSaved }) {
+function CerereForm({ angajat, onClose, onSalvat }) {
   const [catalog, setCatalog] = useState([])
   const [cautare, setCautare] = useState('')
   const [linii, setLinii] = useState([])
   const [motiv, setMotiv] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [salvare, setSalvare] = useState(false)
+  const [eroare, setEroare] = useState('')
 
   useEffect(() => {
-    supabase.from('stoc_obiecte').select('*').order('denumire').then(({ data }) => setCatalog(data || []))
+    supabase.rpc('adm_catalog_cereri').then(({ data: d, error }) => (error ? setEroare(mesajEroare(error)) : setCatalog(d || [])))
   }, [])
 
-  const sugestii = cautare.length < 2 ? [] : catalog.filter((o) => norm(o.denumire).includes(norm(cautare.toLowerCase()))).slice(0, 8)
+  const nume = (o) => `${o.denumire}${o.varianta ? ` · ${o.varianta}` : ''}`
+  const sugestii = useMemo(() => {
+    const q = norm(cautare)
+    if (q.length < 2) return []
+    return catalog.filter((o) => norm(nume(o)).includes(q) && !linii.some((l) => l.varianta_id === o.varianta_id)).slice(0, 8)
+  }, [cautare, catalog, linii])
 
-  function adaugaLinie(obiect) {
-    if (linii.some((l) => l.obiect_id === obiect.id)) return
-    setLinii((prev) => [...prev, { obiect_id: obiect.id, denumire_obiect: obiect.denumire, cantitate: 1, max: obiect.cantitate }])
+  function adauga(o) {
+    setLinii((ls) => [...ls, { ...o, cantitate: '1' }])
     setCautare('')
   }
 
-  function actualizeazaCantitate(obiectId, valoare) {
-    setLinii((prev) => prev.map((l) => (l.obiect_id === obiectId ? { ...l, cantitate: valoare } : l)))
-  }
-
-  function eliminaLinie(obiectId) {
-    setLinii((prev) => prev.filter((l) => l.obiect_id !== obiectId))
-  }
-
-  async function handleSubmit(e) {
+  async function trimite(e) {
     e.preventDefault()
-    setError('')
-
-    if (linii.length === 0) {
-      setError('Adaugă cel puțin un obiect.')
-      return
-    }
-    if (linii.some((l) => !l.cantitate || Number(l.cantitate) <= 0)) {
-      setError('Toate cantitățile trebuie să fie numere pozitive.')
-      return
-    }
-
-    setSaving(true)
-
-    const { data: cerere, error: errCerere } = await supabase
+    setEroare('')
+    if (!linii.length) return setEroare('Adaugă cel puțin un produs.')
+    if (linii.some((l) => !(Number(l.cantitate) > 0))) return setEroare('Toate cantitățile trebuie să fie mai mari decât 0.')
+    if (!motiv.trim()) return setEroare('Scrie pentru ce ai nevoie.')
+    setSalvare(true)
+    const { data: cerere, error } = await supabase
       .from('cereri_eliberare')
-      .insert({
-        angajat_id: angajat.id,
-        motiv: motiv.trim(),
-        nume_angajat: angajat.nume_complet,
-        departament_angajat: angajat.department?.name || null,
-      })
+      .insert({ angajat_id: angajat.id, motiv: motiv.trim(), nume_angajat: angajat.nume_complet, departament_angajat: angajat.department?.name || null, status: 'in_asteptare' })
       .select()
       .single()
-
-    if (errCerere) {
-      setSaving(false)
-      setError('Nu am putut crea cererea.')
-      return
-    }
-
-    const payload = linii.map((l) => ({
-      cerere_id: cerere.id,
-      obiect_id: l.obiect_id,
-      denumire_obiect: l.denumire_obiect,
-      cantitate: Number(l.cantitate),
-    }))
-    const { error: errLinii } = await supabase.from('cereri_eliberare_linii').insert(payload)
-
-    setSaving(false)
-    if (errLinii) {
-      setError('Cererea a fost creată, dar liniile nu s-au salvat complet. Contactează adminul.')
-      return
-    }
-    onSaved()
+    if (error) { setSalvare(false); return setEroare(mesajEroare(error, 'Nu am putut crea cererea.')) }
+    const { error: e2 } = await supabase.from('cereri_eliberare_linii').insert(
+      linii.map((l) => ({ cerere_id: cerere.id, articol_id: l.articol_id, varianta_id: l.varianta_id, denumire_obiect: nume(l), cantitate: Number(l.cantitate) })),
+    )
+    setSalvare(false)
+    if (e2) return setEroare('Cererea a fost creată, dar produsele nu s-au salvat complet. Anunță Administrativul.')
+    onSalvat()
   }
 
   return (
-    <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-10">
-      <InchideLaInapoi onInchide={onClose} />
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-        <h3 className="mb-1 text-lg font-semibold text-slate-800">Cerere eliberare din magazie</h3>
-        <p className="mb-4 text-xs text-slate-400">
-          {angajat.nume_complet} · {angajat.department?.name || '—'}
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Adaugă obiect</label>
-            <input
-              value={cautare}
-              onChange={(e) => setCautare(e.target.value)}
-              placeholder="Caută în catalog..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-            />
-            {sugestii.length > 0 && (
-              <div className="mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-200">
-                {sugestii.map((o) => (
-                  <button
-                    type="button"
-                    key={o.id}
-                    onClick={() => adaugaLinie(o)}
-                    className="block w-full border-b border-slate-50 px-3 py-2 text-left text-sm hover:bg-slate-50 last:border-b-0"
-                  >
-                    {o.denumire} <span className="text-xs text-slate-400">(stoc: {o.cantitate} {o.um})</span>
+    <Fereastra titlu="Cerere de eliberare din magazie" subtitlu={`${angajat.nume_complet} · ${angajat.department?.name || '—'}`} onClose={onClose}
+      subsol={<><Btn onClick={onClose}>Anulează</Btn><Btn variant="primary" type="submit" form="cerere-noua" disabled={salvare}>{salvare ? 'Se trimite…' : 'Trimite cererea'}</Btn></>}>
+      <form id="cerere-noua" onSubmit={trimite} className="space-y-4 p-4 sm:p-5">
+        <div className="relative">
+          <Camp eticheta="Adaugă produs">
+            <input className={INPUT} value={cautare} onChange={(e) => setCautare(e.target.value)} placeholder="Scrie cel puțin 2 litere…" />
+          </Camp>
+          {sugestii.length > 0 && (
+            <ul className="absolute left-0 right-0 top-full z-10 mt-1 max-h-60 overflow-y-auto rounded-[8px] border border-[#DFE0E3] bg-white py-1 shadow-lg">
+              {sugestii.map((o) => (
+                <li key={o.varianta_id}>
+                  <button type="button" onClick={() => adauga(o)} className="flex w-full justify-between gap-3 px-3 py-2 text-left text-[13px] hover:bg-[#F4F4F5]">
+                    <span>{nume(o)} <span className="text-xs text-[#6B6E75]">· {NUME_CATEGORIE[o.categorie]}</span></span>
+                    <span className={`text-xs ${Number(o.disponibil) > 0 ? 'text-[#6B6E75]' : 'text-[#C4352B]'}`}>în magazie: {nr(o.disponibil)}</span>
                   </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {linii.length > 0 && (
-            <div className="space-y-1.5">
-              {linii.map((l) => (
-                <div key={l.obiect_id} className="flex items-center gap-2 rounded-lg border border-slate-100 px-3 py-2 text-sm">
-                  <span className="flex-1 truncate">{l.denumire_obiect}</span>
-                  <input
-                    type="number"
-                    min="1"
-                    value={l.cantitate}
-                    onChange={(e) => actualizeazaCantitate(l.obiect_id, e.target.value)}
-                    className="w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs"
-                  />
-                  <button type="button" onClick={() => eliminaLinie(l.obiect_id)} className="text-slate-300 hover:text-rose-500">
-                    <Trash2 size={14} />
-                  </button>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">
-              Motiv <span className="text-slate-400">({motiv.length}/200)</span>
-            </label>
-            <textarea
-              required
-              value={motiv}
-              onChange={(e) => setMotiv(e.target.value.slice(0, 200))}
-              rows={3}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-            />
-          </div>
-
-          {error && <p className="text-xs text-rose-600">{error}</p>}
-
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
-            >
-              <Send size={14} /> {saving ? 'Se trimite...' : 'Trimite cererea'}
-            </button>
-            <button type="button" onClick={onClose} className="rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600 hover:bg-slate-200">
-              Anulează
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        </div>
+        {linii.length > 0 && (
+          <ul className="space-y-1.5">
+            {linii.map((l) => (
+              <li key={l.varianta_id} className="flex items-center gap-2 rounded-[8px] border border-[#EEEFF1] px-3 py-2 text-[13px]">
+                <span className="flex-1">{nume(l)}<span className="block text-xs text-[#6B6E75]">în magazie: {nr(l.disponibil)} {l.um.toLowerCase()}.</span></span>
+                <input type="number" min="1" step="any" aria-label={`Cantitate ${nume(l)}`} className="h-9 w-20 rounded-[6px] border border-[#DFE0E3] px-2 text-right"
+                  value={l.cantitate} onChange={(e) => setLinii((ls) => ls.map((x) => (x.varianta_id === l.varianta_id ? { ...x, cantitate: e.target.value } : x)))} />
+                <button type="button" aria-label={`Scoate ${nume(l)}`} className="flex h-9 w-9 items-center justify-center rounded-[6px] text-[#6B6E75] hover:bg-[#F4F4F5]"
+                  onClick={() => setLinii((ls) => ls.filter((x) => x.varianta_id !== l.varianta_id))}>×</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Camp eticheta="Pentru ce ai nevoie">
+          <textarea className={INPUT} rows={2} maxLength={200} value={motiv} onChange={(e) => setMotiv(e.target.value)} />
+        </Camp>
+        <Eroare>{eroare}</Eroare>
+      </form>
+    </Fereastra>
   )
 }

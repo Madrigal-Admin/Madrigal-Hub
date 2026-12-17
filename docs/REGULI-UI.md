@@ -9,6 +9,7 @@ Stabilite cu Doble pe 14 dec 2026. Se aplică în TOATE aplicațiile (hub-app, H
 - Excepții: niciuna. Liste custom (ex. filtrele din bara de taskuri, StatusDropdown) urmează același comportament: lipite de buton, nu ferestre separate.
 
 ## 2. Fără a doua fereastră peste o fereastră
+- Fereastra plutitoare standard este `shared/Fereastra.jsx` (din dec 2026 în `shared`, folosită de HR și Administrativ; `HR/.../ui/Fereastra.jsx` doar o re-exportă). Ferestrele noi o folosesc; o schimbare de mod (ex. „Editează”) se face în aceeași fereastră.
 - Într-o fereastră deschisă (modal), alegerile (liste, calendar, meniuri, status) se deschid lipite de câmpul lor, NU ca foaie de jos sau fereastră nouă.
 - Pe telefon, ferestrele rămân plutitoare (cu fundal întunecat în spate), nu pe tot ecranul: oamenii trebuie să vadă că pot închide și reveni.
 

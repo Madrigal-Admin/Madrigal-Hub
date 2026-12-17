@@ -3,12 +3,23 @@ import { supabase } from './supabaseClient'
 import EcranIncarcare from '@shared/EcranIncarcare'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
-import CatalogTab from './components/CatalogTab'
 import CereriTab from './components/CereriTab'
 import CereriAdminTab from './components/CereriAdminTab'
-import MentenantaTab from './components/MentenantaTab'
+import GestiunePage from './components/gestiune/GestiunePage'
+import PuncteVanzarePage from './components/puncte/PuncteVanzarePage'
+import RegistruPage from './components/registru/RegistruPage'
+import DefectiuniMele from './components/registru/DefectiuniMele'
+import DotariPage from './components/dotari/DotariPage'
+import SetariPage from './components/setari/SetariPage'
 
 const ROLE_LABELS = { full: 'Admin', angajat: 'Angajat' }
+const VEDERI_ADMIN = ['cereri', 'cereri-admin', 'gestiune', 'puncte', 'registru', 'dotari', 'setari']
+const VEDERI_ANGAJAT = ['cereri', 'defectiuni']
+
+// Vederea cerută prin link (ex. din notificări: /administrativ/?view=registru)
+const vedereDinLink = () => {
+  try { return new URLSearchParams(window.location.search).get('view') || '' } catch { return '' }
+}
 
 export default function App() {
   const [session, setSession] = useState(undefined)
@@ -16,6 +27,7 @@ export default function App() {
   const [angajat, setAngajat] = useState(null)
   const [view, setView] = useState('')
   const [checkingRole, setCheckingRole] = useState(false)
+  const [contoare, setContoare] = useState({ cereri: 0, defectiuni: 0 })
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -63,8 +75,29 @@ export default function App() {
     const rol = accesRow?.rol || 'unknown'
     setAngajat(angajatRow)
     setRole(rol)
-    setView(rol === 'full' ? 'catalog' : 'cereri')
+    const permise = rol === 'full' ? VEDERI_ADMIN : VEDERI_ANGAJAT
+    const dorita = vedereDinLink()
+    setView(permise.includes(dorita) ? dorita : rol === 'full' ? 'gestiune' : 'cereri')
     setCheckingRole(false)
+    if (rol === 'full') actualizeazaContoare()
+  }
+
+  // Insignele din meniu: cereri în așteptare și defecțiuni noi
+  async function actualizeazaContoare() {
+    const [{ count: cereri }, { count: defectiuni }] = await Promise.all([
+      supabase.from('cereri_eliberare').select('id', { count: 'exact', head: true }).eq('status', 'in_asteptare'),
+      supabase.from('adm_reg_defectiuni').select('id', { count: 'exact', head: true }).eq('stare', 'nou'),
+    ])
+    setContoare({ cereri: cereri || 0, defectiuni: defectiuni || 0 })
+  }
+
+  function alegeVedere(v) {
+    setView(v)
+    try {
+      const url = new URL(window.location.href)
+      url.searchParams.set('view', v)
+      window.history.replaceState(window.history.state, '', url)
+    } catch { /* fără actualizarea adresei */ }
   }
 
   async function handleLogout() {
@@ -97,14 +130,18 @@ export default function App() {
       <Navbar displayName={displayName} roleLabel={ROLE_LABELS[role]} onLogout={handleLogout} />
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <Sidebar view={view} onSelect={setView} role={role} />
+        <Sidebar view={view} onSelect={alegeVedere} role={role} cereriInAsteptare={contoare.cereri} defectiuniNoi={contoare.defectiuni} />
 
-        <main className="min-w-0 flex-1 p-6 md:p-8">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
 
           <div className="w-full">
-            {view === 'catalog' && role === 'full' && <CatalogTab />}
-            {view === 'cereri-admin' && role === 'full' && <CereriAdminTab />}
-            {view === 'mentenanta' && role === 'full' && <MentenantaTab />}
+            {view === 'gestiune' && role === 'full' && <GestiunePage />}
+            {view === 'puncte' && role === 'full' && <PuncteVanzarePage />}
+            {view === 'cereri-admin' && role === 'full' && <CereriAdminTab onSchimbare={actualizeazaContoare} />}
+            {view === 'registru' && role === 'full' && <RegistruPage onSchimbare={actualizeazaContoare} />}
+            {view === 'dotari' && role === 'full' && <DotariPage />}
+            {view === 'setari' && role === 'full' && <SetariPage />}
+            {view === 'defectiuni' && <DefectiuniMele />}
             {view === 'cereri' && <CereriTab angajat={angajat} />}
           </div>
         </main>
