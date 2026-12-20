@@ -8,10 +8,13 @@ import { NUME_CATEGORIE, SUBTIPURI, TIPURI_DOCUMENT, data, lei, nr, procent } fr
 import { descarcaDocument } from '../../lib/documenteWord'
 import { Bare, Btn, CutieTabel, Eroare, Pill, SeIncarca, TABEL, TD, TH } from '../ui'
 import { ArticolCampuri } from './ArticolForm'
+import { CorecteazaCantitatea, EliminaProdus, MutaStoc } from './ActiuniArticol'
 
-// Fișa unui produs: statistici, stocul pe variante și locuri, istoricul din documente (nimic nu se scrie aici).
+// Fișa unui produs: statistici, stocul pe variante și locuri, istoricul din documente (nimic nu se scrie de mână aici).
+// Acțiunile (mută, corectează, elimină) se fac în aceeași fereastră și creează documentele lor.
 export default function FisaArticol({ idx, articol, onClose, onSchimbare }) {
-  const [editare, setEditare] = useState(false)
+  const [mod, setMod] = useState(null) // null | {fel: 'editare'|'muta'|'corecteaza'|'elimina', din?}
+  const [versiune, setVersiune] = useState(0)
   const [linii, setLinii] = useState(null)
   const [puncte, setPuncte] = useState([])
   const [angajati, setAngajati] = useState([])
@@ -32,7 +35,7 @@ export default function FisaArticol({ idx, articol, onClose, onSchimbare }) {
       setAngajati(a)
     }).catch((e) => setEroare(e.message))
     return () => { activ = false }
-  }, [articol.id])
+  }, [articol.id, versiune])
 
   const stat = useMemo(() => {
     if (!linii) return null
@@ -63,6 +66,9 @@ export default function FisaArticol({ idx, articol, onClose, onSchimbare }) {
     return { an, vanduteBuc, vanduteLei, laMagazine, vandutMagazine, best, peVarianta, primaVar, consum, folosinta, nrMagazine: pePunct.size }
   }, [linii, idx, variante, articol.denumire, rez.locuri])
 
+  // după mutare sau corecție: Gestiunea își reîncarcă stocul, fișa își reîncarcă istoricul
+  const dupaActiune = () => { onSchimbare(); setVersiune((v) => v + 1) }
+
   const numePunct = (id) => puncte.find((p) => p.id === id)?.nume?.replace(/^Magazin · /, '') || (id ? '—' : 'Site')
   const numeLoc = (id) => (id ? idx.loc.get(id)?.nume || '—' : '')
   const dinSpre = (l) => {
@@ -80,11 +86,22 @@ export default function FisaArticol({ idx, articol, onClose, onSchimbare }) {
       subtitlu={[NUME_CATEGORIE[articol.categorie], articol.cod_inventar, articol.pret != null ? lei(articol.pret) : null, articol.stoc_minim != null ? `stoc minim ${nr(articol.stoc_minim)}` : null].filter(Boolean).join(' · ')}
       onClose={onClose}
       latime="max-w-[1000px]"
-      subsol={!editare && <Btn onClick={() => setEditare(true)}>Editează produsul</Btn>}
+      subsol={!mod && <>
+        <Btn onClick={() => setMod({ fel: 'muta' })}>Mută stocul</Btn>
+        <Btn onClick={() => setMod({ fel: 'corecteaza' })}>Corectează cantitatea</Btn>
+        <Btn onClick={() => setMod({ fel: 'editare' })}>Editează</Btn>
+        <Btn variant="danger" onClick={() => setMod({ fel: 'elimina' })}>Elimină</Btn>
+      </>}
     >
       <div className="space-y-5 p-4 sm:p-5">
-        {editare ? (
-          <ArticolCampuri idx={idx} articol={articol} onAnuleaza={() => setEditare(false)} onSalvat={() => { onSchimbare(); onClose() }} />
+        {mod?.fel === 'editare' ? (
+          <ArticolCampuri idx={idx} articol={articol} onAnuleaza={() => setMod(null)} onSalvat={() => { onSchimbare(); onClose() }} />
+        ) : mod?.fel === 'muta' ? (
+          <MutaStoc idx={idx} articol={articol} variante={variante} dinInitial={mod.din} onAnuleaza={() => setMod(null)} onGata={dupaActiune} />
+        ) : mod?.fel === 'corecteaza' ? (
+          <CorecteazaCantitatea idx={idx} variante={variante} onAnuleaza={() => setMod(null)} onGata={dupaActiune} />
+        ) : mod?.fel === 'elimina' ? (
+          <EliminaProdus articol={articol} total={rez.total} onAnuleaza={() => setMod(null)} onCorecteaza={() => setMod({ fel: 'corecteaza' })} onGata={() => { onSchimbare(); onClose() }} />
         ) : (
           <>
             <Eroare>{eroare}</Eroare>
@@ -128,7 +145,12 @@ export default function FisaArticol({ idx, articol, onClose, onSchimbare }) {
                             return st.map((s, i) => (
                               <tr key={v.id + s.loc_id}>
                                 {variante.length > 1 && <td className={`${TD} ${sub ? 'text-[#C4352B]' : ''}`}>{i === 0 ? v.nume : ''}</td>}
-                                <td className={TD}>{idx.loc.get(s.loc_id)?.nume}</td>
+                                <td className={TD}>
+                                  {idx.loc.get(s.loc_id)?.nume}
+                                  {idx.loc.get(s.loc_id)?.tip === 'nelocalizat' && s.cantitate > 0 && (
+                                    <Btn variant="link" className="ml-2" onClick={() => setMod({ fel: 'muta', din: s.loc_id })}>Localizează ›</Btn>
+                                  )}
+                                </td>
                                 <td className={`${TD} text-right font-medium`}>{nr(s.cantitate)}</td>
                               </tr>
                             ))
@@ -182,7 +204,7 @@ export default function FisaArticol({ idx, articol, onClose, onSchimbare }) {
                       </table>
                     </CutieTabel>
                   )}
-                  <p className="mt-2 text-xs text-[#6B6E75]">Aici nu se scrie nimic: fișa adună automat rândurile din documentele în care apare produsul. Un clic pe document descarcă documentul Word.</p>
+                  <p className="mt-2 text-xs text-[#6B6E75]">Cantitatea nu se scrie de mână: fișa adună automat rândurile din documentele în care apare produsul. Pentru o greșeală folosește „Corectează cantitatea”. Un clic pe document descarcă documentul Word.</p>
                 </section>
                 {articol.note && <p className="text-[13px] text-[#44464B]"><Pill>Note</Pill> {articol.note}</p>}
               </>

@@ -1,11 +1,93 @@
 // Documentele Word ale gestiunii (NIR, bon de consum, bon de transfer, PV, bon de restituire, raportul magazinului…).
-// Un singur șablon (public/templates/document-gestiune-template.docx) cu coloane și semnături variabile.
-// Când contabilitatea trimite modelele ei, se pot adăuga șabloane separate pe serie.
+// Șablonul implicit (public/templates/document-gestiune-template.docx) are coloane și semnături variabile.
+// Din Setări › Documente se pot încărca șabloane proprii: unul comun și, opțional, câte unul pe tip de document
+// (salvate în spațiul privat „administrativ", calea lor în adm_setari.sabloane).
 import PizZip from 'pizzip'
 import Docxtemplater from 'docxtemplater'
 import { TITLU_DOCUMENT, SUBTIPURI } from './format'
 
-const SABLON = `${import.meta.env.BASE_URL}templates/document-gestiune-template.docx`
+const SABLON_IMPLICIT = `${import.meta.env.BASE_URL}templates/document-gestiune-template.docx`
+const OPTIUNI = { paragraphLoop: true, linebreaks: true, nullGetter: () => '' }
+
+// Ce șabloane se pot personaliza: comun + câte unul pe serie
+export const SERII_SABLON = [['comun', 'Șablonul comun (toate documentele)'], ...Object.entries(TITLU_DOCUMENT).map(([s, t]) => [s, `${s} · ${t}`])]
+
+export async function citesteSetariSabloane(supabase) {
+  const { data, error } = await supabase.from('adm_setari').select('valoare').eq('cheie', 'sabloane').maybeSingle()
+  if (error) throw error
+  return data?.valoare || {}
+}
+
+// Conținutul șablonului folosit pentru o serie: al seriei, altfel cel comun, altfel cel implicit
+export async function continutSablon(supabase, serie, setari) {
+  const s = setari || (await citesteSetariSabloane(supabase))
+  const ales = (serie && s[serie]) || (serie !== 'comun' && s.comun) || null
+  if (ales?.cale) {
+    const { data, error } = await supabase.storage.from('administrativ').download(ales.cale)
+    if (!error && data) return data.arrayBuffer()
+  }
+  const raspuns = await fetch(SABLON_IMPLICIT)
+  if (!raspuns.ok) throw new Error('Nu am putut încărca șablonul documentului.')
+  return raspuns.arrayBuffer()
+}
+
+// Etichetele pe care le completează Hub-ul; lipsa lor e semnalată la încărcare (nu blochează).
+const ETICHETE_IMPORTANTE = [['{titlu}', 'titlul documentului'], ['{numar}', 'numărul'], ['{data}', 'data'], ['{#linii}', 'tabelul cu produse']]
+
+// Verifică un șablon încărcat: e un Word valid, etichetele sunt bine scrise, se poate completa cu date de probă.
+export async function verificaSablon(buffer) {
+  let zip
+  try {
+    zip = new PizZip(buffer)
+  } catch {
+    return { erori: ['Fișierul nu e un document Word (.docx). Salvează-l din Word ca „Document Word (.docx)”.'], lipsa: [] }
+  }
+  let doc
+  try {
+    doc = new Docxtemplater(zip, OPTIUNI)
+  } catch (e) {
+    const lista = (e.properties?.errors || [e]).map((x) => traduEroare(x))
+    return { erori: [...new Set(lista)], lipsa: [] }
+  }
+  const text = doc.getFullText()
+  const lipsa = ETICHETE_IMPORTANTE.filter(([t]) => !text.includes(t)).map(([t, d]) => `${t} (${d})`)
+  try {
+    doc.render(construieste(DOCUMENT_PROBA, CONTEXT_PROBA))
+  } catch (e) {
+    return { erori: (e.properties?.errors || [e]).map((x) => traduEroare(x)), lipsa }
+  }
+  return { erori: [], lipsa }
+}
+
+function traduEroare(e) {
+  const p = e.properties || {}
+  const unde = p.context || p.xtag ? ` (la „${String(p.context || p.xtag).slice(0, 40)}”)` : ''
+  switch (p.id) {
+    case 'unclosed_tag': return `O etichetă nu e închisă: lipsește acolada „}”${unde}.`
+    case 'unopened_tag': return `O acoladă „}” nu are pereche „{”${unde}.`
+    case 'duplicate_open_tag': case 'duplicate_close_tag': return `Acolade dublate${unde}.`
+    case 'unclosed_loop': case 'closing_tag_does_not_match_opening_tag': case 'unopened_loop':
+      return `Un tabel sau o listă nu e închisă corect (de exemplu {#linii} fără {/linii})${unde}.`
+    default: return `${p.explanation || e.message || 'Șablonul are o greșeală'}${unde}.`
+  }
+}
+
+const DOCUMENT_PROBA = {
+  serie: 'NIR', numar: 1, an: 2026, data: '2026-01-15', subtip: 'achizitie', furnizor: 'Furnizor de probă', factura: 'F 123',
+  adm_linii: [{ cantitate: 2, pret: 10, articol: { denumire: 'Produs de probă', um: 'BUC' }, varianta: { nume: '' } }],
+}
+const CONTEXT_PROBA = { locuri: [], institutie: { nume: 'Instituția' }, semnatari: {}, punct: null, angajat: null, responsabil: null }
+
+export function descarcaBlob(blob, numeFisier) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = numeFisier
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}
 
 const nr = (n) => Number(n || 0).toLocaleString('ro-RO', { maximumFractionDigits: 2 })
 const bani = (n) => (n == null || n === '' ? '' : Number(n).toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
@@ -31,7 +113,8 @@ export async function descarcaDocument(supabase, documentId) {
     responsabil = r?.nume_complet || null
   }
   const continut = construieste(doc, { locuri: locuri || [], institutie: s.institutie || {}, semnatari: s.semnatari || {}, punct, angajat: angajat?.nume_complet, responsabil })
-  await genereazaSiDescarca(continut, `${doc.cod.replace(/[\s/]+/g, '-')}.docx`)
+  const sablon = await continutSablon(supabase, doc.serie)
+  await genereazaSiDescarca(sablon, continut, `${doc.cod.replace(/[\s/]+/g, '-')}.docx`)
 }
 
 function construieste(doc, ctx) {
@@ -158,19 +241,14 @@ function construieste(doc, ctx) {
   }
 }
 
-async function genereazaSiDescarca(continut, numeFisier) {
-  const raspuns = await fetch(SABLON)
-  if (!raspuns.ok) throw new Error('Nu am putut încărca șablonul documentului.')
-  const zip = new PizZip(await raspuns.arrayBuffer())
-  const doc = new Docxtemplater(zip, { paragraphLoop: true, linebreaks: true, nullGetter: () => '' })
-  doc.render(continut)
+async function genereazaSiDescarca(sablon, continut, numeFisier) {
+  let doc
+  try {
+    doc = new Docxtemplater(new PizZip(sablon), OPTIUNI)
+    doc.render(continut)
+  } catch {
+    throw new Error('Șablonul Word încărcat în Setări › Documente are o greșeală. Încarcă-l din nou corectat sau revino la cel implicit.')
+  }
   const blob = doc.getZip().generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = numeFisier
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
+  descarcaBlob(blob, numeFisier)
 }

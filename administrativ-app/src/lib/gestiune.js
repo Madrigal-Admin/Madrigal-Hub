@@ -75,7 +75,7 @@ export function rezumatArticol(idx, articol) {
     const toate = subMinim.length === variante.filter((v) => v.activ).length
     stare = { text: toate || variante.length === 1 ? 'Sub minim' : `${subMinim.map((v) => v.nume).join(', ')} sub minim`, culoare: 'rosu', cod: 'minim' }
   }
-  if (!articol.activ) stare = { text: 'Inactiv', culoare: 'gri', cod: 'inactiv' }
+  if (!articol.activ) stare = { text: 'Arhivat', culoare: 'gri', cod: 'inactiv' }
   return { variante, total, inDepozit, nelocalizat, locuri, subMinim, stare }
 }
 

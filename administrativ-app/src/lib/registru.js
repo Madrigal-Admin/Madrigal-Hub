@@ -94,3 +94,31 @@ export function valoareCamp(c, v, { firme = [], angajati = [] } = {}) {
 // „Nr. de înmatriculare" → „nr_de_inmatriculare"
 export const cheieDin = (text) =>
   String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'camp'
+
+// Elementele preluate din registrul vechi stau pe tipuri „<categorie> (din registrul vechi)", fără câmpuri și obligații tip.
+export const dinRegistrulVechi = (r, e) => /\(din registrul vechi\)$/i.test(r.tip.get(e?.tip_id)?.nume || '')
+
+// Tipul potrivit, ghicit după nume și după categoria veche (doar o sugestie; se poate alege altul)
+const SUGESTII = [
+  [/masin|dubit|autoturism|\bauto\b|dacia|logan|ford|transit|skoda|volkswagen|\bvw\b|renault|microbuz|vehicul/, /autoturism/],
+  [/centrala|termic|\bcentrale\b/, /centrala termica/],
+  [/stingat|extinct/, /stingat/],
+  [/electric|pram|tablou/, /pram|electric/],
+  [/pian|instrument|acordaj|orga|clavecin/, /pian/],
+  [/laptop|imprimant|calculator|\bpc\b|monitor|server/, /echipament it/],
+  [/domeniu|\.ro\b|\.com\b/, /domeniu/],
+]
+export function sugestieTip(r, e) {
+  const fara = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const text = fara(`${e.nume} ${r.tip.get(e.tip_id)?.nume || ''}`)
+  const tipuri = r.tipuri.filter((t) => !/\(din registrul vechi\)$/i.test(t.nume))
+  for (const [cuvinte, tip] of SUGESTII) {
+    if (!cuvinte.test(text)) continue
+    const gasit = tipuri.find((t) => tip.test(fara(t.nume)))
+    if (gasit) return gasit
+  }
+  return null
+}
+
+// Câmpurile obligatorii ale tipului care nu sunt completate
+export const campuriLipsa = (r, e) => (r.tip.get(e?.tip_id)?.campuri || []).filter((c) => c.obligatoriu && (e.valori?.[c.cheie] == null || e.valori?.[c.cheie] === ''))

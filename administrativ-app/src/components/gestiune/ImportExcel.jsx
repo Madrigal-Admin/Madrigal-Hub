@@ -15,6 +15,11 @@ const coloana = (antet, cuvinte, exact = false) =>
 
 // Gestiunea din fișier → categoria din Hub
 const categorieDin = (text) => (/MARF/.test(text) ? 'merch' : /CONSUM/.test(text) ? 'consumabile' : 'obiecte')
+// O gestiune care poartă chiar numele categoriei („MARFURI", „CONSUMABILE") nu devine grupă: categoriile sunt fixe.
+const grupaDin = (text) => {
+  const t = norm(text).toUpperCase().trim()
+  return ['MARFURI', 'MARFA', 'CONSUMABILE', 'MATERIALE CONSUMABILE', 'OBIECTE DE INVENTAR', 'OBIECTE INVENTAR', 'OBIECTE'].includes(t) ? '' : text
+}
 
 function parseaza(rows) {
   const iAntet = rows.findIndex((r) => r.some((c) => String(c || '').toLowerCase().trim() === 'denumire'))
@@ -36,7 +41,7 @@ function parseaza(rows) {
       cod: iCod !== -1 ? String(r[iCod] || '').trim() || null : null,
       cantitate: Number(String(r[iCant] ?? '').replace(',', '.')) || 0,
       um: iUm !== -1 ? String(r[iUm] || '').trim() || 'BUC' : 'BUC',
-      gestiune,
+      gestiune: grupaDin(gestiune),
       categorie: categorieDin(gestiune),
     })
   }

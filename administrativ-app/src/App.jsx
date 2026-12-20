@@ -135,7 +135,7 @@ export default function App() {
         <main className="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
 
           <div className="w-full">
-            {view === 'gestiune' && role === 'full' && <GestiunePage />}
+            {view === 'gestiune' && role === 'full' && <GestiunePage onVedere={alegeVedere} />}
             {view === 'puncte' && role === 'full' && <PuncteVanzarePage />}
             {view === 'cereri-admin' && role === 'full' && <CereriAdminTab onSchimbare={actualizeazaContoare} />}
             {view === 'registru' && role === 'full' && <RegistruPage onSchimbare={actualizeazaContoare} />}

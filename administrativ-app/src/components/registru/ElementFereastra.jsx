@@ -4,23 +4,24 @@ import Alegere from '@shared/Alegere'
 import DataInput from '@shared/DataInput'
 import { aziIso } from '@shared/dataLocala'
 import { supabase } from '../../supabaseClient'
-import { FELURI_PERIOADA, stareObligatie, textPerioada, textUltima, textUrmator, valoareCamp } from '../../lib/registru'
+import { FELURI_PERIOADA, dinRegistrulVechi, stareObligatie, textPerioada, textUltima, textUrmator, valoareCamp } from '../../lib/registru'
 import { numeAngajat } from '../../lib/angajati'
 import { data, lei2, mesajEroare, nr } from '../../lib/format'
 import { Btn, Camp, CutieTabel, Eroare, INPUT, Pill, SeIncarca, TABEL, TD, TH } from '../ui'
 import Fisiere from '../Fisiere'
 import ElementCampuri from './ElementCampuri'
+import MutaTip from './MutaTip'
 
 const REZULTAT = { conform: ['Conform', 'verde'], observatii: ['Cu observații', 'galben'], neconform: ['Neconform', 'rosu'] }
 
 // Fereastra unui element din registru: date, obligații, intervenții, defecțiuni, conturi, fișiere.
-export default function ElementFereastra({ r, angajati, elementId, defectiuneId, onClose, onSchimbare }) {
+export default function ElementFereastra({ r, angajati, elementId, defectiuneId, mutaTip, onClose, onSchimbare }) {
   const [el, setEl] = useState(null)
   const [obl, setObl] = useState([])
   const [intv, setIntv] = useState([])
   const [def, setDef] = useState([])
   const [conturi, setConturi] = useState([])
-  const [mod, setMod] = useState(defectiuneId ? { fel: 'interventie', defectiune: defectiuneId } : null)
+  const [mod, setMod] = useState(defectiuneId ? { fel: 'interventie', defectiune: defectiuneId } : mutaTip ? { fel: 'tip' } : null)
   const [eroare, setEroare] = useState('')
   const [extins, setExtins] = useState(null)
 
@@ -53,6 +54,7 @@ export default function ElementFereastra({ r, angajati, elementId, defectiuneId,
       onClose={onClose}
       latime="max-w-[960px]"
       subsol={!mod && <>
+        <Btn onClick={() => setMod({ fel: 'tip' })}>{dinRegistrulVechi(r, el) ? 'Mută în tipul potrivit' : 'Mută în alt tip'}</Btn>
         <Btn onClick={() => setMod({ fel: 'editare' })}>Editează</Btn>
         <Btn variant="primary" onClick={() => setMod({ fel: 'interventie' })}>Înregistrează intervenție</Btn>
       </>}
@@ -60,8 +62,16 @@ export default function ElementFereastra({ r, angajati, elementId, defectiuneId,
       <div className="space-y-5 p-4 sm:p-5">
         {mod?.fel === 'editare' ? (
           <ElementCampuri r={r} angajati={angajati} element={el} onAnuleaza={() => setMod(null)} onSalvat={dupa} />
+        ) : mod?.fel === 'tip' ? (
+          <MutaTip r={r} angajati={angajati} el={el} obl={obl} onAnuleaza={() => setMod(null)} onSalvat={dupa} />
         ) : (
           <>
+            {dinRegistrulVechi(r, el) && !mod && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#F1DDB2] bg-[#FFF8EA] px-3.5 py-2.5 text-[13px]">
+                <span>Vine din registrul vechi, fără obligațiile tipului (ex. ITP, RCA).</span>
+                <Btn variant="small" onClick={() => setMod({ fel: 'tip' })}>Mută în tipul potrivit ›</Btn>
+              </div>
+            )}
             {!el.activ && <Eroare>Element inactiv: nu mai primește alerte.</Eroare>}
             {((tip?.campuri || []).length > 0 || el.km_actual != null || el.angajat_id || el.note) && (
               <dl className="grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-2">

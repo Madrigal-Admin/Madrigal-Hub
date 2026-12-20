@@ -25,8 +25,22 @@ export function ArticolCampuri({ idx, articol, categorieInitiala = 'merch', onSa
   const [variantaNoua, setVariantaNoua] = useState('')
   const [salvare, setSalvare] = useState(false)
   const [eroare, setEroare] = useState('')
+  const [grupeNoi, setGrupeNoi] = useState([])
+  const [grupaNoua, setGrupaNoua] = useState(null) // null = închis; text = se scrie numele
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
-  const grupe = idx.grupe.filter((g) => g.categorie === f.categorie)
+  const grupe = [...idx.grupe, ...grupeNoi].filter((g) => g.categorie === f.categorie).sort((a, b) => a.nume.localeCompare(b.nume, 'ro'))
+
+  async function adaugaGrupa() {
+    const nume = (grupaNoua || '').trim()
+    if (!nume) return
+    const existenta = grupe.find((g) => g.nume.toLowerCase() === nume.toLowerCase())
+    if (existenta) { setF((x) => ({ ...x, grupa_id: existenta.id })); setGrupaNoua(null); return }
+    const { data: g, error } = await supabase.from('adm_grupe').insert({ categorie: f.categorie, nume }).select().single()
+    if (error) return setEroare(mesajEroare(error))
+    setGrupeNoi((x) => [...x, g])
+    setF((x) => ({ ...x, grupa_id: g.id }))
+    setGrupaNoua(null)
+  }
 
   function adaugaVariante() {
     const nume = variantaNoua.split(',').map((x) => x.trim()).filter(Boolean)
@@ -77,18 +91,50 @@ export function ArticolCampuri({ idx, articol, categorieInitiala = 'merch', onSa
 
   return (
     <form onSubmit={salveaza} className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Camp eticheta="Categorie">
-          <Alegere className={INPUT} value={f.categorie} onChange={(e) => setF((x) => ({ ...x, categorie: e.target.value, grupa_id: '' }))}>
-            {CATEGORII.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
-          </Alegere>
-        </Camp>
-        <Camp eticheta="Grupă (opțional)" ajutor="Se adaugă din Setări › Gestiune">
+      <div>
+        <p className="mb-1.5 text-xs font-medium text-[#6B6E75]">Categorie</p>
+        <div role="radiogroup" aria-label="Categorie" className="grid grid-cols-3 gap-1.5">
+          {CATEGORII.map(([c, n]) => (
+            <button
+              key={c}
+              type="button"
+              role="radio"
+              aria-checked={f.categorie === c}
+              onClick={() => { setF((x) => ({ ...x, categorie: c, grupa_id: x.categorie === c ? x.grupa_id : '' })); setGrupaNoua(null) }}
+              className={`min-h-[44px] rounded-[7px] border px-2 text-[13px] ${f.categorie === c ? 'border-[#26282D] bg-[#26282D] text-white' : 'border-[#DFE0E3] bg-white text-[#26282D] hover:border-[#A0A3AA]'}`}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1 text-[11.5px] text-[#8A8D93]">Categoriile sunt fixe. Prețul de vânzare și decizia de preț apar doar la Mărfuri.</p>
+      </div>
+      <div>
+        <Camp eticheta="Grupă (opțional)">
           <Alegere className={INPUT} value={f.grupa_id} onChange={set('grupa_id')}>
             <option value="">Fără grupă</option>
             {grupe.map((g) => <option key={g.id} value={g.id}>{g.nume}</option>)}
           </Alegere>
         </Camp>
+        {grupaNoua === null ? (
+          <button type="button" className="mt-1 min-h-[32px] text-[12.5px] text-[#26282D] underline" onClick={() => setGrupaNoua('')}>+ Grupă nouă în {CATEGORII.find(([c]) => c === f.categorie)?.[1]}</button>
+        ) : (
+          <div className="mt-2 flex gap-2">
+            <input
+              className={INPUT}
+              autoFocus
+              aria-label="Numele grupei noi"
+              placeholder="ex. IT, Mobilier, Papetărie"
+              value={grupaNoua}
+              maxLength={80}
+              onChange={(e) => setGrupaNoua(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); adaugaGrupa() } if (e.key === 'Escape') { e.stopPropagation(); setGrupaNoua(null) } }}
+            />
+            <Btn onClick={adaugaGrupa} disabled={!grupaNoua.trim()}>Adaugă</Btn>
+            <Btn onClick={() => setGrupaNoua(null)}>Renunță</Btn>
+          </div>
+        )}
+        <p className="mt-1 text-[11.5px] text-[#8A8D93]">Grupele se pot redenumi sau șterge din Setări › Gestiune.</p>
       </div>
       <Camp eticheta="Denumire"><input className={INPUT} value={f.denumire} onChange={set('denumire')} required maxLength={200} /></Camp>
       <div className="grid gap-3 sm:grid-cols-3">
@@ -129,7 +175,7 @@ export function ArticolCampuri({ idx, articol, categorieInitiala = 'merch', onSa
 
       <Camp eticheta="Note"><textarea className={INPUT} rows={2} value={f.note} onChange={set('note')} maxLength={1000} /></Camp>
       {articol && (
-        <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={f.activ} onChange={set('activ')} /> Produs activ (inactivele nu mai apar în formulare)</label>
+        <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={f.activ} onChange={set('activ')} /> Produs activ (cele arhivate nu mai apar în formulare)</label>
       )}
       <Eroare>{eroare}</Eroare>
       <div className="flex justify-end gap-2">

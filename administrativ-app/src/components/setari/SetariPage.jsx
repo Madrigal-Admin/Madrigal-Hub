@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import Taburi from '@shared/Taburi'
-import { CATEGORII } from '../../lib/format'
 import { PageHeader } from '../ui'
 import ListaSimpla from './ListaSimpla'
 import SetariTipuri from './SetariTipuri'
 import SetariDocumente from './SetariDocumente'
 import SetariSabloane from './SetariSabloane'
+import SetariGrupe from './SetariGrupe'
+import SetariSabloaneWord from './SetariSabloaneWord'
 
 const TIP_LOC = [['depozit', 'Depozit / magazie'], ['spatiu', 'Spațiu (sală, birou)']]
 
@@ -18,22 +19,27 @@ export default function SetariPage() {
         taburi={[['gestiune', 'Gestiune'], ['documente', 'Documente'], ['tipuri', 'Tipuri registru'], ['liste', 'Liste registru'], ['sabloane', 'Șabloane dotări']]} />
 
       {tab === 'gestiune' && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <ListaSimpla
-            titlu="Locuri de stoc"
-            descriere="Depozitele și spațiile în care stau produsele. Magazinele se creează din Puncte de vânzare, iar „În folosință” la fiecare angajat se face singur."
-            tabel="adm_locuri"
-            ordine="ordine"
-            campuri={[{ cheie: 'nume', eticheta: 'Nume' }, { cheie: 'tip', eticheta: 'Fel', tip: 'alegere', optiuni: TIP_LOC }]}
-            ascunde={(r) => !['depozit', 'spatiu'].includes(r.tip)}
-            blocat={(r) => r.principal}
-          />
-          {CATEGORII.map(([c, n]) => (
-            <ListaSimpla key={c} titlu={`Grupe: ${n}`} descriere="Opțional, pentru ordonare (ex. Textile, Papetărie, Decoruri)." tabel="adm_grupe" fix={{ categorie: c }} campuri={[{ cheie: 'nume', eticheta: 'Nume' }]} />
-          ))}
+        <div className="space-y-6">
+          <SetariGrupe />
+          <div className="max-w-3xl">
+            <ListaSimpla
+              titlu="Locuri de stoc"
+              descriere="Depozitele și spațiile în care stau produsele. Magazinele se creează din Puncte de vânzare, iar „În folosință” la fiecare angajat se face singur."
+              tabel="adm_locuri"
+              ordine="ordine"
+              campuri={[{ cheie: 'nume', eticheta: 'Nume' }, { cheie: 'tip', eticheta: 'Fel', tip: 'alegere', optiuni: TIP_LOC }]}
+              ascunde={(r) => !['depozit', 'spatiu'].includes(r.tip)}
+              blocat={(r) => r.principal}
+            />
+          </div>
         </div>
       )}
-      {tab === 'documente' && <SetariDocumente />}
+      {tab === 'documente' && (
+        <div className="space-y-6">
+          <SetariSabloaneWord />
+          <SetariDocumente />
+        </div>
+      )}
       {tab === 'tipuri' && <SetariTipuri />}
       {tab === 'liste' && (
         <div className="grid gap-4 lg:grid-cols-2">

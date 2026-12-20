@@ -1,8 +1,9 @@
 // Formatări și denumiri folosite în tot tool-ul Administrativ.
 import { formatDataRo } from '@shared/DataInput'
 
+// Categoriile sunt fixe (codul intern al Mărfurilor a rămas „merch"); grupele din fiecare se fac din Setări.
 export const CATEGORII = [
-  ['merch', 'Merch'],
+  ['merch', 'Mărfuri'],
   ['consumabile', 'Consumabile'],
   ['obiecte', 'Obiecte de inventar'],
 ]

@@ -3,7 +3,7 @@ import Taburi from '@shared/Taburi'
 import Alegere from '@shared/Alegere'
 import { aziIso } from '@shared/dataLocala'
 import { supabase } from '../../supabaseClient'
-import { incarcaRegistru, stareObligatie, textPerioada, textUltima, textUrmator } from '../../lib/registru'
+import { campuriLipsa, dinRegistrulVechi, incarcaRegistru, stareObligatie, sugestieTip, textPerioada, textUltima, textUrmator } from '../../lib/registru'
 import { toate } from '../../lib/gestiune'
 import { incarcaAngajati, numeAngajat } from '../../lib/angajati'
 import { data, lei, mesajEroare, norm } from '../../lib/format'
@@ -24,7 +24,11 @@ export default function RegistruPage({ onSchimbare }) {
   const [cautare, setCautare] = useState('')
   const [laZi, setLaZi] = useState(false)
   const [stareDef, setStareDef] = useState('deschise')
-  const [deschis, setDeschis] = useState(null) // {id, defectiune?}
+  const [deschis, setDeschis] = useState(null) // {id, defectiune?, mutaTip?}
+  const [filtruVechi, setFiltruVechi] = useState(false)
+  const [alese, setAlese] = useState(() => new Set())
+  const [tipMasa, setTipMasa] = useState('')
+  const [mutare, setMutare] = useState(false)
   const [nou, setNou] = useState(false)
 
   const incarca = useCallback(async () => {
@@ -76,6 +80,21 @@ export default function RegistruPage({ onSchimbare }) {
       peCat: [...peCat.entries()].map(([k, v]) => ({ cheie: k, eticheta: k, valoare: v })).sort((a, b) => b.valoare - a.valoare),
     }
   }, [r, interventii])
+
+  // mută în bloc elementele bifate (doar tipul; datele și ultimele date se completează după, din fiecare element)
+  async function mutaInBloc(tipNou) {
+    setEroare('')
+    if (!tipNou) return setEroare('Alege tipul în care muți elementele.')
+    setMutare(true)
+    for (const id of alese) {
+      const { error } = await supabase.rpc('adm_reg_schimba_tip', { p_element: id, p_tip: tipNou })
+      if (error) { setMutare(false); setEroare(mesajEroare(error)); reincarca(); return }
+    }
+    setMutare(false)
+    setAlese(new Set())
+    setTipMasa('')
+    reincarca()
+  }
 
   async function schimbaStareDefectiune(d, stare) {
     const { error } = await supabase.from('adm_reg_defectiuni').update({ stare, rezolvat_la: stare === 'rezolvat' ? new Date().toISOString() : null }).eq('id', d.id)
@@ -163,35 +182,105 @@ export default function RegistruPage({ onSchimbare }) {
         </div>
       )}
 
-      {tab === 'elemente' && (
-        <CutieTabel>
-          <table className={TABEL}>
-            <thead><tr>
-              <th scope="col" className={TH}>Element</th>
-              <th scope="col" className={TH}>Tip</th>
-              <th scope="col" className={TH}>Locație</th>
-              <th scope="col" className={TH}>Alocat la</th>
-              <th scope="col" className={TH}>Următorul termen</th>
-            </tr></thead>
-            <tbody>
-              {r.elemente.filter((e) => (!categorie || r.categorieElement(e)?.id === categorie) && (!resp || e.responsabil_id === resp) && (!cautare || norm(e.nume).includes(norm(cautare))))
-                .sort((a, b) => Number(b.activ) - Number(a.activ) || a.nume.localeCompare(b.nume))
-                .map((e) => {
-                  const urm = r.obligatii.filter((o) => o.element_id === e.id && o.activ && o.data_urmatoare).sort((a, b) => a.data_urmatoare.localeCompare(b.data_urmatoare))[0]
-                  return (
-                    <tr key={e.id} className={`cursor-pointer hover:bg-[#FAFAFB] ${e.activ ? '' : 'text-[#A0A3AA]'}`} onClick={() => setDeschis({ id: e.id })}>
-                      <td className={`${TD} font-medium`}>{e.nume}{!e.activ && <span className="ml-2"><Pill>inactiv</Pill></span>}</td>
-                      <td className={TD}>{r.tip.get(e.tip_id)?.nume}</td>
-                      <td className={TD}>{r.locatii.find((l) => l.id === e.locatie_id)?.nume || '—'}</td>
-                      <td className={TD}>{e.angajat_id ? numeAngajat(angajati, e.angajat_id) : '—'}</td>
-                      <td className={TD}>{urm ? `${urm.nume}: ${data(urm.data_urmatoare)}` : '—'}</td>
-                    </tr>
-                  )
-                })}
-            </tbody>
-          </table>
-        </CutieTabel>
-      )}
+      {tab === 'elemente' && (() => {
+        const vechi = r.elemente.filter((e) => e.activ && dinRegistrulVechi(r, e))
+        const doarVechi = filtruVechi && vechi.length > 0 // după ce le muți pe toate, lista revine la toate elementele
+        const lista = r.elemente
+          .filter((e) => (!doarVechi || (e.activ && dinRegistrulVechi(r, e))) && (!categorie || r.categorieElement(e)?.id === categorie) && (!resp || e.responsabil_id === resp) && (!cautare || norm(e.nume).includes(norm(cautare))))
+          .sort((a, b) => Number(b.activ) - Number(a.activ) || a.nume.localeCompare(b.nume))
+        const bifabile = lista.filter((e) => e.activ && dinRegistrulVechi(r, e))
+        const comuta = (id, da) => setAlese((x) => { const n = new Set(x); if (da) n.add(id); else n.delete(id); return n })
+        // dacă toate elementele bifate au aceeași sugestie, ea e tipul propus
+        const sugestii = [...new Set([...alese].map((id) => sugestieTip(r, r.el.get(id))?.id || ''))]
+        const tipAles = tipMasa || (sugestii.length === 1 ? sugestii[0] : '')
+        const tipuriNoi = r.tipuri.filter((t) => !/\(din registrul vechi\)$/i.test(t.nume))
+        return (
+          <div className="space-y-3">
+            {vechi.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#F1DDB2] bg-[#FFF8EA] px-4 py-3 text-[13px]">
+                <div>
+                  <p className="font-medium">{vechi.length} {vechi.length === 1 ? 'element vine' : 'elemente vin'} din registrul vechi</p>
+                  <p className="text-xs text-[#6B6E75]">Mută-le în tipul potrivit (de exemplu mașinile la Vehicule › Autoturism / dubiță), ca să primească obligațiile tipului (ITP, RCA, revizie).</p>
+                </div>
+                <FilterChip activ={doarVechi} onClick={() => { setFiltruVechi(!doarVechi); setAlese(new Set()) }}>{doarVechi ? 'Arată toate elementele' : `Arată-le (${vechi.length})`}</FilterChip>
+              </div>
+            )}
+            {alese.size > 0 && (
+              <div className="flex flex-wrap items-center gap-2 rounded-[10px] bg-[#26282D] px-4 py-2.5 text-[13px] text-white">
+                <span>{alese.size} {alese.size === 1 ? 'element ales' : 'elemente alese'}</span>
+                <div className="w-full text-[#26282D] sm:w-72">
+                  <Alegere className={INPUT} value={tipAles} onChange={(e) => setTipMasa(e.target.value)} aria-label="Tipul nou">
+                    <option value="">Mută în tipul…</option>
+                    {r.categorii.map((c) => (
+                      <optgroup key={c.id} label={c.nume}>
+                        {tipuriNoi.filter((t) => t.categorie_id === c.id).map((t) => <option key={t.id} value={t.id}>{t.nume}</option>)}
+                      </optgroup>
+                    ))}
+                  </Alegere>
+                </div>
+                <Btn variant="primary" className="!border-white !bg-white !text-[#26282D]" disabled={mutare || !tipAles} onClick={() => mutaInBloc(tipAles)}>{mutare ? 'Se mută…' : `Mută ${alese.size === 1 ? 'elementul' : `cele ${alese.size}`}`}</Btn>
+                <Btn variant="link" className="!text-white" onClick={() => setAlese(new Set())}>Renunță</Btn>
+                <span className="w-full text-xs text-white/70">Primesc obligațiile tipului. Datele (nr. de înmatriculare, ultima dată) le completezi apoi în fiecare element; până atunci apar „de completat”.</span>
+              </div>
+            )}
+            <CutieTabel>
+              <table className={TABEL}>
+                <thead><tr>
+                  {bifabile.length > 0 && (
+                    <th scope="col" className={`${TH} w-10`}>
+                      <input type="checkbox" aria-label="Alege toate elementele din registrul vechi" checked={bifabile.every((e) => alese.has(e.id))}
+                        onChange={(ev) => setAlese(new Set(ev.target.checked ? bifabile.map((e) => e.id) : []))} />
+                    </th>
+                  )}
+                  <th scope="col" className={TH}>Element</th>
+                  <th scope="col" className={TH}>Tip</th>
+                  {doarVechi ? <th scope="col" className={TH}>Tipul potrivit (sugestie)</th> : <>
+                    <th scope="col" className={TH}>Locație</th>
+                    <th scope="col" className={TH}>Alocat la</th>
+                  </>}
+                  <th scope="col" className={TH}>Următorul termen</th>
+                  {doarVechi && <th scope="col" className={TH}><span className="sr-only">Acțiuni</span></th>}
+                </tr></thead>
+                <tbody>
+                  {lista.map((e) => {
+                    const urm = r.obligatii.filter((o) => o.element_id === e.id && o.activ && o.data_urmatoare).sort((a, b) => a.data_urmatoare.localeCompare(b.data_urmatoare))[0]
+                    const eVechi = e.activ && dinRegistrulVechi(r, e)
+                    const lipsa = campuriLipsa(r, e)
+                    const sug = doarVechi ? sugestieTip(r, e) : null
+                    return (
+                      <tr key={e.id} className={`cursor-pointer hover:bg-[#FAFAFB] ${e.activ ? '' : 'text-[#A0A3AA]'}`} onClick={() => setDeschis({ id: e.id })}>
+                        {bifabile.length > 0 && (
+                          <td className={TD} onClick={(ev) => ev.stopPropagation()}>
+                            {eVechi && <input type="checkbox" aria-label={`Alege ${e.nume}`} checked={alese.has(e.id)} onChange={(ev) => comuta(e.id, ev.target.checked)} />}
+                          </td>
+                        )}
+                        <td className={`${TD} font-medium`}>
+                          {e.nume}
+                          {!e.activ && <span className="ml-2"><Pill>inactiv</Pill></span>}
+                          {e.activ && lipsa.length > 0 && <span className="ml-2" title={`Lipsește: ${lipsa.map((c) => c.eticheta).join(', ')}`}><Pill culoare="galben">de completat</Pill></span>}
+                        </td>
+                        <td className={TD}>{eVechi ? <Pill culoare="galben">{r.tip.get(e.tip_id)?.nume}</Pill> : r.tip.get(e.tip_id)?.nume}</td>
+                        {doarVechi ? (
+                          <td className={TD}>{sug ? <>{sug.nume}<div className="text-xs text-[#6B6E75]">{r.cat.get(sug.categorie_id)?.nume}</div></> : <span className="text-[#6B6E75]">alegi tu</span>}</td>
+                        ) : <>
+                          <td className={TD}>{r.locatii.find((l) => l.id === e.locatie_id)?.nume || '—'}</td>
+                          <td className={TD}>{e.angajat_id ? numeAngajat(angajati, e.angajat_id) : '—'}</td>
+                        </>}
+                        <td className={TD}>{urm ? `${urm.nume}: ${data(urm.data_urmatoare)}` : '—'}</td>
+                        {doarVechi && (
+                          <td className={`${TD} whitespace-nowrap text-right`}>
+                            <Btn variant="small" onClick={(ev) => { ev.stopPropagation(); setDeschis({ id: e.id, mutaTip: true }) }}>Mută în tipul potrivit ›</Btn>
+                          </td>
+                        )}
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </CutieTabel>
+          </div>
+        )
+      })()}
 
       {tab === 'defectiuni' && (
         <div className="space-y-3">
@@ -245,7 +334,7 @@ export default function RegistruPage({ onSchimbare }) {
         </div>
       )}
 
-      {deschis && <ElementFereastra r={r} angajati={angajati} elementId={deschis.id} defectiuneId={deschis.defectiune} onClose={() => setDeschis(null)} onSchimbare={reincarca} />}
+      {deschis && <ElementFereastra r={r} angajati={angajati} elementId={deschis.id} defectiuneId={deschis.defectiune} mutaTip={deschis.mutaTip} onClose={() => setDeschis(null)} onSchimbare={reincarca} />}
       {nou && <ElementNou r={r} angajati={angajati} onClose={() => setNou(false)} onCreat={(id) => { setNou(false); reincarca(); setDeschis({ id }) }} />}
     </div>
   )
