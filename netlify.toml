@@ -1,2 +1,21 @@
 [functions]
   directory = "netlify/functions"
+
+# Pagina din linkul personal de activare / parolă nouă (Hub, Activare.jsx). Codul stă după „#”.
+[[redirects]]
+  from = "/activare"
+  to = "/index.html"
+  status = 200
+
+# Antete de securitate pentru tot site-ul (auditul din 20 dec 2026, S8).
+# ATENȚIE la Content-Security-Policy, „script-src”: cele două amprente sha256 sunt ale scriptului mic din <head>
+# din index.html al aplicațiilor HR, Administrativ, Financiar, Invitații, Rapoarte și Secretariat.
+# Dacă acel script se schimbă (chiar și un spațiu), amprenta trebuie recalculată, altfel aplicația nu mai pornește.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-gZjYBPsMrsgoh8VQqTY9sDsj6q+2yOuUOw0HeVYgIi8=' 'sha256-0ErPf+XdENm0hqX7pmap23LHfVLSy4qHb680uAn0VCQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://qgofoygismknlqipgrng.supabase.co wss://qgofoygismknlqipgrng.supabase.co; frame-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"

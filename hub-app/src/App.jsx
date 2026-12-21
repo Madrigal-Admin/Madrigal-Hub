@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
 import Auth from './components/Auth'
+import Activare from './components/Activare'
 import Dashboard from './components/Dashboard'
 import AdminLayout from './components/AdminLayout'
 import CalendarView from './components/CalendarView'
@@ -17,9 +18,8 @@ export default function App() {
   const [accesTooluri, setAccesTooluri] = useState([])
   const [view, setViewState] = useState(() => new URLSearchParams(window.location.search).get('view') || 'dashboard')
   const [loadingProfil, setLoadingProfil] = useState(true)
-  // Cât timp se creează un cont nou rămâne afișat ecranul de autentificare (vezi Auth.jsx); la final se reîncarcă profilul.
-  const [inregistrare, setInregistrare] = useState(false)
-  const [versiuneProfil, setVersiuneProfil] = useState(0)
+  // Pagina din linkul personal de activare / parolă nouă (vezi Activare.jsx)
+  const [laActivare] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/activare')
 
   // Navigare "reală" — fiecare schimbare de view se scrie în istoricul
   // browserului, ca butonul "Înapoi" să funcționeze intuitiv, nu să te
@@ -71,17 +71,12 @@ export default function App() {
 
     async function loadProfil() {
       setLoadingProfil(true)
-      let { data: angajatData } = await supabase
+      // Fișa se vede doar dacă angajatul e activ și contul nu e blocat (regula din baza de date)
+      const { data: angajatData } = await supabase
         .from('angajati')
         .select('*')
         .eq('user_id', userId)
         .maybeSingle()
-      if (!angajatData) {
-        // O singură reîncercare: legarea contului de fișa de angajat poate întârzia o fracțiune de secundă.
-        await new Promise((r) => setTimeout(r, 1200))
-        const retry = await supabase.from('angajati').select('*').eq('user_id', userId).maybeSingle()
-        angajatData = retry.data
-      }
 
       setAngajat(angajatData)
 
@@ -97,10 +92,10 @@ export default function App() {
     }
 
     loadProfil()
-  }, [userId, versiuneProfil])
+  }, [userId])
 
   // Pe ecranele fără meniu (autentificare, cont neconfigurat) scoatem banda antracit pusă din <head>.
-  const faraMeniu = inregistrare || session === null || (!!session && !loadingProfil && !angajat)
+  const faraMeniu = laActivare || session === null || (!!session && !loadingProfil && !angajat)
   useEffect(() => {
     if (!faraMeniu) return
     try { sessionStorage.removeItem('hub-meniu') } catch { /* ignorăm */ }
@@ -112,15 +107,7 @@ export default function App() {
     navigateTo('dashboard')
   }
 
-  if (inregistrare) {
-    return (
-      <Auth
-        onStart={() => setInregistrare(true)}
-        onAnuleaza={() => setInregistrare(false)}
-        onIntra={() => { setLoadingProfil(true); setVersiuneProfil((v) => v + 1); setInregistrare(false) }}
-      />
-    )
-  }
+  if (laActivare) return <Activare />
 
   // Încă verificăm dacă există o sesiune salvată
   if (session === undefined) {
@@ -138,15 +125,7 @@ export default function App() {
     )
   }
 
-  if (!session) {
-    return (
-      <Auth
-        onStart={() => setInregistrare(true)}
-        onAnuleaza={() => setInregistrare(false)}
-        onIntra={() => { setLoadingProfil(true); setVersiuneProfil((v) => v + 1); setInregistrare(false) }}
-      />
-    )
-  }
+  if (!session) return <Auth />
 
   if (loadingProfil) {
     return (
@@ -158,10 +137,10 @@ export default function App() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
         <div className="text-center max-w-sm">
-          <p className="text-slate-800 font-medium mb-2">Cont neconfigurat</p>
+          <p className="text-slate-800 font-medium mb-2">Contul tău nu e activ</p>
           <p className="text-sm text-slate-500 mb-4">
-            Contul tău nu este încă asociat unei fișe de angajat. Contactează administratorul
-            și spune-i adresa de email folosită.
+            Contul a fost blocat sau fișa ta de angajat nu mai e activă. Dacă e o greșeală,
+            scrie la digitalizare@madrigal.ro.
           </p>
           <button
             onClick={handleSignOut}
